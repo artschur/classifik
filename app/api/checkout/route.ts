@@ -23,8 +23,8 @@ export async function GET(req: Request) {
         // O mesmo requisito do /api/can-checkout, repetido aqui porque aquele
         // só informa o botão: é este endereço que cria mesmo a assinatura, e
         // chega-se a ele escrevendo o URL à mão. Sem perfil não há anúncio
-        // para destacar, e o pagamento ficaria sem dono; sem selo, o caminho
-        // é a verificação. Os admins só precisam de perfil (compras de teste).
+        // para destacar, e o pagamento ficaria sem dono; por aprovar, espera
+        // pela equipa. Os admins só precisam de perfil (compras de teste).
         if (isAdmin(userId)) {
             if (!(await isUserACompanion(userId))) {
                 return Response.redirect(new URL(localizeHref('/companions/register', locale), req.url), 303);

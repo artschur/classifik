@@ -17,11 +17,11 @@ const TEXT = {
     verificacaoRecusada: "A sua verificação foi recusada",
     enviarNovamente: "Enviar novamente",
     envieOutraVez: (falta: string) =>
-      `Envie ${falta} outra vez. Sem verificação, o seu perfil aparece como "Não verificada" e não pode escolher um plano.`,
+      `Envie ${falta} outra vez. Sem verificação, o seu perfil aparece como "Não verificada".`,
     faltaFinalizar: "Falta finalizar a verificação",
     verificarAgora: "Verificar agora",
     faltaEnviar: (falta: string) =>
-      `Falta enviar ${falta}. Sem verificação, o seu perfil aparece como "Não verificada" e não pode escolher um plano.`,
+      `Falta enviar ${falta}. Sem verificação, o seu perfil aparece como "Não verificada".`,
     emAnalise: "Verificação em análise",
     recebemos:
       'Recebemos o vídeo e o documento. Assim que a equipa confirmar, o seu perfil passa a ter o selo "Verificada".',
@@ -48,11 +48,11 @@ const TEXT = {
     verificacaoRecusada: "Your verification was not accepted",
     enviarNovamente: "Send again",
     envieOutraVez: (falta: string) =>
-      `Please send ${falta} again. Without verification, your profile shows as "Not verified" and you can't choose a plan.`,
+      `Please send ${falta} again. Without verification, your profile shows as "Not verified".`,
     faltaFinalizar: "Finish your verification",
     verificarAgora: "Verify now",
     faltaEnviar: (falta: string) =>
-      `You still need to send ${falta}. Without verification, your profile shows as "Not verified" and you can't choose a plan.`,
+      `You still need to send ${falta}. Without verification, your profile shows as "Not verified".`,
     emAnalise: "Verification under review",
     recebemos:
       'We have received the video and the document. As soon as our team confirms them, your profile gets the "Verified" badge.',

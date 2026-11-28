@@ -2,7 +2,19 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock, FileText, Loader2, Send, ShieldCheck, Smartphone, Video, XCircle } from "lucide-react";
+import {
+  Camera,
+  CheckCircle2,
+  Clock,
+  Eye,
+  FileText,
+  Loader2,
+  Send,
+  ShieldCheck,
+  Smartphone,
+  Video,
+  XCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,15 +49,31 @@ import { useLocale } from "@/components/locale-provider";
 import { localizeHref } from "@/lib/i18n";
 
 const TIPOS_DOCUMENTO = "image/jpeg,image/png,application/pdf";
+const ICONES_BLOCOS = [Camera, ShieldCheck, Eye];
 
 const TEXT = {
   pt: {
-    titulo: "Verificação",
-    subtitulo: "O último passo para o selo de verificação OneSugar.",
-    cartaoTitulo: "Verificação de identidade",
+    titulo: "Verificação e segurança do seu perfil",
     opcional: "Opcional",
-    cartaoTexto:
-      "Para receber o selo de verificação, envie um vídeo curto e um documento. Leva poucos minutos e pode ser feito pelo telemóvel.",
+    subtitulo:
+      "O selo de perfil verificado é opcional e transmite mais confiança a quem visita o seu perfil. A confirmação de que tem mais de 18 anos e a revisão de cada perfil pela nossa equipa continuam obrigatórias para todos.",
+    blocos: [
+      {
+        titulo: "O que se pede",
+        texto:
+          'Um vídeo de 10 a 15 segundos, com o rosto e o corpo visíveis e boa luz, a segurar um papel com "OneSugar" e a data do dia (até 50MB). E um documento oficial que mostre que tem mais de 18 anos: Cartão de Cidadão, passaporte, RG ou carta de condução, em JPG, PNG ou PDF (até 5MB).',
+      },
+      {
+        titulo: "Para que serve",
+        texto:
+          "Confirmar que é uma pessoa real, maior de 18 anos, e que as fotos são suas. Impede perfis falsos e cópias das suas fotos.",
+      },
+      {
+        titulo: "Privacidade",
+        texto:
+          "Só a equipa de verificação vê o vídeo e o documento. Nunca aparecem no perfil, não são partilhados com terceiros e são apagados se apagar a conta.",
+      },
+    ],
     emAnaliseTitulo: "Verificação em análise",
     emAnaliseTexto: "Já recebemos o seu vídeo e documento. A nossa equipa está a analisá-los.",
     recusadaTitulo: "A verificação anterior não foi aceite",
@@ -84,12 +112,27 @@ const TEXT = {
     enviadoTexto: "A nossa equipa vai analisar o seu vídeo e documento.",
   },
   en: {
-    titulo: "Verification",
-    subtitulo: "The last step to get the OneSugar verified badge.",
-    cartaoTitulo: "Identity verification",
+    titulo: "Verification and safety of your profile",
     opcional: "Optional",
-    cartaoTexto:
-      "To get the verified badge, send a short video and an ID document. It only takes a few minutes and can be done from your phone.",
+    subtitulo:
+      "The verified badge is optional and gives visitors more trust in your profile. Confirming that you are over 18 and our team's review of every profile remain mandatory for everyone.",
+    blocos: [
+      {
+        titulo: "What we ask for",
+        texto:
+          'A 10 to 15 second video showing your face and body in good lighting, holding a piece of paper with "OneSugar" and today\'s date (up to 50MB). And an official document showing you are over 18: Citizen Card, passport, RG or driving licence, as JPG, PNG or PDF (up to 5MB).',
+      },
+      {
+        titulo: "Why",
+        texto:
+          "To confirm that you are a real person over 18 and that the photos are yours. It stops fake profiles and copies of your photos.",
+      },
+      {
+        titulo: "Privacy",
+        texto:
+          "Only our verification team sees the video and the document. They never appear on your profile, are not shared with third parties, and are deleted if you delete your account.",
+      },
+    ],
     emAnaliseTitulo: "Verification under review",
     emAnaliseTexto: "We have received your video and document. Our team is reviewing them.",
     recusadaTitulo: "Your previous verification was not accepted",
@@ -185,8 +228,14 @@ export function VerificacaoPasso({
 
   return (
     <div className="mx-auto w-full max-w-3xl rounded-lg border bg-card text-card-foreground shadow-sm">
-      <div className="space-y-1.5 p-6">
-        <h1 className="text-2xl font-semibold leading-none tracking-tight">{t.titulo}</h1>
+      <div className="space-y-2 p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <ShieldCheck className="h-6 w-6 shrink-0 text-rose-600" />
+          <h1 className="text-2xl font-semibold tracking-tight">{t.titulo}</h1>
+          <span className="rounded-full bg-rose-600/10 px-2 py-0.5 text-xs font-medium text-rose-600">
+            {t.opcional}
+          </span>
+        </div>
         <p className="text-sm text-muted-foreground">{t.subtitulo}</p>
       </div>
 
@@ -200,17 +249,18 @@ export function VerificacaoPasso({
             </div>
           </div>
         ) : (
-          <div className="flex gap-4 rounded-xl border p-4 md:p-5">
-            <ShieldCheck className="h-8 w-8 shrink-0 text-rose-600" />
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-semibold">{t.cartaoTitulo}</h2>
-                <span className="rounded-full bg-rose-600/10 px-2 py-0.5 text-xs font-medium text-rose-600">
-                  {t.opcional}
-                </span>
-              </div>
-              <p className="text-sm text-muted-foreground">{t.cartaoTexto}</p>
-            </div>
+          // Antes de decidir: o que se pede, para que serve e quem vê.
+          <div className="grid gap-3 md:grid-cols-3">
+            {t.blocos.map((bloco, i) => {
+              const Icone = ICONES_BLOCOS[i];
+              return (
+                <div key={bloco.titulo} className="rounded-xl border p-4">
+                  <Icone className="h-5 w-5 text-rose-600" />
+                  <h2 className="mt-2 font-semibold">{bloco.titulo}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{bloco.texto}</p>
+                </div>
+              );
+            })}
           </div>
         )}
 

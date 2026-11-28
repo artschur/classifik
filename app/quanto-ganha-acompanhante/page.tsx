@@ -79,7 +79,7 @@ const faqs = [
   },
   {
     q: 'Preciso de pagar para criar o meu anúncio?',
-    a: 'Não. Criar o perfil e publicar o anúncio é gratuito, com até 10 fotografias ou vídeos. Os planos pagos (Clássico, Plus e VIP) são opcionais e servem para obter posição de maior destaque nas listagens e no carrossel do distrito.',
+    a: 'Não. Criar o perfil e publicar o anúncio é gratuito, com 2 fotografias, ou 1 fotografia e 1 vídeo. Os planos pagos (Clássico, Plus e VIP) são opcionais e servem para obter posição de maior destaque nas listagens e no carrossel do distrito.',
   },
   {
     q: 'O que influencia o valor que posso cobrar?',

@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Passo 4 do registo: vídeo e documento. Também é para onde levam os avisos
- * de verificação por fazer ou recusada, e a compra de um plano sem selo.
+ * de verificação por fazer ou recusada.
  * `?registo=1` vem do passo 3: mostra os passos e segue para o perfil criado.
  */
 export default async function VideoVerificationPage({

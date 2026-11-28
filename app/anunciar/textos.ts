@@ -4,10 +4,11 @@ import type { Locale } from '@/lib/i18n';
  * Textos da página /anunciar, nas duas línguas.
  *
  * Tudo o que aqui se diz sobre o registo corresponde ao que o site faz hoje
- * (formulário em 5 passos, verificação que pode ficar para depois, pausar e
- * apagar no painel, limites de fotos). Se o fluxo mudar, mudar aqui também.
- * Os valores dos planos ficam de fora de propósito: só aparecem depois de
- * criar a conta.
+ * (verificação opcional, pausar e apagar no painel, limites de fotos). Se o
+ * fluxo mudar, mudar aqui também. Os valores dos planos ficam de fora de
+ * propósito: só aparecem no painel, depois de o perfil ser aprovado. O que
+ * explica a verificação em detalhe está no próprio passo do registo
+ * (components/registo/verificacao-passo.tsx).
  */
 export type TextosAnunciar = {
   meta: { title: string; description: string };
@@ -32,28 +33,20 @@ export type TextosAnunciar = {
   };
   passos: {
     h2: string;
-    sub: string;
     rotulos: string[];
     itens: { titulo: string; texto: string }[];
-    tagVerificacao: string;
     depois: { titulo: string; texto: string };
   };
-  /** O que ter à mão: uma linha de etiquetas logo abaixo do passo a passo. */
+  /** O que ter à mão: uma linha de etiquetas logo abaixo do título. */
   precisa: { titulo: string; itens: string[] };
-  verificacao: {
-    h2: string;
-    sub: string;
-    blocos: { titulo: string; texto: string }[];
-    depoisTitulo: string;
-    depoisTexto: string;
-  };
   porque: { h2: string; sub: string; itens: { titulo: string; texto: string }[] };
   planos: {
     h2: string;
     sub: string;
-    gratis: { nome: string; preco: string; precoNota: string; itens: string[] };
-    destaque: { nome: string; sub: string; itens: string[] };
-    nota: string;
+    gratis: { nome: string; preco: string; itens: string[] };
+    destaque: { nome: string; itens: string[] };
+    /** Leva aos planos; sem conta, abre primeiro a criação de conta. */
+    botao: string;
   };
   seo: {
     h2: string;
@@ -61,7 +54,7 @@ export type TextosAnunciar = {
     final: { antes: string; calculadora: string; meio: string; guia: string; depois: string };
   };
   faq: { h2: string; sub: string; itens: { q: string; a: string }[] };
-  final: { h2: string; texto: string; botao: string };
+  final: { h2: string; botao: string };
   links: { titulo: string; texto: string; href: string; externo?: boolean }[];
   fixo: { botao: string; whatsapp: string };
 };
@@ -102,82 +95,55 @@ const pt: TextosAnunciar = {
   },
   passos: {
     h2: 'Como funciona o registo, passo a passo',
-    sub: 'Depois de criar a conta, são 5 passos. Se sair a meio, o que já escreveu fica guardado neste aparelho.',
-    rotulos: ['Conta', 'Passo 1', 'Passo 2', 'Passo 3', 'Passo 4', 'Passo 5'],
+    rotulos: ['Passo 1', 'Passo 2', 'Passo 3', 'Passo 4', 'Passo 5'],
     itens: [
-      { titulo: 'Crie a conta', texto: 'Com e-mail e palavra-passe. Leva menos de um minuto.' },
-      { titulo: 'Informações', texto: 'Nome, idade, telemóvel, preço por hora e uma descrição.' },
-      { titulo: 'Localização', texto: 'O distrito e a zona onde atende, e se recebe em local próprio ou em hotel.' },
-      { titulo: 'Fotos', texto: 'Pelo menos uma. A primeira é a capa do seu anúncio.' },
-      { titulo: 'Verificação', texto: 'Um vídeo curto e um documento, que só a equipa vê. Pode deixar para depois.' },
-      { titulo: 'Sobre si', texto: 'Línguas, características e redes sociais. Tudo opcional.' },
+      { titulo: 'Crie a sua conta', texto: 'Registe-se com o seu e-mail e palavra-passe.' },
+      { titulo: 'Informações', texto: 'Preencha as informações do seu perfil.' },
+      { titulo: 'Localização', texto: 'Indique o distrito e a zona onde atende.' },
+      { titulo: 'Fotografias', texto: 'Adicione as suas melhores fotografias.' },
+      {
+        titulo: 'Verificação (opcional)',
+        texto: 'Obtenha o selo de perfil verificado e transmita mais confiança aos seus visitantes.',
+      },
     ],
-    tagVerificacao: 'Segurança',
     depois: {
-      titulo: 'Aprovação e perfil online',
+      titulo: 'Aprovação do seu perfil',
       texto:
-        'A equipa revê o perfil, normalmente em minutos ou poucas horas, e avisa por e-mail. A partir daí, o anúncio aparece no seu distrito e os clientes falam consigo diretamente.',
+        'A nossa equipa irá analisar o seu perfil. Após a aprovação, receberá uma confirmação por e-mail e o seu anúncio ficará visível na nossa plataforma.',
     },
   },
   precisa: {
     titulo: 'Tenha à mão:',
-    itens: ['Número de telemóvel', 'Fotos nítidas', 'Descrição e preço', 'Documento e vídeo curto'],
-  },
-  verificacao: {
-    h2: 'Documento e vídeo: uma barreira de segurança, não um obstáculo',
-    sub: 'Protege quem anuncia e quem procura. Não é uma avaliação: só confirma que o perfil é mesmo seu.',
-    blocos: [
-      {
-        titulo: 'O que se pede',
-        texto:
-          'Um vídeo de 10 a 15 segundos a segurar um papel com "OneSugar" e a data do dia, e uma foto do documento de identificação.',
-      },
-      {
-        titulo: 'Para que serve',
-        texto:
-          'Confirmar que é uma pessoa real, maior de 18 anos, e que as fotos são suas. Impede perfis falsos e cópias das suas fotos.',
-      },
-      {
-        titulo: 'Quem vê',
-        texto:
-          'Só a equipa de verificação. Nunca aparecem no perfil, não são partilhados e são apagados com a conta.',
-      },
-    ],
-    depoisTitulo: 'Prefere fazer mais tarde?',
-    depoisTexto:
-      'Escolha "Pular por agora" e verifique quando quiser. O perfil pode ir para o ar sem o selo de verificado; só os planos de destaque pedem a verificação feita.',
+    itens: ['Número de telemóvel', 'Fotos nítidas', 'Descrição'],
   },
   porque: {
     h2: 'Porquê anunciar na OneSugar',
-    sub: 'Uma plataforma de anúncios feita para quem quer anunciar com segurança e sem intermediários.',
+    sub: 'Uma plataforma que valoriza a qualidade, a privacidade, a segurança e a autonomia dos seus anunciantes.',
     itens: [
-      { titulo: 'Sem agência nem comissões', texto: 'Não marcamos encontros nem ficamos com nada do que ganha.' },
-      { titulo: 'Clientes que já procuram', texto: 'O anúncio aparece no seu distrito, onde os clientes chegam pelo Google.' },
-      { titulo: 'Você no controlo', texto: 'Edite, pause ou apague o anúncio quando quiser.' },
-      { titulo: 'Mulheres, homens e trans', texto: 'Cada perfil aparece no filtro certo para quem procura.' },
+      { titulo: 'Sem intermediários nem comissões', texto: 'Total autonomia na gestão dos seus contactos.' },
+      { titulo: 'Visibilidade do seu perfil', texto: 'O seu anúncio fica disponível no distrito selecionado após aprovação.' },
+      { titulo: 'Controlo do seu anúncio', texto: 'Edite, pause ou elimine o seu anúncio quando quiser.' },
+      { titulo: 'Mulheres, homens e trans', texto: 'Cada perfil é apresentado na sua respetiva categoria.' },
     ],
   },
   planos: {
-    h2: 'Comece grátis. Destaque-se quando quiser.',
-    sub: 'O perfil gratuito já é publicado no seu distrito. Os planos de destaque são opcionais e pode cancelar quando quiser.',
+    h2: 'Conheça os nossos planos',
+    sub: 'Crie o seu perfil gratuitamente e, depois de aprovado, escolha no seu painel o plano que melhor se adapta às suas necessidades.',
     gratis: {
       nome: 'Perfil gratuito',
       preco: '0 €',
-      precoNota: 'sem prazo',
-      itens: ['Publicado no seu distrito', 'Até 10 fotos e vídeos', 'Contacto direto dos clientes', 'Selo de verificado'],
+      itens: ['Publicação após aprovação', 'Até 2 fotografias', 'Contacto direto', 'Selo de verificação opcional'],
     },
     destaque: {
       nome: 'Planos Clássico, Plus e VIP',
-      sub: 'Para aparecer antes dos outros perfis do distrito',
       itens: [
-        'Destaque no distrito e no carrossel',
-        'Até 30 fotos e vídeos',
-        'Áudio de apresentação',
-        'Selo do plano no perfil',
-        'Plus e VIP: lista de clientes bloqueados e apoio prioritário',
+        'Maior visibilidade',
+        'Prioridade nas pesquisas, conforme o plano',
+        'Recursos e benefícios exclusivos',
+        'Opções de 7, 15 e 30 dias',
       ],
     },
-    nota: 'Os valores e a escolha do plano estão na sua área de anunciante, depois de criar a conta e verificar o perfil.',
+    botao: 'Ver planos',
   },
   seo: {
     h2: 'Onde anunciar como acompanhante em Portugal',
@@ -199,7 +165,7 @@ const pt: TextosAnunciar = {
     itens: [
       {
         q: 'Quanto custa anunciar na OneSugar?',
-        a: 'Criar e publicar o perfil é grátis e não pede cartão. Os planos de destaque (Clássico, Plus e VIP) são opcionais: os valores aparecem na sua área de anunciante depois de criar a conta.',
+        a: 'Criar e publicar o perfil é grátis e não pede cartão. Os planos (Clássico, Plus e VIP) são opcionais: os valores aparecem no seu painel depois de o perfil ser aprovado.',
       },
       {
         q: 'A OneSugar é uma agência?',
@@ -207,7 +173,7 @@ const pt: TextosAnunciar = {
       },
       {
         q: 'Porque é que pedem documento e vídeo?',
-        a: 'É uma barreira de segurança. Serve para confirmar que é uma pessoa real, maior de 18 anos, e que as fotos são suas. Impede que perfis falsos usem as suas fotos e dá ao anúncio o selo de perfil verificado.',
+        a: 'A verificação é opcional e dá ao anúncio o selo de perfil verificado. Serve para confirmar que é uma pessoa real, maior de 18 anos, e que as fotos são suas, e impede que perfis falsos usem as suas fotos.',
       },
       {
         q: 'Quem vê o meu documento e o vídeo de verificação?',
@@ -215,7 +181,7 @@ const pt: TextosAnunciar = {
       },
       {
         q: 'Posso deixar a verificação para depois?',
-        a: 'Sim. No passo da verificação pode escolher "Pular por agora". O perfil pode ir para o ar sem o selo de verificado e faz a verificação quando quiser, a partir do seu painel. Só a escolha de um plano de destaque pede a verificação feita.',
+        a: 'Sim. A verificação é opcional: no passo da verificação pode escolher "Verificar mais tarde". O perfil pode ir para o ar sem o selo de verificado e faz a verificação quando quiser, a partir do seu painel.',
       },
       {
         q: 'Quanto tempo demora a aprovação do perfil?',
@@ -227,7 +193,7 @@ const pt: TextosAnunciar = {
       },
       {
         q: 'Preciso de fotografias profissionais?',
-        a: 'Não. Bastam fotos nítidas, com boa luz e sem marcas de água, texto ou contactos por cima. Pode ter até 10 fotos e vídeos no perfil gratuito e até 30 nos planos de destaque.',
+        a: 'Não. Bastam fotos nítidas, com boa luz e sem marcas de água, texto ou contactos por cima. No perfil gratuito pode ter 2 fotos, ou 1 foto e 1 vídeo; com um plano, até 30 fotos e vídeos.',
       },
       {
         q: 'Posso pausar ou apagar o anúncio?',
@@ -237,7 +203,6 @@ const pt: TextosAnunciar = {
   },
   final: {
     h2: 'Comece hoje o seu anúncio',
-    texto: 'É grátis, sem cartão e sem comissões. Leva poucos minutos.',
     botao: 'Criar o meu anúncio grátis',
   },
   links: [
@@ -282,82 +247,55 @@ const en: TextosAnunciar = {
   },
   passos: {
     h2: 'How sign up works, step by step',
-    sub: 'Once your account is created, there are 5 steps. If you stop halfway, what you wrote is saved on this device.',
-    rotulos: ['Account', 'Step 1', 'Step 2', 'Step 3', 'Step 4', 'Step 5'],
+    rotulos: ['Step 1', 'Step 2', 'Step 3', 'Step 4', 'Step 5'],
     itens: [
-      { titulo: 'Create your account', texto: 'With your email and a password. It takes less than a minute.' },
-      { titulo: 'Details', texto: 'Name, age, phone number, hourly rate and a description.' },
-      { titulo: 'Location', texto: 'Your district and area, and whether you host or meet at hotels.' },
-      { titulo: 'Photos', texto: 'At least one. The first one is the cover of your listing.' },
-      { titulo: 'Verification', texto: 'A short video and an ID document, seen only by our team. You can do it later.' },
-      { titulo: 'About you', texto: 'Languages, features and social media. All optional.' },
+      { titulo: 'Create your account', texto: 'Sign up with your email and a password.' },
+      { titulo: 'Details', texto: 'Fill in your profile details.' },
+      { titulo: 'Location', texto: 'Choose the district and area where you work.' },
+      { titulo: 'Photos', texto: 'Add your best photos.' },
+      {
+        titulo: 'Verification (optional)',
+        texto: 'Get the verified profile badge and give your visitors more trust.',
+      },
     ],
-    tagVerificacao: 'Safety',
     depois: {
-      titulo: 'Approval and going live',
+      titulo: 'Your profile approval',
       texto:
-        'Our team reviews your profile, usually within minutes or a few hours, and lets you know by email. From then on your listing shows in your district and clients contact you directly.',
+        'Our team will review your profile. Once it is approved, you will get a confirmation by email and your listing will be visible on our platform.',
     },
   },
   precisa: {
     titulo: 'Have ready:',
-    itens: ['Phone number', 'Clear photos', 'Description and rate', 'ID and a short video'],
-  },
-  verificacao: {
-    h2: 'ID and video: a safety check, not an obstacle',
-    sub: 'It protects advertisers and clients alike. It is not an assessment: it only confirms the profile is really yours.',
-    blocos: [
-      {
-        titulo: 'What we ask for',
-        texto:
-          'A 10 to 15 second video holding a note with "OneSugar" and today\'s date, and a photo of your ID document.',
-      },
-      {
-        titulo: 'Why',
-        texto:
-          'To confirm you are a real person, over 18, and that the photos are yours. It stops fake profiles and copies of your photos.',
-      },
-      {
-        titulo: 'Who sees it',
-        texto:
-          'Only our verification team. Never shown on your profile, never shared and deleted with your account.',
-      },
-    ],
-    depoisTitulo: 'Rather do it later?',
-    depoisTexto:
-      'Choose "Skip for now" and verify whenever you like. Your profile can go live without the verified badge; only featured plans require verification.',
+    itens: ['Phone number', 'Clear photos', 'Description'],
   },
   porque: {
     h2: 'Why advertise on OneSugar',
-    sub: 'A listings platform for people who want to advertise safely, without middlemen.',
+    sub: 'A platform that values quality, privacy, safety and the independence of its advertisers.',
     itens: [
-      { titulo: 'No agency, no commission', texto: 'We do not arrange bookings or take any of what you earn.' },
-      { titulo: 'Clients already searching', texto: 'Your listing shows in your district, where clients arrive from Google.' },
-      { titulo: 'You are in control', texto: 'Edit, pause or delete your listing whenever you like.' },
-      { titulo: 'Women, men and trans', texto: 'Every profile shows under the right filter for clients.' },
+      { titulo: 'No middlemen, no commission', texto: 'You are fully in charge of your contacts.' },
+      { titulo: 'Visibility for your profile', texto: 'Once approved, your listing is available in the district you chose.' },
+      { titulo: 'Control of your listing', texto: 'Edit, pause or delete your listing whenever you like.' },
+      { titulo: 'Women, men and trans', texto: 'Every profile is shown in its own category.' },
     ],
   },
   planos: {
-    h2: 'Start for free. Stand out when you want.',
-    sub: 'Your free profile is already published in your district. Featured plans are optional and you can cancel at any time.',
+    h2: 'Our plans',
+    sub: 'Create your profile for free and, once it is approved, choose the plan that best suits you from your dashboard.',
     gratis: {
       nome: 'Free profile',
       preco: '€0',
-      precoNota: 'no time limit',
-      itens: ['Published in your district', 'Up to 10 photos and videos', 'Direct contact from clients', 'Verified badge'],
+      itens: ['Published once approved', 'Up to 2 photos', 'Direct contact', 'Optional verified badge'],
     },
     destaque: {
       nome: 'Classic, Plus and VIP plans',
-      sub: 'To show before other profiles in your district',
       itens: [
-        'Featured in your district and carousel',
-        'Up to 30 photos and videos',
-        'Voice introduction',
-        'Plan badge on your profile',
-        'Plus and VIP: blocked clients list and priority support',
+        'More visibility',
+        'Priority in search, depending on the plan',
+        'Exclusive features and benefits',
+        '7, 15 and 30 day options',
       ],
     },
-    nota: 'Prices and plan choice are in your advertiser area, once you have created your account and verified your profile.',
+    botao: 'See plans',
   },
   seo: {
     h2: 'Where to advertise as a companion in Portugal',
@@ -379,7 +317,7 @@ const en: TextosAnunciar = {
     itens: [
       {
         q: 'How much does it cost to advertise on OneSugar?',
-        a: 'Creating and publishing your profile is free and needs no card. Featured plans (Classic, Plus and VIP) are optional: prices show in your advertiser area once you have an account.',
+        a: 'Creating and publishing your profile is free and needs no card. Plans (Classic, Plus and VIP) are optional: prices show in your dashboard once your profile is approved.',
       },
       {
         q: 'Is OneSugar an agency?',
@@ -387,7 +325,7 @@ const en: TextosAnunciar = {
       },
       {
         q: 'Why do you ask for ID and a video?',
-        a: 'It is a safety check. It confirms you are a real person, over 18, and that the photos are yours. It protects you from fake profiles using your photos and gives your listing the verified badge.',
+        a: 'Verification is optional and gives your listing the verified badge. It confirms you are a real person, over 18, and that the photos are yours, and it protects you from fake profiles using your photos.',
       },
       {
         q: 'Who sees my ID and verification video?',
@@ -395,7 +333,7 @@ const en: TextosAnunciar = {
       },
       {
         q: 'Can I verify later?',
-        a: 'Yes. At the verification step you can choose "Skip for now". Your profile can go live with the "Not verified" badge and you can verify later from your dashboard. Only choosing a featured plan requires verification.',
+        a: 'Yes. Verification is optional: at the verification step you can choose "Verify later". Your profile can go live without the verified badge and you can verify later from your dashboard.',
       },
       {
         q: 'How long does profile approval take?',
@@ -407,7 +345,7 @@ const en: TextosAnunciar = {
       },
       {
         q: 'Do I need professional photos?',
-        a: 'No. Clear, well lit photos without watermarks, text or contact details on top are enough. You can have up to 10 photos and videos on the free profile and up to 30 on featured plans.',
+        a: 'No. Clear, well lit photos without watermarks, text or contact details on top are enough. The free profile allows 2 photos, or 1 photo and 1 video; with a plan, up to 30 photos and videos.',
       },
       {
         q: 'Can I pause or delete my listing?',
@@ -417,7 +355,6 @@ const en: TextosAnunciar = {
   },
   final: {
     h2: 'Start your listing today',
-    texto: 'Free, no card and no commission. It only takes a few minutes.',
     botao: 'Create my free listing',
   },
   links: [

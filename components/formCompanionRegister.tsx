@@ -54,6 +54,7 @@ import {
 } from "@/db/queries/images";
 import { PhotoSortableGrid, isVideo, type ManagedImage } from "@/components/photoSortableGrid";
 import { AvisoQualidadeFotos } from "@/components/registo/aviso-qualidade-fotos";
+import { FOTOS_GRATIS, FOTOS_PLANO } from "@/lib/limites-fotos";
 import { ImageFramingDialog } from "@/components/imageFramingDialog";
 import { mediaFraming } from "@/lib/image-framing";
 import { useState } from "react";
@@ -100,8 +101,6 @@ const SECCOES = {
   },
 } as const;
 const PAGINA_FOTOS = 2;
-/** No registo: 2 fotos, ou 1 foto e 1 vídeo. Mais fotos depois, no painel. */
-const LIMITE_REGISTO = 2;
 
 /** Campos dos passos 1 e 2 que ficam guardados no navegador se ela sair a meio. */
 const CAMPOS_RASCUNHO = [
@@ -163,11 +162,13 @@ const TEXT = {
     enquadramentoFalhou: "Não foi possível guardar o enquadramento",
     enquadramentoGuardado: "Enquadramento guardado",
     enquadramentoGuardadoDescricao: "A foto original não foi alterada.",
-    limiteRegistoDescricao: "No registo pode adicionar até 2 ficheiros: 2 fotos, ou 1 foto e 1 vídeo.",
-    umVideoTitulo: "Só um vídeo no registo",
+    limiteRegistoDescricao: `O perfil gratuito permite até ${FOTOS_GRATIS} ficheiros: 2 fotos, ou 1 foto e 1 vídeo.`,
+    umVideoTitulo: "Só um vídeo no perfil gratuito",
     umVideoDescricao: "O outro lugar fica para uma foto: o perfil precisa de pelo menos 1 foto.",
-    regraRegisto: "Pode adicionar até 2 ficheiros: 2 fotos, ou 1 foto e 1 vídeo. É precisa pelo menos 1 foto.",
-    limiteRegistoAtingido: "Limite de 2 ficheiros atingido. Pode adicionar mais fotos depois, no seu painel.",
+    regraRegisto: `Pode adicionar até ${FOTOS_GRATIS} ficheiros: 2 fotos, ou 1 foto e 1 vídeo. É precisa pelo menos 1 foto.`,
+    limiteGratisAtingido: `Limite de ${FOTOS_GRATIS} ficheiros do perfil gratuito atingido. Com um plano pode ter até ${FOTOS_PLANO} fotos e vídeos.`,
+    verPlanos: "Ver planos",
+    planosDepoisAprovacao: "Os planos ficam disponíveis no seu painel depois de o perfil ser aprovado.",
     fotosObrigatorias: "Fotos obrigatórias",
     fotosObrigatoriasDescricao: "Por favor, adicione pelo menos uma foto antes de continuar.",
     falhaGuardar: "Falha ao guardar",
@@ -224,9 +225,6 @@ const TEXT = {
     guardadoAutomatico:
       " Aqui as alterações são guardadas automaticamente, não precisas de carregar em guardar.",
     limiteAtingido: (max: number) => `Limite de ${max} ficheiros atingido.`,
-    upgradeClassic: " Faz upgrade para o plano Classic para adicionar até 30 fotos.",
-    verificaPerfil: "Verifica o teu perfil",
-    paraUpgrade: "para poderes fazer upgrade e adicionar até 30 fotos.",
     anterior: "Anterior",
     proximo: "Próximo",
     aAtualizar: "Atualizando...",
@@ -265,11 +263,13 @@ const TEXT = {
     enquadramentoFalhou: "We couldn't save the framing",
     enquadramentoGuardado: "Framing saved",
     enquadramentoGuardadoDescricao: "The original photo has not been changed.",
-    limiteRegistoDescricao: "When signing up you can add up to 2 files: 2 photos, or 1 photo and 1 video.",
-    umVideoTitulo: "Only one video when signing up",
+    limiteRegistoDescricao: `The free profile allows up to ${FOTOS_GRATIS} files: 2 photos, or 1 photo and 1 video.`,
+    umVideoTitulo: "Only one video on the free profile",
     umVideoDescricao: "The other spot is for a photo: your profile needs at least 1 photo.",
-    regraRegisto: "You can add up to 2 files: 2 photos, or 1 photo and 1 video. At least 1 photo is required.",
-    limiteRegistoAtingido: "You have reached the limit of 2 files. You can add more photos later from your dashboard.",
+    regraRegisto: `You can add up to ${FOTOS_GRATIS} files: 2 photos, or 1 photo and 1 video. At least 1 photo is required.`,
+    limiteGratisAtingido: `You have reached the free profile limit of ${FOTOS_GRATIS} files. With a plan you can have up to ${FOTOS_PLANO} photos and videos.`,
+    verPlanos: "See plans",
+    planosDepoisAprovacao: "Plans become available in your dashboard once your profile is approved.",
     fotosObrigatorias: "Photos required",
     fotosObrigatoriasDescricao: "Please add at least one photo before continuing.",
     falhaGuardar: "Saving failed",
@@ -326,9 +326,6 @@ const TEXT = {
       "Drag the photos to change the order. The first one is your profile cover. Use the crop icon to choose which part of the photo is shown.",
     guardadoAutomatico: " Changes here are saved automatically, you don't need to press save.",
     limiteAtingido: (max: number) => `You have reached the limit of ${max} files.`,
-    upgradeClassic: " Upgrade to the Classic plan to add up to 30 photos.",
-    verificaPerfil: "Verify your profile",
-    paraUpgrade: "so you can upgrade and add up to 30 photos.",
     anterior: "Back",
     proximo: "Next",
     aAtualizar: "Saving...",
@@ -355,7 +352,7 @@ interface RegisterCompanionFormProps {
    * dados de um perfil existente em edição.
    */
   prefill?: { phoneNumber?: string; price?: number };
-  /** Perfil verificado: pode comprar plano (e por isso fazer upgrade de fotos). */
+  /** Perfil aprovado: pode comprar plano (e por isso ter mais fotos). */
   planosDisponiveis?: boolean;
 }
 
@@ -624,7 +621,9 @@ export function RegisterCompanionForm({
     }
   };
 
-  const limiteFicheiros = emEdicao ? maxPhotos : LIMITE_REGISTO;
+  const limiteFicheiros = emEdicao ? maxPhotos : FOTOS_GRATIS;
+  // Perfil gratuito (e registo): no máximo um vídeo, o outro lugar é da foto.
+  const gratuito = limiteFicheiros <= FOTOS_GRATIS;
   const temFoto = images.some((image) => !isVideo(image.publicUrl));
 
   const [companionId, setCompanionId] = React.useState<number | null>(
@@ -641,15 +640,15 @@ export function RegisterCompanionForm({
       toast({
         variant: "destructive",
         title: t.limiteTitulo,
-        description: emEdicao ? t.limiteDescricao(maxPhotos) : t.limiteRegistoDescricao,
+        description: gratuito ? t.limiteRegistoDescricao : t.limiteDescricao(maxPhotos),
       });
       return;
     }
 
-    // No registo, no máximo um vídeo: o outro lugar fica para a foto, que é
-    // obrigatória.
+    // No perfil gratuito (e no registo), no máximo um vídeo: o outro lugar
+    // fica para a foto, que é obrigatória.
     let candidatos = files;
-    if (!emEdicao) {
+    if (gratuito) {
       let videos = images.filter((image) => isVideo(image.publicUrl)).length;
       candidatos = files.filter((file) => {
         if (!file.type.startsWith("video/")) return true;
@@ -1325,7 +1324,7 @@ export function RegisterCompanionForm({
                   <AvisoQualidadeFotos />
                   <div className="flex items-center justify-between gap-4">
                     <p className="text-sm text-neutral-500">
-                      {emEdicao ? t.adicioneFotos : t.regraRegisto}
+                      {gratuito ? t.regraRegisto : t.adicioneFotos}
                     </p>
                     <span className={`shrink-0 text-sm font-medium ${images.length >= limiteFicheiros ? "text-destructive" : "text-neutral-500"}`}>
                       {images.length}/{limiteFicheiros}
@@ -1447,29 +1446,26 @@ export function RegisterCompanionForm({
 
                   {images.length < limiteFicheiros ? (
                     <FileUpload onChange={handleFileUpload} />
-                  ) : !emEdicao ? (
+                  ) : gratuito ? (
+                    // Gratuito: com plano passa a 30. Os planos só se compram
+                    // com o perfil aprovado (no registo ainda não está).
                     <p className="text-sm text-center text-muted-foreground border border-dashed border-border rounded-lg py-6 px-4">
-                      {t.limiteRegistoAtingido}
+                      {t.limiteGratisAtingido}{" "}
+                      {emEdicao && planosDisponiveis ? (
+                        <LocaleLink
+                          locale={locale}
+                          href="/checkout"
+                          className="underline underline-offset-2"
+                        >
+                          {t.verPlanos}
+                        </LocaleLink>
+                      ) : (
+                        t.planosDepoisAprovacao
+                      )}
                     </p>
                   ) : (
                     <p className="text-sm text-center text-muted-foreground border border-dashed border-border rounded-lg py-6">
                       {t.limiteAtingido(maxPhotos)}
-                      {maxPhotos === 10 &&
-                        (planosDisponiveis ? (
-                          t.upgradeClassic
-                        ) : (
-                          <>
-                            {" "}
-                            <LocaleLink
-                              locale={locale}
-                              href="/companions/verification"
-                              className="underline underline-offset-2"
-                            >
-                              {t.verificaPerfil}
-                            </LocaleLink>{" "}
-                            {t.paraUpgrade}
-                          </>
-                        ))}
                     </p>
                   )}
                   {uploadStatus && (

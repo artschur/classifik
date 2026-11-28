@@ -126,24 +126,19 @@ export async function resumoDocumentos(companionId: number): Promise<ResumoDocum
 }
 
 /**
- * Quem pode comprar um plano: perfil aprovado e com o selo "Verificada". Sem
- * selo, o caminho é a verificação; com selo mas fora do ar (devolvida à
- * verificação pelo admin), espera pela nova aprovação.
+ * Quem pode comprar um plano: perfil aprovado pela equipa. O selo de
+ * verificação é opcional e não é preciso para ter plano.
  */
-export type AcessoPlanos = 'sem-perfil' | 'sem-selo' | 'em-revisao' | 'pode';
+export type AcessoPlanos = 'sem-perfil' | 'em-revisao' | 'pode';
 
 export async function acessoAPlanos(clerkId: string): Promise<AcessoPlanos> {
   const [companion] = await db
-    .select({
-      verified: companionsTable.verified,
-      identityVerified: companionsTable.identity_verified,
-    })
+    .select({ verified: companionsTable.verified })
     .from(companionsTable)
     .where(eq(companionsTable.auth_id, clerkId))
     .limit(1);
 
   if (!companion) return 'sem-perfil';
-  if (!companion.identityVerified) return 'sem-selo';
   if (!companion.verified) return 'em-revisao';
   return 'pode';
 }
@@ -225,6 +220,5 @@ export async function viaDoSelo(companionId: number): Promise<string | null> {
 /** Para onde vai quem ainda não pode comprar. */
 export const DESTINO_SEM_ACESSO: Record<Exclude<AcessoPlanos, 'pode'>, string> = {
   'sem-perfil': '/companions/register',
-  'sem-selo': '/companions/verification',
   'em-revisao': '/profile',
 };

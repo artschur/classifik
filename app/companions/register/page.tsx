@@ -5,6 +5,7 @@ import { getAvailableCities } from "@/db/queries";
 import { getCompanionToEdit } from "@/db/queries/companions";
 import { getUserPlan } from "@/db/queries/plan";
 import { acessoAPlanos } from "@/db/queries/verificacao";
+import { FOTOS_GRATIS, FOTOS_PLANO } from "@/lib/limites-fotos";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { after } from "next/server";
 import { Suspense } from "react";
@@ -71,7 +72,7 @@ async function CompanionFormWithData({ prefill, locale }: { prefill?: Prefill; l
     acessoAPlanos(userId),
   ]);
 
-  const maxPhotos = ['classic', 'plus', 'vip'].includes(userPlan) ? 30 : 10;
+  const maxPhotos = ['classic', 'plus', 'vip'].includes(userPlan) ? FOTOS_PLANO : FOTOS_GRATIS;
 
   // Quem chega aqui directamente (por exemplo, pelo "Registar como Sugar")
   // sem passar por /onboarding fica marcada como anunciante. E quem já tem

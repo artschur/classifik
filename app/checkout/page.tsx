@@ -161,12 +161,8 @@ const TEXT = {
     duracoes: 'Escolha 7, 15 ou 30 dias.',
     cancele:
       'O plano renova-se sozinho no fim de cada período; cancele quando quiser no seu painel.',
-    semSeloTitulo: 'Para escolher um plano, verifique primeiro o seu perfil.',
-    semSeloTexto:
-      'Os planos são só para perfis com o selo "Verificada". Envie o vídeo e o documento: assim que a equipa confirmar, pode escolher o plano aqui.',
-    semSeloBotao: 'Verificar o meu perfil',
     revisaoTitulo: 'O seu perfil está em revisão.',
-    revisaoTexto: 'Pode escolher um plano assim que a equipa o voltar a aprovar.',
+    revisaoTexto: 'Pode escolher um plano assim que a equipa o aprovar.',
     semPerfilTitulo: 'Ainda não tem perfil criado.',
     semPerfilTexto:
       'Um plano serve para destacar o seu anúncio, por isso é preciso ter o anúncio primeiro. Veja aqui os preços à vontade e crie o perfil quando decidir: depois volta e escolhe o plano.',
@@ -179,12 +175,8 @@ const TEXT = {
     duracoes: 'Choose 7, 15 or 30 days.',
     cancele:
       'Your plan renews automatically at the end of each period; cancel anytime from your dashboard.',
-    semSeloTitulo: 'To choose a plan, verify your profile first.',
-    semSeloTexto:
-      'Plans are only for profiles with the "Verified" badge. Send your video and document: as soon as the team confirms them, you can choose your plan here.',
-    semSeloBotao: 'Verify my profile',
     revisaoTitulo: 'Your profile is under review.',
-    revisaoTexto: 'You can choose a plan as soon as the team approves it again.',
+    revisaoTexto: 'You can choose a plan as soon as the team approves it.',
     semPerfilTitulo: 'You have not created a profile yet.',
     semPerfilTexto:
       'A plan makes your listing stand out, so you need the listing first. Feel free to look at the prices here and create your profile when you are ready: then come back and choose your plan.',
@@ -218,8 +210,8 @@ export default async function CheckoutPage() {
   // acontecer é assinar sem ter anúncio, e isso é travado no botão e nas
   // rotas que iniciam o pagamento.
   const hasProfile = userId ? await isUserACompanion(userId) : false;
-  // Os planos são só para perfis verificados. Os preços continuam à vista,
-  // com o caminho para a verificação; escolher um plano leva lá.
+  // Os planos são para perfis já aprovados. Enquanto o perfil está em
+  // revisão, os preços continuam à vista com um aviso.
   const acesso = userId && hasProfile && !isAdmin(userId) ? await acessoAPlanos(userId) : null;
 
   return (
@@ -230,19 +222,6 @@ export default async function CheckoutPage() {
         <h2 className="text-neutral-100 text-xl">{t.duracoes}</h2>
         <p className="text-lg text-neutral-400">{t.cancele}</p>
       </div>
-      {acesso === 'sem-selo' && (
-        <div className="my-6 p-4 border border-amber-300 bg-amber-50 rounded-lg dark:border-amber-900 dark:bg-amber-950/40">
-          <p className="font-medium mb-1">{t.semSeloTitulo}</p>
-          <p className="text-base text-muted-foreground mb-3">{t.semSeloTexto}</p>
-          <LocaleLink
-            locale={locale}
-            href="/companions/verification"
-            className="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4"
-          >
-            {t.semSeloBotao}
-          </LocaleLink>
-        </div>
-      )}
       {acesso === 'em-revisao' && (
         <div className="my-6 p-4 border border-amber-300 bg-amber-50 rounded-lg dark:border-amber-900 dark:bg-amber-950/40">
           <p className="font-medium mb-1">{t.revisaoTitulo}</p>

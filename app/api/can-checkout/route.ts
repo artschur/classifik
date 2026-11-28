@@ -17,8 +17,8 @@ export async function GET() {
   // Stripe chegava, não encontrava a quem atribuir o plano, e desistia em
   // silêncio. A pessoa pagava e continuava a aparecer como anúncio gratuito.
   //
-  // E o anúncio tem de estar verificado: sem selo, o botão leva-a ao passo da
-  // verificação. Os admins ficam isentos, para as compras de teste.
+  // E o anúncio tem de estar aprovado pela equipa (o selo de verificação é
+  // opcional). Os admins ficam isentos, para as compras de teste.
   if (isAdmin(userId)) {
     if (!(await isUserACompanion(userId))) {
       return NextResponse.json({ canCheckout: false, redirect: "/companions/register" });
