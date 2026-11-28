@@ -8,6 +8,7 @@ import { LocaleLink } from '@/components/locale-link';
 import { getLocale } from '@/lib/locale.server';
 import { kv } from '@/db';
 import { getActiveSubscriptionByClerkId } from '@/db/queries/subscriptions';
+import { getUserPlan } from '@/db/queries/plan';
 import { db } from '@/db';
 import { paymentsTable } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
@@ -119,10 +120,13 @@ export default async function AnalyticsDashboard({
   const companion = await getRelevantInfoAnalytics({ clerkId: userId });
 
   // Get remaining days for the current plan
-  const [remainingDays, showAudio] = await Promise.all([
+  // O plano vem da base (actualizada pelos avisos da Stripe), não da sessão
+  // do Clerk, que ficava com o plano do checkout depois de uma mudança no portal.
+  const [remainingDays, showAudio, userPlan] = await Promise.all([
     getRemainingDays(userId),
     // Só com perfil criado: o áudio fica ligado ao anúncio.
     companion.id !== 0 ? canRecordAudio(userId) : Promise.resolve(false),
+    getUserPlan(userId),
   ]);
 
   return (
@@ -142,13 +146,13 @@ export default async function AnalyticsDashboard({
             </Button>
           </LocaleLink>
         )}
-        {sessionClaims.metadata.plan === 'vip' ? (
+        {userPlan === 'vip' ? (
           <LocaleLink locale={locale} href={'/block'}>
             <Button variant="outline">{t.bloqueios}</Button>
           </LocaleLink>
         ) : null}
         {companion.id !== 0 && (
-          <ManageAdActions initialPaused={companion.paused} />
+          <ManageAdActions initialPaused={companion.paused} diasPlano={remainingDays} />
         )}
       </div>
       <h1 className="text-3xl font-bold">

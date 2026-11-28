@@ -1,6 +1,7 @@
 import { kv } from '@/db';
 import { syncStripeDataToKV } from '@/db/queries/kv';
-import { upsertSubscriptionFromStripe } from '@/db/queries/subscriptions';
+import { somarSubscricoesSobrepostas, upsertSubscriptionFromStripe } from '@/db/queries/subscriptions';
+import { getUserPlan } from '@/db/queries/plan';
 import { stripe } from '@/db/stripe';
 import { medirAssinaturaConcluida, medirCobranca } from '@/lib/ga-assinaturas';
 import { clerkClient } from '@clerk/nextjs/server';
@@ -48,6 +49,27 @@ function getInvoiceSubscriptionId(invoice: Stripe.Invoice): string | undefined {
   const sub = invoice.parent?.subscription_details?.subscription;
   if (!sub) return undefined;
   return typeof sub === 'string' ? sub : sub.id;
+}
+
+/**
+ * Põe no Clerk o plano que a base diz que ela tem. A marca do Clerk só era
+ * escrita no checkout: quem subia ou descia de plano no portal ficava com o
+ * plano antigo na sessão.
+ *
+ * Apagar a conta cancela a subscrição e apaga logo a seguir o utilizador no
+ * Clerk, por isso o aviso pode chegar sem utilizador. Deixá-lo falhar fazia a
+ * Stripe repetir o envio durante dias e marcar o endereço como avariado.
+ */
+async function acertarPlanoNoClerk(clerkId: string) {
+  try {
+    const plano = await getUserPlan(clerkId);
+    const client = await clerkClient();
+    const user = await client.users.getUser(clerkId);
+    if (user.publicMetadata?.plan === plano) return;
+    await client.users.updateUserMetadata(clerkId, { publicMetadata: { plan: plano } });
+  } catch (error) {
+    console.warn(`Plano não actualizado no Clerk (conta ${clerkId} já não existe?):`, error);
+  }
 }
 
 export async function GET(req: Request) {
@@ -182,20 +204,9 @@ async function processEvent(event: Stripe.Event, clerkId: string) {
         stripeCustomerId: customerId,
       });
 
-      if (event.type === 'customer.subscription.deleted') {
-        // Apagar a conta cancela a subscrição e apaga logo a seguir o
-        // utilizador no Clerk, por isso este aviso pode chegar sem utilizador.
-        // Deixá-lo falhar fazia a Stripe repetir o envio durante dias e marcar
-        // o endereço como avariado.
-        try {
-          const client = await clerkClient();
-          await client.users.updateUserMetadata(clerkId, {
-            publicMetadata: { plan: 'free' },
-          });
-        } catch (error) {
-          console.warn(`Plano não actualizado no Clerk (conta ${clerkId} já não existe?):`, error);
-        }
-      }
+      // Mudança no portal (subir ou descer de plano), fim, cancelamento,
+      // atraso de pagamento: o plano do Clerk passa a ser o da base.
+      await acertarPlanoNoClerk(clerkId);
 
       if (event.type === 'customer.subscription.paused') {
         console.log(
@@ -249,6 +260,15 @@ async function processEvent(event: Stripe.Event, clerkId: string) {
             clerkId,
             stripeCustomerId: customerId,
           });
+          await acertarPlanoNoClerk(clerkId);
+
+          // Duas subscrições pagas ao mesmo tempo (uma em atraso que a Stripe
+          // acabou por cobrar, depois de ela comprar outra): fica uma, com os
+          // dias somados. Uma falha aqui não pode fazer a Stripe repetir o
+          // aviso da cobrança, que já foi registada.
+          await somarSubscricoesSobrepostas({ clerkId, stripeCustomerId: customerId }).catch((error) =>
+            console.error(`Falha ao somar subscrições sobrepostas de ${clerkId}:`, error),
+          );
           console.log(
             `💰 Cobrança confirmada para user ${clerkId}, assinatura ${subscriptionId}`
           );

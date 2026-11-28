@@ -133,12 +133,15 @@ export function AdminProfileControls({
       }
 
       setIsPaused(next);
+      const aviso = result.avisoCobranca;
       toast({
         title: next ? 'Anúncio pausado' : 'Anúncio reactivado',
-        description: next
-          ? `${name} deixou de aparecer no site. Os dados ficam intactos.`
-          : `${name} voltou a aparecer no site.`,
-        variant: 'success',
+        description: `${
+          next
+            ? `${name} deixou de aparecer no site. Os dados ficam intactos.`
+            : `${name} voltou a aparecer no site.`
+        }${aviso ? ` ${aviso.texto}` : ''}`,
+        variant: aviso?.falhou ? 'destructive' : 'success',
       });
     });
   };
@@ -161,8 +164,10 @@ export function AdminProfileControls({
       setConfirmingReview(false);
       toast({
         title: 'Movida para verificação',
-        description: `${name} saiu do site e está na página de verificação.`,
-        variant: 'success',
+        description: `${name} saiu do site e está na página de verificação.${
+          result.avisoCobranca ? ` ${result.avisoCobranca.texto}` : ''
+        }`,
+        variant: result.avisoCobranca?.falhou ? 'destructive' : 'success',
       });
     });
   };
@@ -303,13 +308,16 @@ export function AdminProfileControls({
       {confirmingReview && (
         <p className="mt-2 text-sm text-muted-foreground">
           O anúncio sai do site e volta à fila de verificação, onde pode ser
-          aprovado outra vez. Nada é apagado.
+          aprovado outra vez. Nada é apagado. Se ela tiver um plano, a
+          cobrança fica suspensa na Stripe até ser aprovada.
         </p>
       )}
 
       <p className="mt-3 text-xs text-muted-foreground">
         Pausar é reversível aqui mesmo. Mover para verificação exige uma nova
-        aprovação na página de verificação.
+        aprovação na página de verificação. Nos dois casos, se ela tiver plano,
+        a cobrança fica suspensa na Stripe enquanto o anúncio estiver fora do
+        ar, e ela não consegue tirar a pausa sozinha.
       </p>
     </div>
   );

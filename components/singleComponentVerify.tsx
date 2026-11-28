@@ -377,7 +377,7 @@ export default function SingleCompanionVerify({
   /** Aprova o registo (põe no ar) ou a edição de um perfil que já está no ar. */
   const handleApprove = (comSelo: boolean) =>
     executar(async () => {
-      await approveCompanion(companion.id, {
+      const aprovacao = await approveCompanion(companion.id, {
         comSelo,
         ingles: ingles && ingles.descEn.trim()
           ? {
@@ -400,6 +400,10 @@ export default function SingleCompanionVerify({
             : `${companion.name} está no ar, sem selo ("Não verificada").`,
         variant: 'success',
       });
+      // Voltou de uma revisão com o plano suspenso e a Stripe falhou ao retomar.
+      if (aprovacao.avisoCobranca) {
+        toast({ title: 'Plano', description: aprovacao.avisoCobranca.texto, variant: 'destructive' });
+      }
       // Uma edição aprovada num perfil que ainda tem documentos à espera
       // continua na fila para essa decisão.
       if ((isEdit || reivindicada) && docsNoAr) return;

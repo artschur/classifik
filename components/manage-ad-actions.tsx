@@ -36,6 +36,12 @@ const TEXT = {
     erroApagarTente: 'Não foi possível apagar a conta. Tenta novamente.',
     reativar: 'Reativar anúncio',
     pausar: 'Pausar anúncio',
+    pausarPlanoTitulo: 'O teu plano continua a contar',
+    pausarPlanoTexto: (dias: number) =>
+      `Enquanto o anúncio está pausado, o plano não para: ${
+        dias === 1 ? 'falta 1 dia' : `faltam ${dias} dias`
+      } e esses dias não são repostos. A renovação automática também se mantém. Se não quiseres renovar, cancela em "Gerir ou cancelar o meu plano".`,
+    pausarMesmoAssim: 'Pausar mesmo assim',
     apagar: 'Apagar anúncio',
     dialogoTitulo: 'Apagar a tua conta definitivamente?',
     dialogoTexto:
@@ -56,6 +62,12 @@ const TEXT = {
     erroApagarTente: 'We could not delete your account. Please try again.',
     reativar: 'Reactivate listing',
     pausar: 'Pause listing',
+    pausarPlanoTitulo: 'Your plan keeps running',
+    pausarPlanoTexto: (dias: number) =>
+      `While your listing is paused, the plan does not stop: ${
+        dias === 1 ? '1 day is left' : `${dias} days are left`
+      } and those days are not given back. Automatic renewal also stays on. If you do not want to renew, cancel it in "Manage or cancel my plan".`,
+    pausarMesmoAssim: 'Pause anyway',
     apagar: 'Delete listing',
     dialogoTitulo: 'Delete your account permanently?',
     dialogoTexto:
@@ -67,7 +79,17 @@ const TEXT = {
   },
 } as const;
 
-export function ManageAdActions({ initialPaused }: { initialPaused: boolean }) {
+export function ManageAdActions({
+  initialPaused,
+  diasPlano = 0,
+}: {
+  initialPaused: boolean;
+  /**
+   * Dias que faltam do plano pago. Com plano, pausar pede confirmação: o
+   * plano não para com o anúncio pausado e a renovação continua.
+   */
+  diasPlano?: number;
+}) {
   const { toast } = useToast();
   const router = useRouter();
   const locale = useLocale();
@@ -76,6 +98,7 @@ export function ManageAdActions({ initialPaused }: { initialPaused: boolean }) {
 
   const [paused, setPaused] = useState(initialPaused);
   const [isTogglingPause, startTogglePause] = useTransition();
+  const [avisoPlanoAberto, setAvisoPlanoAberto] = useState(false);
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [confirmationText, setConfirmationText] = useState('');
@@ -140,9 +163,34 @@ export function ManageAdActions({ initialPaused }: { initialPaused: boolean }) {
 
   return (
     <div className="flex flex-wrap gap-2">
+      <AlertDialog open={avisoPlanoAberto} onOpenChange={setAvisoPlanoAberto}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.pausarPlanoTitulo}</AlertDialogTitle>
+            <AlertDialogDescription>{t.pausarPlanoTexto(diasPlano)}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.cancelar}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setAvisoPlanoAberto(false);
+                handleTogglePause();
+              }}
+            >
+              <Pause className="h-4 w-4" />
+              {t.pausarMesmoAssim}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <Button
         variant="outline"
-        onClick={handleTogglePause}
+        onClick={() => {
+          // Com plano a correr, pausar pede confirmação; reactivar não.
+          if (!paused && diasPlano > 0) setAvisoPlanoAberto(true);
+          else handleTogglePause();
+        }}
         disabled={isTogglingPause}
       >
         {isTogglingPause ? (

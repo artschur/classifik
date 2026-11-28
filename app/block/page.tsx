@@ -7,6 +7,7 @@ import { Shield, X } from 'lucide-react';
 import { LocaleLink } from '@/components/locale-link';
 import { unblockUserAction } from '@/app/actions/block-actions';
 import { PlanType } from '@/db/queries/kv';
+import { getUserPlan } from '@/db/queries/plan';
 import { getLocale } from '@/lib/locale.server';
 import { localizeHref } from '@/lib/i18n';
 
@@ -63,7 +64,10 @@ export default async function BlockPage() {
     redirect(localizeHref('/onboarding', locale));
   }
 
-  if (sessionClaims?.metadata?.plan !== PlanType.VIP) {
+  // O plano vem da base (actualizada pelos avisos da Stripe), não da sessão:
+  // a marca do Clerk só era escrita no checkout e ficava errada quando ela
+  // mudava de plano no portal.
+  if ((await getUserPlan(userId)) !== PlanType.VIP) {
     redirect(localizeHref('/checkout', locale));
   }
 

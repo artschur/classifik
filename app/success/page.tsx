@@ -2,6 +2,7 @@ import { db, kv } from '@/db';
 import { auth } from '@clerk/nextjs/server';
 import { LocaleLink } from '@/components/locale-link';
 import { getLocale } from '@/lib/locale.server';
+import { getUserPlan } from '@/db/queries/plan';
 
 const TEXT = {
   pt: {
@@ -37,6 +38,11 @@ export default async function Success() {
     return <div className="text-red-500">{t.negado}</div>;
   }
 
+  // O plano vem da base, como no painel. A marca da sessão fica como
+  // alternativa: logo a seguir ao pagamento, o aviso da Stripe pode ainda não
+  // ter chegado à base, e o checkout já a escreveu no Clerk.
+  const userPlan = await getUserPlan(userId);
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-8">
       <div className="text-center space-y-6">
@@ -45,7 +51,7 @@ export default async function Success() {
         <p className="text-gray-600">{t.beneficios}</p>
 
         <div className="mt-8">
-          {sessionClaims.metadata.plan === 'vip' && (
+          {(userPlan === 'vip' || sessionClaims.metadata.plan === 'vip') && (
             <div className="w-full min-h-full">
               <LocaleLink
                 locale={locale}

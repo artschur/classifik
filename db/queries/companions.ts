@@ -82,7 +82,13 @@ import {
   verificacaoCompletaPendente,
 } from "./verificacao";
 import { approvePendingAudio, discardPendingAudio } from "./audio";
-import { cancelarSubscricoesNaStripe } from "./subscriptions";
+import {
+  cancelarSubscricoesNaStripe,
+  retomarCobrancaNaStripe,
+  suspenderCobrancaNaStripe,
+  temCobrancaSuspensa,
+  type MotivoSuspensao,
+} from "./subscriptions";
 import { resolveNeighborhoodId } from "./neighborhoods";
 import { isImportedAuthId } from "@/lib/imported-profiles";
 import { TODOS_OS_DISTRITOS } from "@/lib/districts";
@@ -1914,6 +1920,9 @@ export async function approveCompanion(
     .select({
       verified: companionsTable.verified,
       identityVerified: companionsTable.identity_verified,
+      sentToReviewAt: companionsTable.sent_to_review_at,
+      authId: companionsTable.auth_id,
+      stripeCustomerId: companionsTable.stripe_customer_id,
     })
     .from(companionsTable)
     .where(eq(companionsTable.id, id))
@@ -1982,9 +1991,22 @@ export async function approveCompanion(
       ...selo,
     })
     .where(eq(companionsTable.id, id))
-    .returning({ email: companionsTable.email, name: companionsTable.name });
+    .returning({ email: companionsTable.email, name: companionsTable.name, paused: companionsTable.paused });
 
   if (porPublicar) await largarMarcaReivindicada(id);
+
+  // Só quem foi mandada para revisão pelo admin pode ter a cobrança suspensa
+  // (ver sendCompanionToReview). As outras aprovações não falam com a Stripe.
+  // Aprovada mas ainda em pausa, continua fora do ar: a cobrança fica
+  // suspensa e só volta quando o admin tirar a pausa.
+  const avisoCobranca = before.sentToReviewAt
+    ? await retomarCobrancaDoPerfil(
+        before.authId,
+        before.stripeCustomerId,
+        "revisao",
+        companion?.paused ? "pausa_admin" : undefined,
+      )
+    : null;
 
   if (emailParaRD(companion?.email)) {
     // O evento de conversão marca a entrada na plataforma, por isso só
@@ -2029,7 +2051,7 @@ export async function approveCompanion(
     ]);
   });
 
-  return { success: true, id };
+  return { success: true, id, avisoCobranca };
 }
 
 /**
@@ -2308,6 +2330,8 @@ export async function getRejectedCompanions() {
 // Não exportada: este ficheiro é 'use server'. Em /en traduz-se em togglePauseAd.
 const ERRO_A_AGUARDAR_APROVACAO =
   "O teu perfil está à espera da aprovação da equipa OneSugar. Assim que for aprovado, fica no ar.";
+const ERRO_PAUSA_DA_EQUIPA =
+  "O teu anúncio foi pausado pela equipa OneSugar e a cobrança do plano está suspensa. Fala connosco para o reactivar.";
 
 export async function setCompanionPaused(paused: boolean) {
   // A conta sai da sessão, nunca do pedido: este ficheiro é 'use server', e
@@ -2330,6 +2354,29 @@ export async function setCompanionPaused(paused: boolean) {
       limit 1`);
     if (Array.from(aguarda).length > 0) {
       return { success: false, error: ERRO_A_AGUARDAR_APROVACAO, aguardaAprovacao: true };
+    }
+
+    // Pausa posta pela equipa com o plano suspenso: só a equipa a tira. Sem
+    // isto, o anúncio voltava ao ar com a cobrança parada. Se a Stripe não
+    // responder, deixa-a reactivar: não se bloqueia quem pode não ter nada a
+    // ver com isto.
+    if (!isImportedAuthId(clerkId)) {
+      const [dono] = await db
+        .select({ stripeCustomerId: companionsTable.stripe_customer_id })
+        .from(companionsTable)
+        .where(eq(companionsTable.auth_id, clerkId))
+        .limit(1);
+      const pausaDaEquipa = await temCobrancaSuspensa({
+        clerkId,
+        stripeCustomerId: dono?.stripeCustomerId,
+        motivo: "pausa_admin",
+      }).catch((error) => {
+        console.error("Falha ao consultar a Stripe antes de reactivar:", error);
+        return false;
+      });
+      if (pausaDaEquipa) {
+        return { success: false, error: ERRO_PAUSA_DA_EQUIPA, pausaDaEquipa: true };
+      }
     }
   }
 
@@ -2397,11 +2444,22 @@ export async function setCompanionPausedAsAdmin(
     .update(companionsTable)
     .set({ paused, updated_at: new Date() })
     .where(eq(companionsTable.id, companionId))
-    .returning({ id: companionsTable.id });
+    .returning({
+      id: companionsTable.id,
+      authId: companionsTable.auth_id,
+      stripeCustomerId: companionsTable.stripe_customer_id,
+    });
 
   if (!companion) {
     return { success: false, error: "Perfil não encontrado." };
   }
+
+  // Fora do ar por decisão nossa, não paga renovações: pausar suspende a
+  // cobrança do plano e só esta reactivação, pelo admin, a retoma. Ela não
+  // consegue tirar esta pausa sozinha (ver setCompanionPaused).
+  const avisoCobranca = paused
+    ? await suspenderCobrancaDoPerfil(companion.authId, companion.stripeCustomerId, "pausa_admin")
+    : await retomarCobrancaDoPerfil(companion.authId, companion.stripeCustomerId, "pausa_admin");
 
   // O admin decidiu à mão: a próxima aprovação já não mexe na pausa.
   await largarMarcaReivindicada(companion.id);
@@ -2418,7 +2476,7 @@ export async function setCompanionPausedAsAdmin(
   revalidateTag("companions", "max");
   revalidateTag("companions-filter", "max");
 
-  return { success: true, paused };
+  return { success: true, paused, avisoCobranca };
 }
 
 /*
@@ -2467,7 +2525,12 @@ export async function sendCompanionToReview(companionId: number) {
       updated_at: new Date(),
     })
     .where(eq(companionsTable.id, companionId))
-    .returning({ id: companionsTable.id, name: companionsTable.name });
+    .returning({
+      id: companionsTable.id,
+      name: companionsTable.name,
+      authId: companionsTable.auth_id,
+      stripeCustomerId: companionsTable.stripe_customer_id,
+    });
 
   if (!companion) {
     return { success: false, error: "Perfil não encontrado." };
@@ -2477,7 +2540,75 @@ export async function sendCompanionToReview(companionId: number) {
   revalidateTag("companions", "max");
   revalidateTag("companions-filter", "max");
 
-  return { success: true, name: companion.name };
+  // Fora do ar por decisão nossa, não deve continuar a pagar renovações. O
+  // perfil sai do ar mesmo que a Stripe falhe: o aviso diz ao admin para
+  // tratar da cobrança à mão.
+  const avisoCobranca = await suspenderCobrancaDoPerfil(companion.authId, companion.stripeCustomerId, "revisao");
+
+  return { success: true, name: companion.name, avisoCobranca };
+}
+
+/** Aviso para o admin sobre a cobrança do plano; `falhou` pede acção à mão. */
+type AvisoCobranca = { texto: string; falhou: boolean } | null;
+
+/**
+ * Suspende na Stripe a cobrança de quem o admin tirou do ar (revisão ou
+ * pausa). Sem aviso quando não havia plano a renovar.
+ */
+async function suspenderCobrancaDoPerfil(
+  authId: string,
+  stripeCustomerId: string | null,
+  motivo: MotivoSuspensao,
+): Promise<AvisoCobranca> {
+  if (isImportedAuthId(authId)) return null;
+  try {
+    const { suspensas, falhas } = await suspenderCobrancaNaStripe({ clerkId: authId, stripeCustomerId, motivo });
+    if (falhas.length > 0) {
+      return {
+        texto: `Não foi possível suspender a cobrança do plano na Stripe (${falhas.join(", ")}). Suspenda à mão.`,
+        falhou: true,
+      };
+    }
+    const ate = motivo === "revisao" ? "até ser aprovada outra vez" : "até tirar a pausa";
+    return suspensas > 0
+      ? { texto: `Tinha um plano ativo: a cobrança fica suspensa ${ate}.`, falhou: false }
+      : null;
+  } catch (error) {
+    console.error("Falha ao suspender a cobrança na Stripe:", error);
+    return {
+      texto: "Não foi possível verificar o plano na Stripe. Se ela tiver plano ativo, suspenda a cobrança à mão.",
+      falhou: true,
+    };
+  }
+}
+
+/**
+ * Retoma a cobrança suspensa com este motivo (aprovação depois da revisão, ou
+ * o admin a tirar a pausa). Com `passarA`, mantém-na suspensa com outro
+ * motivo. Só há aviso quando falha.
+ */
+async function retomarCobrancaDoPerfil(
+  authId: string,
+  stripeCustomerId: string | null,
+  motivo: MotivoSuspensao,
+  passarA?: MotivoSuspensao,
+): Promise<AvisoCobranca> {
+  if (isImportedAuthId(authId)) return null;
+  try {
+    const { falhas } = await retomarCobrancaNaStripe({ clerkId: authId, stripeCustomerId, motivo, passarA });
+    return falhas.length > 0
+      ? {
+          texto: `Não foi possível retomar a cobrança do plano na Stripe (${falhas.join(", ")}). Retome à mão.`,
+          falhou: true,
+        }
+      : null;
+  } catch (error) {
+    console.error("Falha ao retomar a cobrança na Stripe:", error);
+    return {
+      texto: "Não foi possível verificar o plano na Stripe. Se a cobrança estiver suspensa, retome-a à mão.",
+      falhou: true,
+    };
+  }
 }
 
 /**

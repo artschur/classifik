@@ -89,11 +89,24 @@ function Linha({ companion: c, geridaPeloAdmin }: { companion: PausedCompanion; 
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
 
-  const correr = (acao: () => Promise<{ success: boolean; error?: string }>, ok: string) =>
+  const correr = (
+    acao: () => Promise<{
+      success: boolean;
+      error?: string;
+      avisoCobranca?: { texto: string; falhou: boolean } | null;
+    }>,
+    ok: string,
+  ) =>
     startTransition(async () => {
       const res = await acao();
       if (res.success) {
-        toast({ title: ok, variant: 'success' });
+        // A devolução à verificação suspende a cobrança do plano: o aviso diz
+        // se havia plano e se a Stripe falhou.
+        toast({
+          title: ok,
+          description: res.avisoCobranca?.texto,
+          variant: res.avisoCobranca?.falhou ? 'destructive' : 'success',
+        });
         router.refresh();
       } else {
         toast({ title: 'Erro', description: res.error, variant: 'destructive' });

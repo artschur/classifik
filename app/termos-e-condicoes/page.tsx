@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const termosData = {
   title: "Termos e Condições de Utilização – OneSugar",
-  lastUpdated: "28 de outubro de 2026",
+  lastUpdated: "28 de novembro de 2026",
   intro:
     "Bem-vindo à OneSugar. Ao aceder ou utilizar o nosso sítio web (onesugar.pt), o utilizador concorda em cumprir e vincular-se aos seguintes Termos e Condições. Recomendamos a leitura atenta antes de utilizar os nossos serviços.",
   sections: [
@@ -122,6 +122,33 @@ const termosData = {
       title: "6. Pagamentos, Cancelamentos e Reembolsos",
       content:
         "Os pagamentos efetuados para destaques ou créditos são finais e não reembolsáveis em condições normais de utilização. Em caso de erro de cobrança ou falha técnica comprovada do sistema, poderemos proceder ao reembolso ou à reposição do crédito/serviço, conforme aplicável. Anúncios que violem estas diretrizes, os Termos e Condições ou a legislação aplicável serão removidos sem aviso prévio e sem direito a qualquer reembolso.",
+      subsections: [
+        {
+          title: "Planos e Renovação",
+          content:
+            "Os planos Clássico, Plus e VIP são subscrições pela duração escolhida (7, 15 ou 30 dias) e renovam-se automaticamente no fim de cada período, até o anunciante as cancelar no seu painel. O cancelamento produz efeito no fim do período já pago.",
+        },
+        {
+          title: "Mudança de Plano",
+          content:
+            "Subir de plano ou aumentar a duração cobra de imediato a diferença, proporcional ao tempo que falta do período em curso. Descer de plano ou encurtar a duração produz efeito na renovação seguinte.",
+        },
+        {
+          title: "Pausa pelo Anunciante",
+          content:
+            "Pausar o anúncio no painel não suspende o plano: os dias continuam a contar, não são repostos, e a renovação automática mantém-se.",
+        },
+        {
+          title: "Revisão ou Pausa pela OneSugar",
+          content:
+            "Se a OneSugar retirar o anúncio do ar para revisão, ou o pausar, a cobrança das renovações fica suspensa enquanto o anúncio estiver fora do ar e é retomada quando voltar a ser publicado. Os dias do período em curso continuam a contar e não são repostos; uma renovação que ocorra durante a suspensão não é cobrada. Uma pausa feita pela OneSugar só pode ser levantada pela OneSugar.",
+        },
+        {
+          title: "Subscrições em Simultâneo",
+          content:
+            "Se o anunciante ficar com duas subscrições pagas ao mesmo tempo (por exemplo, quando um pagamento em atraso é cobrado depois de ter sido adquirido um novo plano), mantém-se a subscrição mais recente. Se forem do mesmo plano, os dias em falta da outra são somados a ela e a outra é cancelada sem nova cobrança. Se forem de planos diferentes, os dias não se somam: cada uma vale até ao fim do período pago, prevalece o plano mais alto enquanto ambas estiverem ativas, e a mais antiga deixa de se renovar.",
+        },
+      ],
     },
     {
       title: "7. Proteção de Dados (RGPD)",
@@ -138,7 +165,7 @@ const termosData = {
 
 const termsDataEn = {
   title: "OneSugar Terms and Conditions of Use",
-  lastUpdated: "28 October 2026",
+  lastUpdated: "28 November 2026",
   note:
     "This is an English translation of the Portuguese Terms and Conditions, provided for convenience. In case of any discrepancy, the Portuguese version prevails.",
   intro:
@@ -231,6 +258,33 @@ const termsDataEn = {
       title: "6. Payments, Cancellations and Refunds",
       content:
         "Payments made for featured placements or credits are final and non-refundable under normal conditions of use. In the event of a billing error or a proven technical failure of the system, we may refund or restore the credit or service, as applicable. Ads that breach these guidelines, the Terms and Conditions or applicable law will be removed without prior notice and without any right to a refund.",
+      subsections: [
+        {
+          title: "Plans and Renewal",
+          content:
+            "The Classic, Plus and VIP plans are subscriptions for the chosen length (7, 15 or 30 days) and renew automatically at the end of each period until the advertiser cancels them in their dashboard. Cancellation takes effect at the end of the period already paid for.",
+        },
+        {
+          title: "Changing Plans",
+          content:
+            "Moving to a higher plan or a longer length charges the difference straight away, in proportion to the time left in the current period. Moving to a lower plan or a shorter length takes effect at the next renewal.",
+        },
+        {
+          title: "Pausing by the Advertiser",
+          content:
+            "Pausing the ad in the dashboard does not pause the plan: the days keep running, are not given back, and automatic renewal stays on.",
+        },
+        {
+          title: "Review or Pause by OneSugar",
+          content:
+            "If OneSugar takes the ad offline for review, or pauses it, renewal billing is put on hold while the ad is offline and resumes when it is published again. The days of the current period keep running and are not given back; a renewal that falls during the hold is not charged. A pause made by OneSugar can only be lifted by OneSugar.",
+        },
+        {
+          title: "Overlapping Subscriptions",
+          content:
+            "If the advertiser ends up with two paid subscriptions at the same time (for example, when an overdue payment is collected after a new plan was bought), the most recent subscription is kept. If both are for the same plan, the remaining days of the other are added to it and the other is cancelled with no new charge. If they are for different plans, the days are not added together: each one runs until the end of its paid period, the higher plan applies while both are active, and the older one stops renewing.",
+        },
+      ],
     },
     {
       title: "7. Data Protection (GDPR)",

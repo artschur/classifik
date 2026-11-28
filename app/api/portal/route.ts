@@ -5,6 +5,7 @@ import { stripe } from '@/db/stripe';
 import { companionsTable } from '@/db/schema';
 import { localizeHref, type Locale } from '@/lib/i18n';
 import { PORTAL_CONFIG_ID } from '@/lib/planos';
+import { subscricaoSuspensa } from '@/db/queries/subscriptions';
 
 /**
  * Abre o portal de cliente da Stripe para a própria anunciante: gerir,
@@ -35,12 +36,29 @@ export async function GET(req: Request) {
     return Response.redirect(new URL(localizeHref('/checkout', locale), req.url), 303);
   }
 
+  const voltar = `${url.origin}${localizeHref('/profile', locale)}`;
+
   try {
+    // Com a cobrança suspensa (anúncio em revisão ou pausado pela equipa), o
+    // portal abre só no cancelamento. Subir de plano criava uma fatura da
+    // diferença, que a suspensão anulava: ficava com o plano maior sem pagar.
+    // Se a Stripe não responder aqui, a sessão abaixo também falharia.
+    const suspensa = await subscricaoSuspensa({ clerkId: userId, stripeCustomerId: cliente });
+
     const sessao = await stripe.billingPortal.sessions.create({
       customer: cliente,
       configuration: PORTAL_CONFIG_ID,
-      return_url: `${url.origin}${localizeHref('/profile', locale)}`,
+      return_url: voltar,
       locale: locale === 'en' ? 'en' : 'auto',
+      ...(suspensa
+        ? {
+            flow_data: {
+              type: 'subscription_cancel' as const,
+              subscription_cancel: { subscription: suspensa },
+              after_completion: { type: 'redirect' as const, redirect: { return_url: voltar } },
+            },
+          }
+        : {}),
     });
     return Response.redirect(sessao.url, 303);
   } catch (error) {

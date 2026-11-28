@@ -40,17 +40,20 @@ export async function togglePauseAd(paused: boolean) {
   const result = await setCompanionPaused(paused);
   revalidatePath("/profile");
   // Os erros de setCompanionPaused: perfil não encontrado, à espera da
-  // aprovação da equipa (importada que reivindicou), ou recusado (ao tentar
-  // reactivar).
+  // aprovação da equipa (importada que reivindicou), pausado pela equipa com
+  // o plano suspenso, ou recusado (ao tentar reactivar).
   if (locale === "en" && !result.success) {
     const aguarda = "aguardaAprovacao" in result && result.aguardaAprovacao === true;
+    const daEquipa = "pausaDaEquipa" in result && result.pausaDaEquipa === true;
     return {
       ...result,
       error: paused
         ? m.semPerfil
         : aguarda
           ? "Your profile is waiting for approval from the OneSugar team. It goes live as soon as it is approved."
-          : "Your profile was declined: fix it and save to send it back for review.",
+          : daEquipa
+            ? "Your listing was paused by the OneSugar team and your plan billing is on hold. Contact us to reactivate it."
+            : "Your profile was declined: fix it and save to send it back for review.",
     };
   }
   return result;
