@@ -34,8 +34,11 @@ import {
   Star,
   CheckCircle,
   Info,
+  Plane,
   ShieldAlert,
 } from 'lucide-react';
+import { viagemDeHoje } from '@/db/queries/viagens';
+import { diaMes, textoViagem } from '@/lib/viagens';
 import { ImageGrid } from '@/components/imageGrid';
 import { getLastSignInByClerkId } from '@/lib/ultimo-acesso';
 import { WhatsAppButton } from './ui/whatsapp-button';
@@ -247,7 +250,7 @@ export async function CompanionProfile({
   id: number;
   reviewsRating: number | 'Sem avaliações';
 }) {
-  const [companion, { images, total }, audio, district, locale] =
+  const [companion, { images, total }, audio, district, locale, viagem] =
     await Promise.all([
       getCompanionById(id),
       // Leitura de servidor: o acesso a perfis escondidos decide-se logo abaixo.
@@ -255,6 +258,7 @@ export async function CompanionProfile({
       getAudioUrlByCompanionId(id, preview ? previewToken(id) : null),
       getCompanionDistrict(id).catch(() => null),
       getLocale(),
+      viagemDeHoje(id).catch(() => null),
     ]);
   const t = TEXT[locale];
   const en = locale === 'en';
@@ -354,6 +358,24 @@ export async function CompanionProfile({
           {en
             ? 'Preview: this profile is not public yet. Only people with this link can see it.'
             : 'Pré-visualização: este perfil ainda não está público. Só quem tem este link o consegue ver.'}
+        </div>
+      )}
+      {/* Em viagem: dentro de Portugal, com ligação ao distrito onde ela
+          está agora (onde o perfil também aparece); fora, só até quando. */}
+      {viagem && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 p-3 text-sm">
+          <Plane className="h-4 w-4 shrink-0 text-sky-500" />
+          {viagem.slug && viagem.destino ? (
+            <span>
+              {en ? 'Travelling: ' : 'Em viagem: '}
+              <LocaleLink locale={locale} href={`/location/${viagem.slug}`} className="font-semibold text-sky-600 underline dark:text-sky-400">
+                {nomeDistrito(viagem.destino, locale)}
+              </LocaleLink>
+              {en ? `, until ${diaMes(viagem.fim)}` : `, até ${diaMes(viagem.fim)}`}
+            </span>
+          ) : (
+            <span>{textoViagem(viagem, locale)}</span>
+          )}
         </div>
       )}
       {viewerIsAdmin && (

@@ -36,7 +36,6 @@ export function AdminProfileControls({
   verified,
   identityVerified,
   viaSelo = null,
-  vipActive,
   isSugarOfDay,
   previewPath = null,
 }: {
@@ -50,8 +49,8 @@ export function AdminProfileControls({
   identityVerified: boolean;
   /** Por que via foi dado o selo: só o admin a vê. */
   viaSelo?: string | null;
-  /** VIP pago e ainda dentro da validade — só estas podem ser "do dia". */
-  vipActive: boolean;
+  /** VIP pago e ainda dentro da validade. Já não decide a sugar do dia (agora é qualquer perfil no ar). */
+  vipActive?: boolean;
   isSugarOfDay: boolean;
 }) {
   const { toast } = useToast();
@@ -86,9 +85,10 @@ export function AdminProfileControls({
     });
   };
 
-  // Quem já é "do dia" vê sempre o botão, para se poder tirar o destaque
-  // mesmo que o VIP tenha entretanto expirado.
-  const podeSerDoDia = vipActive && isVerified && !isPaused;
+  // A sugar do dia escolhida aqui é a reserva: aparece quando ninguém comprou
+  // o destaque. Qualquer perfil aprovado e no ar serve (antes era só VIP).
+  // Quem já é a reserva vê sempre o botão, para se poder tirar.
+  const podeSerDoDia = isVerified && !isPaused;
   const mostrarDoDia = podeSerDoDia || isDoDia;
 
   const handleToggleDoDia = () => {
@@ -109,10 +109,10 @@ export function AdminProfileControls({
       const agora = !isDoDia;
       setIsDoDia(agora);
       toast({
-        title: agora ? 'Sugar do dia' : 'Destaque removido',
+        title: agora ? 'Sugar do dia (reserva)' : 'Reserva removida',
         description: agora
-          ? `${name} passou a ser a sugar do dia na página inicial. A anterior, se havia, foi substituída.`
-          : `${name} deixou de estar em destaque na página inicial.`,
+          ? `${name} passou a ser a reserva da sugar do dia: aparece no topo da página inicial sempre que ninguém tiver comprado o destaque. A anterior, se havia, foi substituída.`
+          : `${name} deixou de ser a reserva da sugar do dia.`,
         variant: 'success',
       });
     });
@@ -284,7 +284,7 @@ export function AdminProfileControls({
             <Star
               className={`h-4 w-4 mr-1.5 ${isDoDia ? 'fill-rose-400 text-rose-400' : ''}`}
             />
-            {isDoDia ? 'Remover de sugar do dia' : 'Tornar sugar do dia'}
+            {isDoDia ? 'Remover da reserva da sugar do dia' : 'Tornar sugar do dia (reserva)'}
           </Button>
         )}
       </div>
@@ -301,7 +301,8 @@ export function AdminProfileControls({
 
       {isDoDia && (
         <p className="mt-2 text-sm text-rose-700 dark:text-rose-300">
-          É a sugar do dia: aparece em destaque no topo da página inicial.
+          É a reserva da sugar do dia: aparece no topo da página inicial
+          quando nenhuma anunciante comprou o destaque.
         </p>
       )}
 

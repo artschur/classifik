@@ -8,6 +8,7 @@ import { LocaleLink } from '@/components/locale-link';
 import { getLocale } from '@/lib/locale.server';
 import { localizeHref, type Locale } from '@/lib/i18n';
 import { PLANOS, type DiasPlano, type PlanoPago } from '@/lib/planos';
+import { FOTOS_POR_PLANO } from '@/lib/limites-fotos';
 
 /** Uma duração de um plano, como o cartão a mostra. */
 export interface OpcaoProduto {
@@ -53,6 +54,7 @@ const products: TextoPlano[] = [
       'Exibição antes dos anúncios gratuitos',
       'Aparece no carrossel da página de localização do distrito',
       'Selo "CLÁSSICO" no perfil',
+      `Até ${FOTOS_POR_PLANO.classic} fotos e vídeos`,
       'Gravação de áudio de apresentação.',
     ],
   },
@@ -67,6 +69,7 @@ const products: TextoPlano[] = [
       'Listagem acima dos perfis do plano Clássico',
       'Gravação de áudio de apresentação.',
       'Selo "PLUS" visível no seu perfil',
+      `Até ${FOTOS_POR_PLANO.plus} fotos e vídeos`,
       'Suporte com atendimento prioritário',
       'Acesso à lista de bloqueios/clientes indesejados',
       'Anúncio principal com mais chances de visualização',
@@ -80,7 +83,7 @@ const products: TextoPlano[] = [
     benefits: [
       'Destaque absoluto no seu distrito',
       'Prioridade máxima nos resultados de busca',
-      'Fotografias ilimitadas',
+      `Até ${FOTOS_POR_PLANO.vip} fotos e vídeos`,
       'Posição preferencial na seção de visitas por distrito',
       'Listado antes de todos os perfis do site',
       'Aparece no carrossel da página de localização da distrito',
@@ -109,6 +112,7 @@ const productsEn: TextoPlano[] = [
       'Shown before free listings',
       'Appears in the carousel on your district page',
       '"CLASSIC" badge on your profile',
+      `Up to ${FOTOS_POR_PLANO.classic} photos and videos`,
       'Support through our priority help desk',
     ],
   },
@@ -122,6 +126,7 @@ const productsEn: TextoPlano[] = [
       'Priority in searches (above Classic and free listings)',
       'Listed above Classic plan profiles',
       '"PLUS" badge visible on your profile',
+      `Up to ${FOTOS_POR_PLANO.plus} photos and videos`,
       'Priority support',
       'Access to the block list for unwanted clients',
       'Your main listing gets a better chance of being seen',
@@ -140,6 +145,7 @@ const productsEn: TextoPlano[] = [
       'Appears in the carousel on your district page',
       'More visibility than the Classic and Plus plans',
       'Exclusive "VIP" badge on your profile',
+      `Up to ${FOTOS_POR_PLANO.vip} photos and videos`,
       'Option to record an audio introduction',
       'Premium support with dedicated assistance',
       'Full access to the block list for unwanted clients',

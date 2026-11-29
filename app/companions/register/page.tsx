@@ -5,7 +5,7 @@ import { getAvailableCities } from "@/db/queries";
 import { getCompanionToEdit } from "@/db/queries/companions";
 import { getUserPlan } from "@/db/queries/plan";
 import { acessoAPlanos } from "@/db/queries/verificacao";
-import { FOTOS_GRATIS, FOTOS_PLANO } from "@/lib/limites-fotos";
+import { limiteFotos } from "@/lib/limites-fotos";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { after } from "next/server";
 import { Suspense } from "react";
@@ -55,7 +55,18 @@ function normalizarTelefone(valor?: string): string | undefined {
   return /^\+\d{9,15}$/.test(numero) ? numero : undefined;
 }
 
-async function CompanionFormWithData({ prefill, locale }: { prefill?: Prefill; locale: Locale }) {
+/** Secções da edição que se podem abrir directamente (atalhos do painel). */
+const SECCOES_EDICAO: Record<string, number> = { informacoes: 0, localizacao: 1, fotos: 2, sobre: 3 };
+
+async function CompanionFormWithData({
+  prefill,
+  locale,
+  secao,
+}: {
+  prefill?: Prefill;
+  locale: Locale;
+  secao?: string;
+}) {
   const t = TEXT[locale];
   const { userId, sessionClaims } = await auth();
 
@@ -72,7 +83,8 @@ async function CompanionFormWithData({ prefill, locale }: { prefill?: Prefill; l
     acessoAPlanos(userId),
   ]);
 
-  const maxPhotos = ['classic', 'plus', 'vip'].includes(userPlan) ? FOTOS_PLANO : FOTOS_GRATIS;
+  // 2 no gratuito, 10 no Clássico, 15 no Plus, 30 no VIP.
+  const maxPhotos = limiteFotos(userPlan);
 
   // Quem chega aqui directamente (por exemplo, pelo "Registar como Sugar")
   // sem passar por /onboarding fica marcada como anunciante. E quem já tem
@@ -142,6 +154,8 @@ async function CompanionFormWithData({ prefill, locale }: { prefill?: Prefill; l
         maxPhotos={maxPhotos}
         prefill={prefill}
         planosDisponiveis={acesso === "pode"}
+        // Só na edição: o registo novo começa sempre no passo 1.
+        paginaInicial={companion ? SECCOES_EDICAO[secao ?? ""] ?? 0 : 0}
       />
     </>
   );
@@ -150,9 +164,9 @@ async function CompanionFormWithData({ prefill, locale }: { prefill?: Prefill; l
 export default async function RegisterCompanionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ phone?: string; price?: number | string }>;
+  searchParams: Promise<{ phone?: string; price?: number | string; secao?: string }>;
 }) {
-  const { phone, price } = await searchParams;
+  const { phone, price, secao } = await searchParams;
   const locale = await getLocale();
   const parsedPrice = Number(price);
 
@@ -165,7 +179,7 @@ export default async function RegisterCompanionPage({
     <div className="container mx-auto py-8 md:px-0">
       <div id="register-form">
         <Suspense fallback={<SkeletonForm />}>
-          <CompanionFormWithData prefill={prefill} locale={locale} />
+          <CompanionFormWithData prefill={prefill} locale={locale} secao={secao} />
         </Suspense>
       </div>
     </div>

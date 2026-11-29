@@ -1,5 +1,6 @@
 import Image from 'next/image';
-import { BadgeCheck, Camera, MapPin, Star } from 'lucide-react';
+import { BadgeCheck, Camera, MapPin, Plane, Star } from 'lucide-react';
+import { textoViagem } from '@/lib/viagens';
 import { framingStyle } from '@/lib/image-framing';
 import { LocaleLink } from '@/components/locale-link';
 import { nomeDistrito } from '@/lib/districts';
@@ -112,6 +113,12 @@ export function ProfileCard({
           <MapPin className="h-3 w-3 shrink-0 text-rose-500" />
           {cidade}
         </p>
+        {sugar.viagem && (
+          <p className="flex items-center gap-1 text-xs font-medium text-sky-600 dark:text-sky-400">
+            <Plane className="h-3 w-3 shrink-0" />
+            {textoViagem(sugar.viagem, locale)}
+          </p>
+        )}
         {sugar.reviewCount > 0 && sugar.rating !== null && (
           <p className="flex items-center gap-1 text-xs">
             <Star className="h-3 w-3 fill-amber-400 text-amber-400" />

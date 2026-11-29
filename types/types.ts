@@ -69,6 +69,11 @@ export type CompanionFiltered = Pick<
   gender?: string | null;
   /** Nome do distrito na base ("Lisboa"). Só nas listagens. */
   city?: string | null;
+  /**
+   * Viagem de hoje: { fim: "aaaa-mm-dd", destino (null = fora de Portugal),
+   * slug do destino }. Só nas listagens.
+   */
+  viagem?: { fim: string; destino: string | null; slug: string | null } | null;
   /** Descrição curta em inglês, para os cartões em /en. Só nas listagens. */
   shortDescriptionEn?: string | null;
   /** Áudio que está no perfil público. Só na fila de verificação. */
@@ -152,6 +157,8 @@ export type FilterTypesCompanions = {
   | "feminino"
   | "trans"
   | "todos";
+  /** "agora": só quem está disponível neste momento (dias e horas que definiu). */
+  disponivel?: string;
 };
 
 export type CompanionById = Omit<
@@ -178,6 +185,8 @@ export type CompanionById = Omit<
   // Controlo interno da tradução: a página só precisa dos textos e do estado.
   | "translation_source"
   | "translated_at"
+  // Código do link de indicação: só a própria o vê, no painel.
+  | "codigo_indicacao"
 > & {
   // Add characteristics fields with exact names from select query
   weight: Characteristic["weight"];

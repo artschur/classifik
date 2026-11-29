@@ -2,6 +2,8 @@ import { kv } from '@/db';
 import { syncStripeDataToKV } from '@/db/queries/kv';
 import { somarSubscricoesSobrepostas, upsertSubscriptionFromStripe } from '@/db/queries/subscriptions';
 import { getUserPlan } from '@/db/queries/plan';
+import { registarCompraSugarDoDia } from '@/db/queries/sugar-do-dia';
+import { TIPO_CHECKOUT_SUGAR_DO_DIA } from '@/lib/sugar-do-dia';
 import { stripe } from '@/db/stripe';
 import { medirAssinaturaConcluida, medirCobranca } from '@/lib/ga-assinaturas';
 import { clerkClient } from '@clerk/nextjs/server';
@@ -11,6 +13,7 @@ import Stripe from 'stripe';
 
 const allowedEvents: Stripe.Event.Type[] = [
   'checkout.session.completed',
+  'checkout.session.async_payment_succeeded',
   'payment_intent.succeeded',
   'payment_intent.payment_failed',
   'payment_intent.created',
@@ -141,8 +144,43 @@ async function processEvent(event: Stripe.Event, clerkId: string) {
   }
 
   try {
+    // Pagamento confirmado mais tarde (por exemplo, referência Multibanco):
+    // só interessa à Sugar do Dia, que é um pagamento único.
+    if (event.type === 'checkout.session.async_payment_succeeded') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const companionId = Number(session.metadata?.companionId);
+      if (session.metadata?.tipo === TIPO_CHECKOUT_SUGAR_DO_DIA && Number.isInteger(companionId) && companionId > 0) {
+        await registarCompraSugarDoDia({
+          companionId,
+          stripeSessionId: session.id,
+          valorCents: session.amount_total ?? 0,
+        });
+        console.log(`⭐ Sugar do Dia paga (confirmação posterior): perfil ${companionId}, sessão ${session.id}`);
+      }
+      return;
+    }
+
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
+
+      // Sugar do Dia: pagamento único que entra na fila do destaque. Não é um
+      // plano, por isso não pode passar pelo resto (que escreveria um plano
+      // vazio no Clerk).
+      if (session.metadata?.tipo === TIPO_CHECKOUT_SUGAR_DO_DIA) {
+        const companionId = Number(session.metadata.companionId);
+        if (session.payment_status === 'paid' && Number.isInteger(companionId) && companionId > 0) {
+          await registarCompraSugarDoDia({
+            companionId,
+            stripeSessionId: session.id,
+            valorCents: session.amount_total ?? 0,
+          });
+          console.log(`⭐ Sugar do Dia paga: perfil ${companionId}, sessão ${session.id}`);
+        } else {
+          console.warn(`Sugar do Dia sem pagamento confirmado: sessão ${session.id} (${session.payment_status})`);
+        }
+        return;
+      }
+
       const customerId = session.customer as string;
       const clerkId = session.metadata?.userId as string | undefined;
       const plan = session.metadata?.planType;

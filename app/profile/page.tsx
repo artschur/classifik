@@ -1,228 +1,174 @@
 import { Suspense } from 'react';
-import { getRelevantInfoAnalytics } from '@/db/queries/companions';
-import { auth, clerkClient } from '@clerk/nextjs/server';
-import AnalyticsMain from '@/components/analytics-main';
-import { AnalyticsTimeframe } from '@/components/timeframe-selection-analytics';
-import { Button } from '@/components/ui/button';
+import { auth } from '@clerk/nextjs/server';
+import { Ban, Heart, Mic } from 'lucide-react';
 import { LocaleLink } from '@/components/locale-link';
 import { getLocale } from '@/lib/locale.server';
-import { kv } from '@/db';
-import { getActiveSubscriptionByClerkId } from '@/db/queries/subscriptions';
-import { getUserPlan } from '@/db/queries/plan';
-import { db } from '@/db';
-import { paymentsTable } from '@/db/schema';
-import { eq, desc } from 'drizzle-orm';
 import { ManageAdActions } from '@/components/manage-ad-actions';
-import { canRecordAudio } from '@/lib/audio-access';
-import { Mic } from 'lucide-react';
 import { EstadoRegisto } from '@/components/registo/estado-registo';
+import { resumoPainel } from '@/db/queries/painel';
+import { EstatisticasPainel } from '@/components/painel/estatisticas-painel';
+import { CartaoSugarDoDia } from '@/components/painel/cartao-sugar-do-dia';
+import { estadoSugarDoDia } from '@/db/queries/sugar-do-dia';
+import {
+  Atalhos,
+  CartaoComunidade,
+  CartaoDicas,
+  CartaoNossosPlanos,
+  CartaoPerfil,
+  CartaoPlano,
+  CartaoPromocoes,
+} from '@/components/painel/cartoes';
 
 const TEXT = {
   pt: {
-    semSessao: 'Faca login para ver as analytics',
-    editar: 'Editar Perfil',
+    semSessao: 'Inicie sessão para ver o seu painel.',
+    titulo: 'Painel da anunciante',
+    ola: (nome: string) => `Bem-vinda, ${nome}!`,
+    intro: 'Aqui gere o seu anúncio, acompanha os resultados e aproveita os benefícios da OneSugar.',
+    semPerfilTitulo: 'Ainda não criou o seu anúncio',
+    semPerfilTexto: 'Crie o seu perfil gratuitamente: depois de aprovado, aparece no seu distrito.',
+    criarPerfil: 'Criar o meu anúncio',
+    gestao: 'Gestão do anúncio',
     audio: 'Gravar áudio',
-    bloqueios: 'Gerenciar Bloqueios',
-    ola: (nome: string) => `Olá ${nome}!`,
-    intro1: 'Esse é seu dashboard de métricas. ',
-    intro2: ' Aqui você verá a interação de seus clientes com o seu perfil.',
-    planoPagamento: 'Plano de pagamento',
-    planoAtual: 'Plano Atual',
-    diasRestantes: (n: number) => `${n} dias restantes`,
-    gerirPlano: 'Gerir ou cancelar o meu plano',
-    gerirPlanoNota: 'Mudar de plano ou de duração, cancelar, mudar o cartão e ver as faturas.',
-    verPlanos: 'Ver os planos',
-    interacoes: 'Total de Interações',
-    avaliacao: 'Avaliação Média',
+    bloqueios: 'Clientes bloqueados',
   },
   en: {
-    semSessao: 'Sign in to see your analytics',
-    editar: 'Edit profile',
+    semSessao: 'Sign in to see your dashboard.',
+    titulo: 'Advertiser dashboard',
+    ola: (nome: string) => `Welcome, ${nome}!`,
+    intro: 'Manage your listing, follow your results and make the most of OneSugar perks.',
+    semPerfilTitulo: 'You have not created your listing yet',
+    semPerfilTexto: 'Create your profile for free: once approved, it appears in your district.',
+    criarPerfil: 'Create my listing',
+    gestao: 'Listing management',
     audio: 'Record audio',
-    bloqueios: 'Manage blocked users',
-    ola: (nome: string) => `Hi ${nome}!`,
-    intro1: 'This is your stats dashboard. ',
-    intro2: ' Here you can see how clients interact with your profile.',
-    planoPagamento: 'Payment plan',
-    planoAtual: 'Current plan',
-    diasRestantes: (n: number) => (n === 1 ? '1 day left' : `${n} days left`),
-    gerirPlano: 'Manage or cancel my plan',
-    gerirPlanoNota: 'Change plan or duration, cancel, update your card and see your invoices.',
-    verPlanos: 'See the plans',
-    interacoes: 'Total interactions',
-    avaliacao: 'Average rating',
+    bloqueios: 'Blocked clients',
   },
 } as const;
 
-interface AdPurchase {
-  id: string;
-  productId: string;
-  productName: string;
-  purchaseDate: string; // Consider using Date if you parse it
-  durationDays: number;
+const DIAS_VALIDOS = [7, 30, 90];
+
+function diasRestantes(ate: Date | null): number {
+  if (!ate) return 0;
+  return Math.max(0, Math.ceil((ate.getTime() - Date.now()) / 86_400_000));
 }
 
-interface AdPurchases {
-  adPurchases: AdPurchase[];
-}
-
-async function getRemainingDays(userId: string): Promise<number> {
-  try {
-    // First, check for active subscription
-    const subscription = await getActiveSubscriptionByClerkId(userId);
-
-    if (subscription) {
-      const now = new Date();
-      const endDate = new Date(subscription.current_period_end);
-      const timeDiff = endDate.getTime() - now.getTime();
-      const daysRemaining = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
-      return Math.max(0, daysRemaining);
-    }
-
-    // Fallback to legacy payment system
-    const [latestPayment] = await db
-      .select({ maxAllowedDate: paymentsTable.max_allowed_date })
-      .from(paymentsTable)
-      .where(eq(paymentsTable.clerk_id, userId))
-      .orderBy(desc(paymentsTable.date))
-      .limit(1);
-
-    if (latestPayment?.maxAllowedDate) {
-      const now = new Date();
-      const endDate = new Date(latestPayment.maxAllowedDate);
-      const timeDiff = endDate.getTime() - now.getTime();
-      const daysRemaining = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
-      return Math.max(0, daysRemaining);
-    }
-
-    return 0; // No active plan
-  } catch (error) {
-    console.error('Error calculating remaining days:', error);
-    return 0;
-  }
-}
-
-export default async function AnalyticsDashboard({
+/**
+ * Painel da anunciante: perfil, plano, estatísticas e atalhos, com os planos,
+ * as promoções, a comunidade e as dicas à volta, para haver mais motivos para
+ * entrar do que editar o anúncio.
+ */
+export default async function PainelAnunciante({
   searchParams,
 }: {
-  searchParams: Promise<{ days: string }>;
+  searchParams: Promise<{ days?: string; sugar?: string }>;
 }) {
   const locale = await getLocale();
   const t = TEXT[locale];
-  const { userId, sessionClaims } = await auth();
-  const sParams = await searchParams;
-
+  const { userId } = await auth();
   if (!userId) {
-    return <div>{t.semSessao}</div>;
+    return <div className="container mx-auto px-4 py-8">{t.semSessao}</div>;
   }
 
-  const days = sParams.days ? parseInt(sParams.days) : 7;
-  const companion = await getRelevantInfoAnalytics({ clerkId: userId });
+  const params = await searchParams;
+  const pedidos = Number(params.days);
+  const days = DIAS_VALIDOS.includes(pedidos) ? pedidos : 7;
+  const resumo = await resumoPainel(userId);
 
-  // Get remaining days for the current plan
-  // O plano vem da base (actualizada pelos avisos da Stripe), não da sessão
-  // do Clerk, que ficava com o plano do checkout depois de uma mudança no portal.
-  const [remainingDays, showAudio, userPlan] = await Promise.all([
-    getRemainingDays(userId),
-    // Só com perfil criado: o áudio fica ligado ao anúncio.
-    companion.id !== 0 ? canRecordAudio(userId) : Promise.resolve(false),
-    getUserPlan(userId),
-  ]);
+  if (!resumo) {
+    return (
+      <div className="container mx-auto max-w-2xl px-4 py-12 text-center">
+        <h1 className="text-2xl font-bold">{t.semPerfilTitulo}</h1>
+        <p className="mt-2 text-muted-foreground">{t.semPerfilTexto}</p>
+        <LocaleLink
+          locale={locale}
+          href="/companions/register"
+          className="mt-6 inline-flex rounded-lg bg-rose-600 px-5 py-2.5 font-semibold text-white hover:bg-rose-500"
+        >
+          {t.criarPerfil}
+        </LocaleLink>
+      </div>
+    );
+  }
+
+  const sugarDoDia = await estadoSugarDoDia(resumo.id).catch((error) => {
+    console.error('Estado da Sugar do Dia indisponível:', error);
+    return null;
+  });
+  const planoPago = resumo.plano !== 'free';
+  const vip = resumo.plano === 'vip';
+  const acao =
+    'inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted';
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      {companion.id !== 0 && (
-        <EstadoRegisto clerkId={userId} contexto="painel" centrado={false} />
-      )}
-      <div className="flex flex-wrap gap-4 mb-6">
-        <LocaleLink locale={locale} href={'/companions/register'}>
-          <Button variant="default">{t.editar}</Button>
-        </LocaleLink>
-        {showAudio && (
-          <LocaleLink locale={locale} href={'/companions/register/audio'}>
-            <Button variant="default">
-              <Mic className="h-4 w-4" />
-              {t.audio}
-            </Button>
-          </LocaleLink>
-        )}
-        {userPlan === 'vip' ? (
-          <LocaleLink locale={locale} href={'/block'}>
-            <Button variant="outline">{t.bloqueios}</Button>
-          </LocaleLink>
-        ) : null}
-        {companion.id !== 0 && (
-          <ManageAdActions initialPaused={companion.paused} diasPlano={remainingDays} />
-        )}
-      </div>
-      <h1 className="text-3xl font-bold">
-        {/* Sem perfil, a query devolve o nome "Usuário": em inglês fica "Hi there!" */}
-        {t.ola(locale === 'en' && companion.id === 0 ? 'there' : companion.name)}
-      </h1>
-      <p className="text-xl font-sans text-gray-300 pt-4">
-        {t.intro1}
-        <br />
-        {t.intro2}
-      </p>
-      <div className="p-8 text-white">{t.planoPagamento}</div>
-      <div className="p-4 rounded-lg bg-card">
-        <h3 className="text-lg font-semibold">{t.planoAtual}</h3>
-        <p className="text-2xl font-bold capitalize">
-          {companion.plan ?? 'Free'}
-        </p>
-        <p className="text-lg font-semibold">{t.diasRestantes(remainingDays)}</p>
-        {companion.id !== 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {companion.stripeCustomerId ? (
-              <>
-                {/* Endereço da API, fora do /en: o idioma vai na query. */}
-                <a href={`/api/portal${locale === 'en' ? '?lang=en' : ''}`}>
-                  <Button variant="outline">{t.gerirPlano}</Button>
-                </a>
-                <p className="text-sm text-muted-foreground">{t.gerirPlanoNota}</p>
-              </>
-            ) : (
-              <LocaleLink locale={locale} href="/checkout">
-                <Button variant="outline">{t.verPlanos}</Button>
-              </LocaleLink>
-            )}
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <EstadoRegisto clerkId={userId} contexto="painel" centrado={false} />
+
+      <header className="mb-6">
+        <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">{t.titulo}</p>
+        <h1 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
+          {t.ola(resumo.nome)}
+          <Heart className="h-6 w-6 text-rose-500" />
+        </h1>
+        <p className="mt-1 text-muted-foreground">{t.intro}</p>
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <CartaoPerfil resumo={resumo} locale={locale} />
+            <CartaoPlano resumo={resumo} locale={locale} />
           </div>
-        )}
+
+          <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-card" />}>
+            <EstatisticasPainel
+              companionId={resumo.id}
+              days={days}
+              locale={locale}
+              avaliacaoMedia={resumo.avaliacaoMedia}
+              avaliacoes={resumo.avaliacoes}
+            />
+          </Suspense>
+
+          <Atalhos resumo={resumo} locale={locale} />
+
+          <section className="rounded-2xl border border-border bg-card p-4">
+            <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{t.gestao}</h2>
+            <div className="flex flex-wrap gap-2">
+              {vip && (
+                <>
+                  <LocaleLink locale={locale} href="/companions/register/audio" className={acao}>
+                    <Mic className="h-4 w-4" />
+                    {t.audio}
+                  </LocaleLink>
+                  <LocaleLink locale={locale} href="/block" className={acao}>
+                    <Ban className="h-4 w-4" />
+                    {t.bloqueios}
+                  </LocaleLink>
+                </>
+              )}
+              <ManageAdActions initialPaused={resumo.pausado} diasPlano={diasRestantes(resumo.planoAte)} />
+            </div>
+          </section>
+        </div>
+
+        <aside className="space-y-4">
+          <CartaoSugarDoDia
+            estado={sugarDoDia}
+            aprovado={resumo.aprovado && resumo.estado !== 'recusado'}
+            pausado={resumo.pausado}
+            aviso={params.sugar}
+            locale={locale}
+          />
+          <CartaoPromocoes locale={locale} />
+          <CartaoNossosPlanos locale={locale} />
+        </aside>
       </div>
 
-      <div className="pt-8">
-        <AnalyticsTimeframe days={days} />
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <CartaoComunidade planoPago={planoPago} locale={locale} />
+        <CartaoDicas locale={locale} />
       </div>
-      <div className="grid grid-cols-2 gap-4 py-4">
-        <div className="p-4 rounded-lg bg-card">
-          <h3 className="text-lg font-semibold">{t.interacoes}</h3>
-          <p className="text-2xl font-bold">{companion.interactions}</p>
-        </div>
-        <div className="p-4 rounded-lg bg-card">
-          <h3 className="text-lg font-semibold">{t.avaliacao}</h3>
-          {/* No need for toFixed here since we did it in the function */}
-          <p className="text-2xl font-bold">{companion.averageRating}/5</p>
-        </div>
-      </div>
-      <Suspense
-        fallback={
-          <div className="space-y-6 py-2">
-            <div className="grid grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="h-40 rounded-lg bg-card animate-pulse"
-                />
-              ))}
-            </div>
-            <div className="h-[400px] w-full rounded-lg bg-card animate-pulse" />
-          </div>
-        }
-      >
-        <div className="py-2">
-          <AnalyticsMain days={days} companionId={companion.id} />
-        </div>
-      </Suspense>
     </div>
   );
 }

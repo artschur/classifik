@@ -1,10 +1,12 @@
 import 'server-only';
 
-import { and, asc, desc, eq, gte, ilike, inArray, lte, ne, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { db } from '..';
 import { characteristicsTable, citiesTable, companionsTable, imagesTable, reviewsTable } from '../schema';
 import type { FilterTypesCompanions } from '@/types/types';
+import { fotoDentroDoPlano } from './limite-fotos-sql';
+import { disponivelAgora, noDistritoPorSlug, viagemAtual, type ViagemAtual } from './viagens-sql';
 
 /**
  * Catálogo da página principal (/): todas as sugars no ar, de
@@ -28,11 +30,14 @@ export type CatalogCompanion = {
   photoCount: number;
   rating: number | null;
   reviewCount: number;
+  /** Viagem de hoje (destino null = fora de Portugal). */
+  viagem: ViagemAtual;
 };
 
 /** Igual às condições da página de distrito, sem o distrito. */
 function condicoes(filters?: FilterTypesCompanions): SQL[] {
   const c: SQL[] = [eq(companionsTable.verified, true), eq(companionsTable.paused, false)];
+  if (filters?.disponivel === 'agora') c.push(disponivelAgora);
 
   if (filters?.search) {
     c.push(sql`LOWER(${companionsTable.name}) LIKE LOWER(${'%' + filters.search + '%'})`);
@@ -154,7 +159,8 @@ export const getPerfisDosDistritos = unstable_cache(
         and(
           eq(companionsTable.verified, true),
           eq(companionsTable.paused, false),
-          inArray(citiesTable.slug, slugs),
+          // Dos distritos indicados, ou de viagem num deles hoje.
+          or(...slugs.map((s) => noDistritoPorSlug(s)))!,
           ...(excluir ? [ne(companionsTable.id, excluir)] : []),
         ),
       )
@@ -183,7 +189,8 @@ export const getOutrosGenerosNoDistrito = unstable_cache(
         and(
           eq(companionsTable.verified, true),
           eq(companionsTable.paused, false),
-          eq(citiesTable.slug, slug),
+          // O distrito dela, ou o distrito para onde está de viagem hoje.
+          noDistritoPorSlug(slug),
           inArray(sql`lower(${companionsTable.gender})`, ['masculino', 'trans']),
         ),
       )
@@ -205,18 +212,27 @@ export type TotaisDistrito = { todos: number; feminino: number };
  */
 export const getTotaisPorDistrito = unstable_cache(
   async (): Promise<Record<string, TotaisDistrito>> => {
-    const linhas = await db
-      .select({
-        slug: citiesTable.slug,
-        todos: sql<number>`count(*)::int`,
-        feminino: sql<number>`count(*) filter (where lower(${companionsTable.gender}) = 'feminino')::int`,
-      })
-      .from(companionsTable)
-      .innerJoin(citiesTable, eq(citiesTable.id, companionsTable.city_id))
-      .where(and(eq(companionsTable.verified, true), eq(companionsTable.paused, false)))
-      .groupBy(citiesTable.slug);
+    // Cada perfil conta no distrito dele e, durante uma viagem dentro de
+    // Portugal, também no distrito de destino (onde aparece na lista).
+    const linhas = await db.execute<{ slug: string; todos: number; feminino: number }>(sql`
+      select slug,
+        count(distinct id)::int as todos,
+        count(distinct id) filter (where genero = 'feminino')::int as feminino
+      from (
+        select c.id, ci.slug, lower(c.gender) as genero
+        from companions c join cities ci on ci.id = c.location_id
+        where c.verified and not c.paused
+        union
+        select c.id, ci.slug, lower(c.gender)
+        from companions c
+        join viagens v on v.companion_id = c.id
+        join cities ci on ci.id = v.destino_city_id
+        where c.verified and not c.paused
+          and (now() at time zone 'Europe/Lisbon')::date between v.inicio and v.fim
+      ) perfis
+      group by slug`);
     return Object.fromEntries(
-      linhas.map((l) => [l.slug, { todos: Number(l.todos), feminino: Number(l.feminino) }]),
+      Array.from(linhas).map((l) => [l.slug, { todos: Number(l.todos), feminino: Number(l.feminino) }]),
     );
   },
   // Chave nova com o formato novo: a antiga guardava só um número por distrito.
@@ -238,6 +254,7 @@ function selecionar() {
       planType: sql<string>`CASE WHEN ${companionsTable.ad_expiration_date} > NOW() THEN ${companionsTable.plan_type} ELSE 'free' END`,
       rating: sql<string | null>`(SELECT avg(r.rating) FROM ${reviewsTable} r WHERE r.companion_id = ${companionsTable.id})`,
       reviewCount: sql<number>`(SELECT count(*)::int FROM ${reviewsTable} r WHERE r.companion_id = ${companionsTable.id})`,
+      viagem: viagemAtual,
     })
     .from(companionsTable)
     .innerJoin(citiesTable, eq(citiesTable.id, companionsTable.city_id))
@@ -264,6 +281,8 @@ async function completar(linhas: Linha[]): Promise<CatalogCompanion[]> {
             inArray(imagesTable.companionId, ids),
             eq(imagesTable.pending_approval, false),
             eq(imagesTable.is_verification_video, false),
+            // O número de fotos do cartão é o que o plano deixa mostrar.
+            fotoDentroDoPlano,
           ),
         )
         .orderBy(asc(imagesTable.position), asc(imagesTable.id))

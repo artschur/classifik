@@ -12,6 +12,7 @@ import {
   PgArray,
   jsonb,
   json,
+  date,
 } from 'drizzle-orm/pg-core';
 
 export const analyticsEventsTable = pgTable(
@@ -176,6 +177,9 @@ export const companionsTable = pgTable(
     // apagava o VIP dela em todo o resto do site, e a renovação seguinte
     // apagava o "do dia" sem avisar ninguém.
     is_sugar_of_day: boolean('is_sugar_of_day').default(false).notNull(),
+    // Código do link de indicação dela (drizzle/0044). Criado a primeira vez
+    // que abre a página das indicações.
+    codigo_indicacao: varchar('codigo_indicacao', { length: 16 }),
 
     created_at: timestamp('created_at').defaultNow(),
     updated_at: timestamp('updated_at').defaultNow(),
@@ -517,3 +521,103 @@ export type CompanionPendingEdit =
   typeof companionPendingEditsTable.$inferSelect;
 export type NewCompanionPendingEdit =
   typeof companionPendingEditsTable.$inferInsert;
+
+/**
+ * Compras da Sugar do Dia (drizzle/0042): uma fila por ordem de compra, cada
+ * compra com 24 horas no destaque do topo da página inicial. A rotação está
+ * em db/queries/sugar-do-dia.ts.
+ */
+export const sugarDoDiaComprasTable = pgTable(
+  'sugar_do_dia_compras',
+  {
+    id: serial('id').primaryKey(),
+    companion_id: integer('companion_id')
+      .notNull()
+      .references(() => companionsTable.id, { onDelete: 'cascade' }),
+    stripe_session_id: text('stripe_session_id').notNull().unique(),
+    valor_cents: integer('valor_cents').notNull(),
+    pago_em: timestamp('pago_em').defaultNow().notNull(),
+    /** 'na_fila', 'em_destaque' ou 'concluida'. */
+    estado: varchar('estado', { length: 20 }).default('na_fila').notNull(),
+    segundos_restantes: integer('segundos_restantes').default(86400).notNull(),
+    inicio_atual: timestamp('inicio_atual'),
+    concluida_em: timestamp('concluida_em'),
+  },
+  (table) => ({
+    sugar_do_dia_compras_fila_idx: index('sugar_do_dia_compras_fila_idx').on(table.estado, table.pago_em),
+    sugar_do_dia_compras_companion_idx: index('sugar_do_dia_compras_companion_idx').on(table.companion_id),
+  })
+);
+
+/** Um bloco do texto de uma promoção (drizzle/0043). */
+export type BlocoPromocao = { tipo: 'h2' | 'h3' | 'h4' | 'h5' | 'p' | 'lista'; texto: string };
+
+/**
+ * Promoções para as anunciantes (/promocoes). Desaparecem sozinhas quando a
+ * duração acaba (inicio + duracao_dias).
+ */
+export const promocoesTable = pgTable(
+  'promocoes',
+  {
+    id: serial('id').primaryKey(),
+    titulo: text('titulo').notNull(),
+    conteudo: jsonb('conteudo').$type<BlocoPromocao[]>().notNull(),
+    inicio: timestamp('inicio').notNull(),
+    duracao_dias: integer('duracao_dias').notNull(),
+    criado_por: text('criado_por'),
+    criado_em: timestamp('criado_em').defaultNow().notNull(),
+    atualizado_em: timestamp('atualizado_em').defaultNow().notNull(),
+  },
+  (table) => ({
+    promocoes_inicio_idx: index('promocoes_inicio_idx').on(table.inicio),
+  })
+);
+
+/**
+ * Indicações entre anunciantes (drizzle/0044): quem se registou pelo link de
+ * outra. Os pontos (10) só são dados quando o perfil indicado é aprovado.
+ */
+export const indicacoesTable = pgTable(
+  'indicacoes',
+  {
+    id: serial('id').primaryKey(),
+    indicadora_id: integer('indicadora_id')
+      .notNull()
+      .references(() => companionsTable.id, { onDelete: 'cascade' }),
+    indicada_auth_id: text('indicada_auth_id').notNull().unique(),
+    indicada_companion_id: integer('indicada_companion_id').references(() => companionsTable.id, {
+      onDelete: 'set null',
+    }),
+    criado_em: timestamp('criado_em').defaultNow().notNull(),
+    pontos: integer('pontos').default(0).notNull(),
+    pontos_em: timestamp('pontos_em'),
+  },
+  (table) => ({
+    indicacoes_indicadora_idx: index('indicacoes_indicadora_idx').on(table.indicadora_id),
+    indicacoes_indicada_companion_idx: index('indicacoes_indicada_companion_idx').on(table.indicada_companion_id),
+  })
+);
+
+/**
+ * Viagens das anunciantes (drizzle/0045). Com destino em Portugal, o perfil
+ * aparece também no distrito de destino durante as datas; sem destino (fora
+ * de Portugal), fica com "Em viagem até dia X". Uma de cada vez.
+ */
+export const viagensTable = pgTable(
+  'viagens',
+  {
+    id: serial('id').primaryKey(),
+    companion_id: integer('companion_id')
+      .notNull()
+      .references(() => companionsTable.id, { onDelete: 'cascade' }),
+    destino_city_id: integer('destino_city_id').references(() => citiesTable.id),
+    /** "aaaa-mm-dd" (data de Lisboa). */
+    inicio: date('inicio', { mode: 'string' }).notNull(),
+    fim: date('fim', { mode: 'string' }).notNull(),
+    criado_em: timestamp('criado_em').defaultNow().notNull(),
+  },
+  (table) => ({
+    viagens_companion_idx: index('viagens_companion_idx').on(table.companion_id),
+    viagens_destino_idx: index('viagens_destino_idx').on(table.destino_city_id, table.inicio, table.fim),
+  })
+);

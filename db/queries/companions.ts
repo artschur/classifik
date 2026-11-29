@@ -90,6 +90,12 @@ import {
   type MotivoSuspensao,
 } from "./subscriptions";
 import { resolveNeighborhoodId } from "./neighborhoods";
+import { fotoDentroDoPlano } from "./limite-fotos-sql";
+import { sugarDoDiaAtual } from "./sugar-do-dia";
+import { disponivelAgora, noDistrito, noDistritoPorSlug, viagemAtual } from "./viagens-sql";
+import { darPontosIndicacao, registarIndicacao } from "./indicacoes";
+import { COOKIE_INDICACAO } from "@/lib/indicacoes";
+import { cookies } from "next/headers";
 import { isImportedAuthId } from "@/lib/imported-profiles";
 import { TODOS_OS_DISTRITOS } from "@/lib/districts";
 import { registarConsentimentoAoPublicar } from "./consent";
@@ -103,7 +109,9 @@ function buildCompanionConditions(
     eq(companionsTable.verified, true),
     eq(companionsTable.paused, false),
   ];
-  if (cityId !== null) conditions.push(eq(companionsTable.city_id, cityId));
+  // O distrito dela, ou o distrito para onde está de viagem hoje.
+  if (cityId !== null) conditions.push(noDistrito(cityId));
+  if (filters?.disponivel === "agora") conditions.push(disponivelAgora);
 
   if (filters?.search) {
     conditions.push(
@@ -247,6 +255,8 @@ async function getCompanionImages(
         // Fotos de uma edição por rever não entram nas listagens: o que está
         // no ar continua a ser o conjunto aprovado.
         eq(imagesTable.pending_approval, false),
+        // Só as que o plano deixa mostrar; as outras voltam com o plano.
+        fotoDentroDoPlano,
       ),
     )
     .orderBy(asc(imagesTable.position), asc(imagesTable.id));
@@ -295,6 +305,7 @@ function buildCompanionsQuery(
       city: {
         name: citiesTable.city,
       },
+      viagem: viagemAtual,
       characteristics: {
         weight: characteristicsTable.weight,
         height: characteristicsTable.height,
@@ -340,6 +351,11 @@ function buildCompanionsQuery(
 }
 
 export async function getDoDiaCompanion() {
+  // Quem está em destaque: a compra da vez na fila, ou a reserva do admin
+  // quando a fila está vazia (db/queries/sugar-do-dia.ts).
+  const destaque = await sugarDoDiaAtual();
+  if (!destaque) return null;
+
   const results = await db
     .select({
       id: companionsTable.id,
@@ -367,13 +383,9 @@ export async function getDoDiaCompanion() {
     )
     .where(
       and(
-        eq(companionsTable.is_sugar_of_day, true),
+        eq(companionsTable.id, destaque.companionId),
         eq(companionsTable.verified, true),
         eq(companionsTable.paused, false),
-        // O destaque é só para VIP. Se o VIP expirar, ela sai do hero sozinha
-        // em vez de lá ficar de graça até alguém reparar.
-        eq(companionsTable.plan_type, 'vip'),
-        sql`${companionsTable.ad_expiration_date} > NOW()`,
       ),
     )
     // Com o limit(1) sobre o join, sem ordenar saía uma foto qualquer do
@@ -417,7 +429,8 @@ export async function getRandomCompanions(
     conditions.push(sql`${companionsTable.ad_expiration_date} > NOW()`);
   }
   if (citySlug) {
-    conditions.push(eq(citiesTable.slug, citySlug));
+    // O distrito dela, ou o distrito para onde está de viagem hoje.
+    conditions.push(noDistritoPorSlug(citySlug));
   }
 
   const planTypeOrder = sql`
@@ -667,9 +680,10 @@ export const getCompanionsToFilter = unstable_cache(
       free: 3,
     };
     const output = results
-      .map(({ companion, city, characteristics }) => ({
+      .map(({ companion, city, characteristics, viagem }) => ({
         ...companion,
         city: city.name,
+        viagem: viagem ?? null,
         weight: characteristics.weight,
         height: characteristics.height,
         eyeColor: characteristics.eye_color,
@@ -793,6 +807,15 @@ export async function registerCompanion(companionData: RegisterCompanionFormValu
 
       return companion;
     });
+
+    // Chegou pelo link de indicação de outra anunciante: fica registado (os
+    // pontos só vêm com a aprovação). Uma falha aqui não estraga o registo.
+    try {
+      const codigo = (await cookies()).get(COOKIE_INDICACAO)?.value;
+      await registarIndicacao({ codigo, indicadaAuthId: clerkId, indicadaCompanionId: newCompanion.id });
+    } catch (error) {
+      console.error("Não foi possível registar a indicação:", error);
+    }
 
     // O contacto já foi para o RD quando ela passou a primeira etapa do
     // formulário, que é bem antes de chegar aqui. Repetir o envio neste ponto
@@ -2008,6 +2031,14 @@ export async function approveCompanion(
       )
     : null;
 
+  // Foi indicada por outra anunciante: os pontos dela chegam com esta
+  // primeira aprovação (uma só vez, mesmo que volte a ser aprovada).
+  if (primeiraEntrada) {
+    await darPontosIndicacao(id).catch((error) =>
+      console.error("Não foi possível dar os pontos da indicação:", error),
+    );
+  }
+
   if (emailParaRD(companion?.email)) {
     // O evento de conversão marca a entrada na plataforma, por isso só
     // dispara na primeira aprovação. Aprovar uma edição de quem já estava no
@@ -2612,13 +2643,13 @@ async function retomarCobrancaDoPerfil(
 }
 
 /**
- * Marca uma sugar como "do dia" — o destaque único no hero da homepage.
+ * Marca uma sugar como a reserva da "sugar do dia": aparece no topo da página
+ * inicial quando ninguém comprou o destaque (a fila paga está em
+ * db/queries/sugar-do-dia.ts), dá lugar a qualquer compra e volta quando a
+ * fila esvaziar. Qualquer perfil aprovado e no ar serve.
  *
- * Só aceita quem tem VIP activo: plan_type = 'vip' não chega sozinho, porque
- * fica gravado mesmo depois de expirar (só é reescrito quando chega o
- * próximo webhook do Stripe). A troca é uma única transacção — desmarca
- * quem tinha o título e marca a nova — para nunca haver duas ao mesmo tempo,
- * nem por um instante.
+ * A troca é uma única transacção — desmarca quem tinha o título e marca a
+ * nova — para nunca haver duas ao mesmo tempo, nem por um instante.
  */
 export async function setSugarOfDay(companionId: number) {
   const { userId } = await auth();
@@ -2632,8 +2663,6 @@ export async function setSugarOfDay(companionId: number) {
       name: companionsTable.name,
       verified: companionsTable.verified,
       paused: companionsTable.paused,
-      plan_type: companionsTable.plan_type,
-      ad_expiration_date: companionsTable.ad_expiration_date,
     })
     .from(companionsTable)
     .where(eq(companionsTable.id, companionId))
@@ -2642,14 +2671,10 @@ export async function setSugarOfDay(companionId: number) {
   if (!elegivel) {
     return { success: false, error: "Perfil não encontrado." };
   }
-  const vipActivo =
-    elegivel.plan_type === "vip" &&
-    elegivel.ad_expiration_date !== null &&
-    elegivel.ad_expiration_date > new Date();
-  if (!vipActivo || !elegivel.verified || elegivel.paused) {
+  if (!elegivel.verified || elegivel.paused) {
     return {
       success: false,
-      error: "Só uma sugar com VIP activo, verificada e no ar pode ser destacada.",
+      error: "Só um perfil aprovado e no ar pode ser a sugar do dia.",
     };
   }
 

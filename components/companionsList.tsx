@@ -8,7 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getCompanionsToFilter } from '@/db/queries/companions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { BadgeCheck, Camera, MapPin } from 'lucide-react';
+import { BadgeCheck, Camera, MapPin, Plane } from 'lucide-react';
+import { textoViagem } from '@/lib/viagens';
 import { useLocale } from '@/components/locale-provider';
 import { LocaleLink } from '@/components/locale-link';
 import { nomeDistrito } from '@/lib/districts';
@@ -267,6 +268,12 @@ export function CompanionCard({ companion }: { companion: CompanionFiltered }) {
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin className="h-3 w-3 shrink-0 text-rose-500" />
             {cidade}
+          </p>
+        )}
+        {companion.viagem && (
+          <p className="flex items-center gap-1 text-xs font-medium text-sky-600 dark:text-sky-400">
+            <Plane className="h-3 w-3 shrink-0" />
+            {textoViagem(companion.viagem, locale)}
           </p>
         )}
         <p className="mt-auto pt-1.5 text-sm font-bold">{precoCartao(companion.price, locale)}</p>

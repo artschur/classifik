@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_HEADER, PATH_HEADER, hasEnglish, localizeHref, stripLocale } from "./lib/i18n";
 
 import { distritoConhecido } from "./lib/districts";
+import { COOKIE_INDICACAO, DURACAO_COOKIE_INDICACAO_S, FORMATO_CODIGO } from "./lib/indicacoes";
 
 // Define protected routes
 const isPublicRoute = createRouteMatcher([
@@ -52,6 +53,7 @@ const isPrivateRoute = createRouteMatcher([
   "/checkout(.*)",
   "/onboarding(.*)",
   "/profile(.*)",
+  "/promocoes(.*)",
   "/success(.*)",
   "/test(.*)",
   "/verify(.*)",
@@ -75,7 +77,30 @@ const isPublicApiRoute = createRouteMatcher([
  */
 const ROTA_INEXISTENTE = "/_pagina-inexistente";
 
+/**
+ * Link de indicação (?ref=CODIGO): guarda o código num cookie, para o perfil
+ * criado mais tarde ficar ligado a quem indicou (db/queries/indicacoes.ts).
+ * Não substitui um código já guardado: conta a primeira indicação.
+ */
+function guardarIndicacao(req: NextRequest, res: NextResponse): NextResponse {
+  const codigo = req.nextUrl.searchParams.get("ref")?.trim().toUpperCase();
+  if (codigo && FORMATO_CODIGO.test(codigo) && !req.cookies.get(COOKIE_INDICACAO)) {
+    res.cookies.set(COOKIE_INDICACAO, codigo, {
+      maxAge: DURACAO_COOKIE_INDICACAO_S,
+      path: "/",
+      sameSite: "lax",
+      httpOnly: true,
+      secure: req.nextUrl.protocol === "https:",
+    });
+  }
+  return res;
+}
+
 function withLocale(req: NextRequest) {
+  return guardarIndicacao(req, withLocaleSemIndicacao(req));
+}
+
+function withLocaleSemIndicacao(req: NextRequest) {
   const { locale, path } = stripLocale(req.nextUrl.pathname);
   const headers = new Headers(req.headers);
   headers.set(LOCALE_HEADER, locale);

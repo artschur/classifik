@@ -148,6 +148,11 @@ const termosData = {
           content:
             "Se o anunciante ficar com duas subscrições pagas ao mesmo tempo (por exemplo, quando um pagamento em atraso é cobrado depois de ter sido adquirido um novo plano), mantém-se a subscrição mais recente. Se forem do mesmo plano, os dias em falta da outra são somados a ela e a outra é cancelada sem nova cobrança. Se forem de planos diferentes, os dias não se somam: cada uma vale até ao fim do período pago, prevalece o plano mais alto enquanto ambas estiverem ativas, e a mais antiga deixa de se renovar.",
         },
+        {
+          title: "Sugar do Dia",
+          content:
+            "A Sugar do Dia é um pagamento único que coloca o anúncio em destaque no topo da página inicial durante 24 horas. As compras entram numa fila por ordem de pagamento: quem paga primeiro aparece primeiro. A estimativa de quando o destaque aparece é indicativa. Se, na sua vez, o anúncio não estiver publicado (pausado ou em revisão), o destaque passa a vez e fica à frente na fila quando o anúncio voltar a ser publicado; se deixar de estar publicado durante o destaque, as horas que faltam ficam guardadas para quando voltar. Depois de uma compra, é preciso esperar 24 horas para comprar outra. Não há reembolso de destaques já pagos, salvo erro de cobrança ou falha técnica comprovada.",
+        },
       ],
     },
     {
@@ -283,6 +288,11 @@ const termsDataEn = {
           title: "Overlapping Subscriptions",
           content:
             "If the advertiser ends up with two paid subscriptions at the same time (for example, when an overdue payment is collected after a new plan was bought), the most recent subscription is kept. If both are for the same plan, the remaining days of the other are added to it and the other is cancelled with no new charge. If they are for different plans, the days are not added together: each one runs until the end of its paid period, the higher plan applies while both are active, and the older one stops renewing.",
+        },
+        {
+          title: "Sugar of the Day",
+          content:
+            "Sugar of the Day is a one-off payment that features the ad at the top of the home page for 24 hours. Purchases join a queue in order of payment: whoever pays first appears first. The estimate of when the feature appears is only a guide. If, when its turn comes, the ad is not published (paused or under review), the feature skips its turn and moves to the front of the queue once the ad is published again; if the ad stops being published during the feature, the remaining hours are kept for when it returns. After a purchase, you must wait 24 hours before buying another. Features already paid for are not refunded, except in the case of a billing error or a proven technical failure.",
         },
       ],
     },

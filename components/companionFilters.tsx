@@ -39,6 +39,8 @@ const TEXT = {
     clear: "Limpar filtros",
     apply: "Aplicar filtros",
     gender: "Género",
+    availability: "Disponibilidade",
+    availableNow: "Disponível agora",
     age: "Idade",
     height: "Altura",
     weight: "Peso",
@@ -59,6 +61,8 @@ const TEXT = {
     clear: "Clear filters",
     apply: "Apply filters",
     gender: "Gender",
+    availability: "Availability",
+    availableNow: "Available now",
     age: "Age",
     height: "Height",
     weight: "Weight",
@@ -111,7 +115,7 @@ const CORES = [
 type Pendentes = Record<string, string | number[] | null | undefined>;
 
 /** Contam para o número no botão "Filtros". O género só conta fora do feminino, que é o de omissão. */
-const FILTROS_CONTADOS = ["age", "height", "weight", "silicone", "tattoos", "smoker", "hairColor"];
+const FILTROS_CONTADOS = ["disponivel", "age", "height", "weight", "silicone", "tattoos", "smoker", "hairColor"];
 
 /**
  * "20-30" (do endereço) ou [20, 30] (do deslizador) passa a [20, 30]; sem
@@ -234,6 +238,16 @@ function CamposFiltro({
             </Pilula>
           ))}
         </div>
+      </Secao>
+
+      {/* Os dias e as horas que cada anunciante definiu no painel. */}
+      <Secao titulo={t.availability}>
+        <Pilula
+          ativa={pendentes.disponivel === "agora"}
+          onClick={() => alterar("disponivel", pendentes.disponivel === "agora" ? null : "agora")}
+        >
+          {t.availableNow}
+        </Pilula>
       </Secao>
 
       {(["age", "height", "weight"] as const).map((chave) => {

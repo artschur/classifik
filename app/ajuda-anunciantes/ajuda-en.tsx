@@ -35,7 +35,7 @@ const faq = [
   { q: 'How long until my profile goes live?', a: 'From a few minutes to a few hours, depending on how many requests the team has. During support hours (08:00 to 18:00, Lisbon time) it is usually quicker.' },
   { q: 'My verification video was rejected. What should I do?', a: 'Record it again following the instructions sent by email or WhatsApp. Make sure the date is readable, that you are holding the paper with "OneSugar" written on it and that your face and body are clearly visible.' },
   { q: 'Can I edit my listing after it is published?', a: 'Yes. You can edit any information, including text, photos, videos and price, at any time without creating a new profile.' },
-  { q: 'How many photos can I have on my profile?', a: 'The free plan allows 2 photos, or 1 photo and 1 video. Paid plans (Classic, Plus, VIP) raise the limit to 30 photos and videos.' },
+  { q: 'How many photos can I have on my profile?', a: 'The free plan allows 2 photos, or 1 photo and 1 video. Paid plans raise the limit to 10 (Classic), 15 (Plus) or 30 (VIP) photos and videos.' },
   { q: 'My ID document is not being accepted. What should I do?', a: 'Accepted documents: passport, Portuguese Citizen Card or Brazilian RG, driving licence (or Brazilian CNH). The file must be JPG, PNG or PDF, no larger than 5 MB, readable, with no glare or cut off edges.' },
   { q: 'Is it free to sign up?', a: 'Yes, creating a profile on OneSugar is completely free. Paid plans are available if you want more visibility and more clients.', cta: true },
   { q: 'Does OneSugar share my data with third parties?', a: 'No. The video and document you send are used only to verify your identity and are never shared with third parties. See our Privacy Policy for details.' },
@@ -60,7 +60,7 @@ const howToSchema = {
   step: [
     { '@type': 'HowToStep', name: 'Sign up', url: `${PAGE}#registo`, text: 'Go to onesugar.pt/en/anunciar, create an account with your email and a password, confirm your email and fill in the 4 step form.' },
     { '@type': 'HowToStep', name: 'Create your listing', url: `${PAGE}#criar-anuncio`, text: 'Complete the 4 step form: Details, Features, Location and Photos.' },
-    { '@type': 'HowToStep', name: 'Upload your photos', url: `${PAGE}#fotografias`, text: 'Upload 2 photos, or 1 photo and 1 video (up to 30 on paid plans). Accepted formats: JPG, PNG, WebP, MP4.' },
+    { '@type': 'HowToStep', name: 'Upload your photos', url: `${PAGE}#fotografias`, text: 'Upload 2 photos, or 1 photo and 1 video (up to 10, 15 or 30 on the Classic, Plus and VIP plans). Accepted formats: JPG, PNG, WebP, MP4.' },
     { '@type': 'HowToStep', name: 'Record the 360° verification video', url: `${PAGE}#video-verificacao`, text: 'Record a 10 to 15 second video holding a piece of paper with "OneSugar" and today\'s date, showing your face and body in good light. Maximum 50 MB.' },
     { '@type': 'HowToStep', name: 'Verification', url: `${PAGE}#verificacao`, text: 'Send the verification video and an ID document. The team checks that your face matches, that you are an adult and that the document is genuine.' },
     { '@type': 'HowToStep', name: 'Approval', url: `${PAGE}#aprovacao`, text: 'After the review, your profile is either approved (and goes live) or rejected (you receive an email with the reasons and can fix them and reactivate it).' },

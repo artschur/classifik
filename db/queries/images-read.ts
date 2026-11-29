@@ -7,6 +7,7 @@
 import { and, asc, eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '..';
 import { imagesTable } from '../schema';
+import { fotoDentroDoPlano } from './limite-fotos-sql';
 
 export type FotosDoPerfil = {
   images: {
@@ -30,6 +31,8 @@ export async function readCompanionImages(
     // Fotos de uma edição por aprovar não aparecem no perfil público: o
     // visitante continua a ver o conjunto que foi aprovado.
     eq(imagesTable.pending_approval, false),
+    // Só as que o plano deixa mostrar; as outras voltam com o plano.
+    fotoDentroDoPlano,
   ];
 
   const [images, [{ count }]] = await Promise.all([

@@ -54,7 +54,7 @@ import {
 } from "@/db/queries/images";
 import { PhotoSortableGrid, isVideo, type ManagedImage } from "@/components/photoSortableGrid";
 import { AvisoQualidadeFotos } from "@/components/registo/aviso-qualidade-fotos";
-import { FOTOS_GRATIS, FOTOS_PLANO } from "@/lib/limites-fotos";
+import { FOTOS_GRATIS, FOTOS_MAXIMO, FOTOS_POR_PLANO } from "@/lib/limites-fotos";
 import { ImageFramingDialog } from "@/components/imageFramingDialog";
 import { mediaFraming } from "@/lib/image-framing";
 import { useState } from "react";
@@ -166,7 +166,10 @@ const TEXT = {
     umVideoTitulo: "Só um vídeo no perfil gratuito",
     umVideoDescricao: "O outro lugar fica para uma foto: o perfil precisa de pelo menos 1 foto.",
     regraRegisto: `Pode adicionar até ${FOTOS_GRATIS} ficheiros: 2 fotos, ou 1 foto e 1 vídeo. É precisa pelo menos 1 foto.`,
-    limiteGratisAtingido: `Limite de ${FOTOS_GRATIS} ficheiros do perfil gratuito atingido. Com um plano pode ter até ${FOTOS_PLANO} fotos e vídeos.`,
+    limiteGratisAtingido: `Limite de ${FOTOS_GRATIS} ficheiros do perfil gratuito atingido. Com um plano pode ter até ${FOTOS_POR_PLANO.classic} (Clássico), ${FOTOS_POR_PLANO.plus} (Plus) ou ${FOTOS_POR_PLANO.vip} (VIP) fotos e vídeos.`,
+    planoMaior: "Um plano acima permite mais.",
+    fotosEscondidas: (total: number, max: number) =>
+      `Tem ${total} ficheiros, mas o seu plano mostra só os primeiros ${max} no perfil. Os outros ficam guardados e voltam a aparecer com um plano que os permita.`,
     verPlanos: "Ver planos",
     planosDepoisAprovacao: "Os planos ficam disponíveis no seu painel depois de o perfil ser aprovado.",
     fotosObrigatorias: "Fotos obrigatórias",
@@ -267,7 +270,10 @@ const TEXT = {
     umVideoTitulo: "Only one video on the free profile",
     umVideoDescricao: "The other spot is for a photo: your profile needs at least 1 photo.",
     regraRegisto: `You can add up to ${FOTOS_GRATIS} files: 2 photos, or 1 photo and 1 video. At least 1 photo is required.`,
-    limiteGratisAtingido: `You have reached the free profile limit of ${FOTOS_GRATIS} files. With a plan you can have up to ${FOTOS_PLANO} photos and videos.`,
+    limiteGratisAtingido: `You have reached the free profile limit of ${FOTOS_GRATIS} files. With a plan you can have up to ${FOTOS_POR_PLANO.classic} (Classic), ${FOTOS_POR_PLANO.plus} (Plus) or ${FOTOS_POR_PLANO.vip} (VIP) photos and videos.`,
+    planoMaior: "A higher plan allows more.",
+    fotosEscondidas: (total: number, max: number) =>
+      `You have ${total} files, but your plan only shows the first ${max} on your profile. The others are kept and show again with a plan that allows them.`,
     verPlanos: "See plans",
     planosDepoisAprovacao: "Plans become available in your dashboard once your profile is approved.",
     fotosObrigatorias: "Photos required",
@@ -354,14 +360,17 @@ interface RegisterCompanionFormProps {
   prefill?: { phoneNumber?: string; price?: number };
   /** Perfil aprovado: pode comprar plano (e por isso ter mais fotos). */
   planosDisponiveis?: boolean;
+  /** Secção onde a edição abre (os atalhos do painel abrem nas fotos). */
+  paginaInicial?: number;
 }
 
 export function RegisterCompanionForm({
   cities,
   companionData,
-  maxPhotos = 10,
+  maxPhotos = FOTOS_GRATIS,
   prefill,
   planosDisponiveis = false,
+  paginaInicial = 0,
 }: RegisterCompanionFormProps) {
   const locale = useLocale();
   const t = TEXT[locale];
@@ -369,7 +378,9 @@ export function RegisterCompanionForm({
   const emEdicao = Boolean(companionData);
   const formSections: readonly string[] = emEdicao ? SECCOES[locale].edicao : SECCOES[locale].registo;
 
-  const [currentPage, setCurrentPage] = React.useState(0);
+  const [currentPage, setCurrentPage] = React.useState(() =>
+    Math.min(Math.max(paginaInicial, 0), formSections.length - 1),
+  );
   const [uploadStatus, setUploadStatus] = React.useState("");
   const [isRegistering, setIsRegistering] = React.useState(false);
   const [images, setImages] = React.useState<ManagedImage[]>([]);
@@ -1383,6 +1394,13 @@ export function RegisterCompanionForm({
                           </AlertDialog>
                         )}
                       </div>
+                      {/* Acima do limite (o plano acabou ou desceu): as que
+                          passam do limite ficam guardadas mas não aparecem. */}
+                      {emEdicao && images.length > limiteFicheiros && (
+                        <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+                          {t.fotosEscondidas(images.length, limiteFicheiros)}
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         {t.arrastaFotos}
                         {emEdicao && t.guardadoAutomatico}
@@ -1464,8 +1482,17 @@ export function RegisterCompanionForm({
                       )}
                     </p>
                   ) : (
-                    <p className="text-sm text-center text-muted-foreground border border-dashed border-border rounded-lg py-6">
+                    <p className="text-sm text-center text-muted-foreground border border-dashed border-border rounded-lg py-6 px-4">
                       {t.limiteAtingido(maxPhotos)}
+                      {maxPhotos < FOTOS_MAXIMO && (
+                        <>
+                          {" "}
+                          {t.planoMaior}{" "}
+                          <LocaleLink locale={locale} href="/checkout" className="underline underline-offset-2">
+                            {t.verPlanos}
+                          </LocaleLink>
+                        </>
+                      )}
                     </p>
                   )}
                   {uploadStatus && (
