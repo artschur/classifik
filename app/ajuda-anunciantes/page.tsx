@@ -19,6 +19,8 @@ import { IconBrandWhatsapp } from '@tabler/icons-react';
 import { TocMobile, TocDesktop } from './toc';
 import { SectionTitle, Steps, FieldList, CheckList, Callout, Divider } from './ui';
 import { AjudaAnunciantesEn } from './ajuda-en';
+import { SeccoesPainel } from './seccoes-painel';
+import { FOTOS_POR_PLANO } from '@/lib/limites-fotos';
 import { getLocale } from '@/lib/locale.server';
 import { OG_LOCALE, absoluteUrl, pageAlternates } from '@/lib/i18n';
 
@@ -66,11 +68,11 @@ const howToSchema = {
   name: 'Como publicar o teu perfil na Onesugar',
   description: 'Guia passo a passo para criar, verificar e publicar o teu perfil de anunciante na plataforma Onesugar.',
   step: [
-    { '@type': 'HowToStep', name: 'Como fazer o registo', url: 'https://www.onesugar.pt/ajuda-anunciantes#registo', text: 'Acede a onesugar.pt/anunciar, cria uma conta com e-mail e palavra-passe, confirma o e-mail e preenche o formulário de 4 passos.' },
-    { '@type': 'HowToStep', name: 'Como criar o anúncio', url: 'https://www.onesugar.pt/ajuda-anunciantes#criar-anuncio', text: 'Preenche o formulário de 4 passos: Informações, Características, Localização e Fotos.' },
+    { '@type': 'HowToStep', name: 'Como fazer o registo', url: 'https://www.onesugar.pt/ajuda-anunciantes#registo', text: 'Acede a onesugar.pt/anunciar, cria uma conta com e-mail e palavra-passe, confirma o e-mail e preenche o formulário.' },
+    { '@type': 'HowToStep', name: 'Como criar o anúncio', url: 'https://www.onesugar.pt/ajuda-anunciantes#criar-anuncio', text: 'Preenche as Informações, a Localização e as Fotos. A verificação e o "Sobre si" são opcionais.' },
     { '@type': 'HowToStep', name: 'Como enviar as fotografias', url: 'https://www.onesugar.pt/ajuda-anunciantes#fotografias', text: 'Envia 2 fotos, ou 1 foto e 1 vídeo (até 10, 15 ou 30 nos planos Clássico, Plus e VIP). Formatos aceites: JPG, PNG, WebP, MP4.' },
     { '@type': 'HowToStep', name: 'Como gravar o vídeo de verificação 360°', url: 'https://www.onesugar.pt/ajuda-anunciantes#video-verificacao', text: 'Grava um vídeo de 10 a 15 segundos segurando um papel com "OneSugar" e a data de hoje, mostrando o rosto e o corpo com boa iluminação. Máx. 50 MB.' },
-    { '@type': 'HowToStep', name: 'Como funciona a verificação', url: 'https://www.onesugar.pt/ajuda-anunciantes#verificacao', text: 'Envia o vídeo de verificação e um documento de identificação. A equipa verifica correspondência facial, maioridade e autenticidade.' },
+    { '@type': 'HowToStep', name: 'Como funciona a verificação', url: 'https://www.onesugar.pt/ajuda-anunciantes#verificacao', text: 'Opcional: envia o vídeo de verificação e um documento de identificação para teres o selo de perfil verificado. A equipa verifica correspondência facial, maioridade e autenticidade.' },
     { '@type': 'HowToStep', name: 'Como funciona a aprovação', url: 'https://www.onesugar.pt/ajuda-anunciantes#aprovacao', text: 'Após a revisão, o perfil é aprovado (fica visível) ou rejeitado (recebes e-mail com motivos e podes corrigir e reativar).' },
   ],
 };
@@ -81,7 +83,9 @@ const faqSchema = {
   mainEntity: [
     { '@type': 'Question', name: 'Quanto tempo demora até o meu perfil aparecer?', acceptedAnswer: { '@type': 'Answer', text: 'De alguns minutos a algumas horas, dependendo do volume de pedidos. Em horário de suporte (08h00–18h00) o tempo é tipicamente mais curto.' } },
     { '@type': 'Question', name: 'O meu vídeo de verificação foi rejeitado. O que faço?', acceptedAnswer: { '@type': 'Answer', text: 'Regrava o vídeo seguindo as instruções enviadas por e-mail ou WhatsApp. Certifica-te de que a data está legível, que seguras o papel com "OneSugar" e que o rosto e o corpo estão claramente visíveis.' } },
-    { '@type': 'Question', name: 'Posso editar o meu anúncio depois de publicado?', acceptedAnswer: { '@type': 'Answer', text: 'Sim. Podes editar toda e qualquer informação — texto, fotos, vídeos e preço — a qualquer momento, sem precisares de criar um novo perfil.' } },
+    { '@type': 'Question', name: 'Posso editar o meu anúncio depois de publicado?', acceptedAnswer: { '@type': 'Answer', text: 'Sim. Podes editar toda e qualquer informação — texto, fotos, vídeos e preço — a qualquer momento. As alterações ficam à espera da aprovação da equipa e, entretanto, o anúncio continua no ar com a versão anterior.' } },
+    { '@type': 'Question', name: 'Se pausar o anúncio, o plano também para?', acceptedAnswer: { '@type': 'Answer', text: 'Não. Com o anúncio pausado, os dias do plano continuam a contar e a renovação automática mantém-se. Se não quiseres renovar, cancela o plano no painel.' } },
+    { '@type': 'Question', name: 'Como cancelo o meu plano?', acceptedAnswer: { '@type': 'Answer', text: 'No painel, em "Gerir plano". O cancelamento vale no fim do período já pago, e até lá o plano continua ativo.' } },
     { '@type': 'Question', name: 'Quantas fotos posso ter no perfil?', acceptedAnswer: { '@type': 'Answer', text: 'No plano gratuito podes ter 2 fotos, ou 1 foto e 1 vídeo. Nos planos pagos o limite sobe para 10 (Clássico), 15 (Plus) ou 30 (VIP) fotos e vídeos.' } },
     { '@type': 'Question', name: 'O meu documento não está a ser aceite. O que faço?', acceptedAnswer: { '@type': 'Answer', text: 'Documentos aceites: Passaporte, Cartão de Cidadão / RG, Carta de Condução / CNH. O ficheiro deve estar em formato JPG, PNG ou PDF e ter no máximo 5 MB. Deve estar legível, sem reflexos ou partes cortadas.' } },
     { '@type': 'Question', name: 'O registo é gratuito?', acceptedAnswer: { '@type': 'Answer', text: 'Sim, criar um perfil na Onesugar é completamente gratuito. Para teres mais visibilidade e fechar mais clientes, existem planos pagos.' } },
@@ -131,8 +135,9 @@ export default async function AjudaAnunciantesPage() {
                 { title: 'Acede à página de registo', desc: <span>Vai a <Link href="/anunciar" className="text-foreground font-medium underline">onesugar.pt/anunciar</Link></span> },
                 { title: 'Cria uma conta', desc: 'Se ainda não tens conta, clica em "Criar conta". O registo é feito com e-mail e palavra-passe.' },
                 { title: 'Confirma o e-mail', desc: 'Se for pedido, confirma o endereço de e-mail através do link enviado para a tua caixa de entrada.' },
-                { title: 'Preenche o formulário de perfil', desc: <span>Depois de autenticada, és redirecionada para o formulário de criação de perfil com <strong className="text-foreground font-medium">4 passos</strong>: Informações, Características, Localização e Fotos.</span> },
-                { title: 'Verificação de identidade', desc: 'Depois de adicionares a primeira foto, serás direcionada para a verificação de identidade (vídeo e documento). Não é necessária verificação de telemóvel no registo.' },
+                { title: 'Preenche o formulário de perfil', desc: <span>Depois de autenticada, és redirecionada para o formulário: <strong className="text-foreground font-medium">Informações, Localização e Fotos</strong>. O perfil é criado quando adicionas a primeira foto e segue para a aprovação da equipa.</span> },
+                { title: 'Verificação de identidade (opcional)', desc: 'A seguir às fotos, podes enviar o vídeo e o documento para teres o selo de perfil verificado, ou escolher "Verificar mais tarde" e fazê-lo depois a partir do painel. Não é necessária verificação de telemóvel no registo.' },
+                { title: 'Sobre si (opcional)', desc: 'Línguas, características, descrição curta e redes sociais. Podes preencher logo ou mais tarde, na edição do perfil.' },
               ]} />
             </section>
 
@@ -141,35 +146,20 @@ export default async function AjudaAnunciantesPage() {
             {/* 2. CRIAR ANÚNCIO */}
             <section>
               <SectionTitle id="criar-anuncio" eyebrow="02" title="Como criar o anúncio" />
-              <p className="text-sm text-muted-foreground mb-6">O formulário tem 4 passos que devem ser completados por ordem. Podes editar o anúncio a qualquer momento depois de submetido.</p>
+              <p className="text-sm text-muted-foreground mb-6">Os três primeiros passos criam o perfil; a verificação e o &quot;Sobre si&quot; são opcionais. Podes editar o anúncio a qualquer momento depois de submetido.</p>
 
               <p className="text-sm font-semibold text-foreground mb-3">Passo 1 — Informações</p>
               <FieldList fields={[
-                { name: 'Nome artístico', rule: 'mín. 2 caracteres', req: true },
+                { name: 'Nome artístico', rule: '2 a 100 caracteres', req: true },
                 { name: 'Número de telefone', rule: 'mín. 8 caracteres', req: true },
-                { name: 'Descrição curta', rule: 'máx. 150 caracteres', req: true },
-                { name: 'Descrição completa', rule: 'mín. 30 e máx. 500 caracteres', req: true },
+                { name: 'Descrição', rule: 'mín. 30 e máx. 500 caracteres', req: true },
                 { name: 'Preço por hora', rule: 'valor numérico em €', req: true },
-                { name: 'Idade', rule: 'de 18 a 40+ anos', req: true },
+                { name: 'Idade', rule: '18 anos ou mais', req: true },
                 { name: 'Género', rule: 'Feminino / Masculino / Trans', req: true },
-                { name: 'Línguas faladas', rule: 'mín. 1 opção', req: true },
-                { name: 'Instagram', rule: '—', req: false },
-                { name: 'Identidade de género', rule: 'Cisgénero / Transgénero / Outro', req: false },
+                { name: 'Maioridade e termos', rule: 'declaração e aceitação', req: true },
               ]} />
 
-              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Passo 2 — Características</p>
-              <FieldList fields={[
-                { name: 'Peso (kg)', rule: 'mín. 30 kg', req: true },
-                { name: 'Altura (m)', rule: '1,30 m a 2,50 m', req: true },
-                { name: 'Etnia', rule: 'Branco / Negro / Latino / Asiático', req: true },
-                { name: 'Cor do cabelo', rule: 'Loiro / Castanho / Preto / …', req: true },
-                { name: 'Cor dos olhos', rule: 'Azul / Verde / Castanho / Preto', req: false },
-                { name: 'Tamanho do cabelo', rule: 'Curto / Médio / Longo / Muito Longo', req: false },
-                { name: 'Tamanho do pé (EU)', rule: '—', req: false },
-                { name: 'Silicone / Tatuagens / Piercings / Fumante', rule: 'Sim / Não', req: false },
-              ]} />
-
-              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Passo 3 — Localização</p>
+              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Passo 2 — Localização</p>
               <FieldList fields={[
                 { name: 'Distrito', rule: 'selecção da lista', req: true },
                 { name: 'Concelho', rule: 'texto livre', req: true },
@@ -178,9 +168,25 @@ export default async function AjudaAnunciantesPage() {
               ]} />
 
               <p className="text-sm text-muted-foreground mt-6">
-                <strong className="text-foreground font-medium">Passo 4 — Fotos</strong>{' '}
+                <strong className="text-foreground font-medium">Passo 3 — Fotos</strong>{' '}
                 ver secção <a href="#fotografias" className="text-primary hover:underline">Fotografias</a>.
               </p>
+              <p className="text-sm text-muted-foreground mt-2">
+                <strong className="text-foreground font-medium">Passo 4 — Verificação (opcional)</strong>{' '}
+                ver secção <a href="#verificacao" className="text-primary hover:underline">Verificação</a>.
+              </p>
+
+              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Passo 5 — Sobre si (opcional)</p>
+              <FieldList fields={[
+                { name: 'Descrição curta', rule: 'máx. 150 caracteres', req: false },
+                { name: 'Línguas faladas', rule: 'até 10', req: false },
+                { name: 'Instagram', rule: '—', req: false },
+                { name: 'Identidade de género', rule: 'texto livre', req: false },
+                { name: 'Peso (kg) e altura (m)', rule: '30 a 300 kg · 1,30 m a 2,50 m', req: false },
+                { name: 'Etnia, cor dos olhos, cor e tamanho do cabelo', rule: 'selecção da lista', req: false },
+                { name: 'Tamanho do pé (EU)', rule: '15 a 60', req: false },
+                { name: 'Silicone / Tatuagens / Piercings / Fumadora', rule: 'Sim / Não', req: false },
+              ]} />
             </section>
 
             <Divider />
@@ -188,21 +194,23 @@ export default async function AjudaAnunciantesPage() {
             {/* 3. FOTOGRAFIAS */}
             <section>
               <SectionTitle id="fotografias" eyebrow="03" title="Como enviar as fotografias" icon={<Camera className="h-4 w-4" />} />
-              <p className="text-sm text-muted-foreground mb-6">As fotos são enviadas no Passo 4 do formulário, ou na área de edição do perfil a qualquer momento.</p>
+              <p className="text-sm text-muted-foreground mb-6">As fotos são enviadas no Passo 3 do formulário, ou na área de edição do perfil a qualquer momento. É precisa pelo menos 1 foto; a primeira é a capa do anúncio.</p>
 
-              <div className="grid sm:grid-cols-3 gap-3 mb-6">
-                <div className="rounded-xl border border-border bg-card px-4 py-4 text-center">
-                  <p className="text-2xl font-bold text-foreground">1</p>
-                  <p className="text-xs text-muted-foreground mt-1">foto mínima para criar o perfil</p>
-                </div>
-                <div className="rounded-xl border border-border bg-card px-4 py-4 text-center">
-                  <p className="text-2xl font-bold text-foreground">10</p>
-                  <p className="text-xs text-muted-foreground mt-1">fotos/vídeos no plano gratuito</p>
-                </div>
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-4 text-center">
-                  <p className="text-2xl font-bold text-foreground">30</p>
-                  <p className="text-xs text-muted-foreground mt-1">fotos/vídeos nos planos pagos</p>
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                {[
+                  { n: FOTOS_POR_PLANO.free, t: 'no plano gratuito (2 fotos, ou 1 foto e 1 vídeo)' },
+                  { n: FOTOS_POR_PLANO.classic, t: 'fotos/vídeos no Clássico' },
+                  { n: FOTOS_POR_PLANO.plus, t: 'fotos/vídeos no Plus' },
+                  { n: FOTOS_POR_PLANO.vip, t: 'fotos/vídeos no VIP' },
+                ].map((c, i) => (
+                  <div
+                    key={c.t}
+                    className={`rounded-xl border px-4 py-4 text-center ${i === 0 ? 'border-border bg-card' : 'border-emerald-500/30 bg-emerald-500/5'}`}
+                  >
+                    <p className="text-2xl font-bold text-foreground">{c.n}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{c.t}</p>
+                  </div>
+                ))}
               </div>
 
               <div className="rounded-xl border border-border bg-card px-4 py-4 mb-5 text-sm space-y-2">
@@ -237,8 +245,8 @@ export default async function AjudaAnunciantesPage() {
             <section>
               <SectionTitle id="video-verificacao" eyebrow="04" title="Vídeo de verificação 360°" icon={<FileVideo className="h-4 w-4" />} />
               <p className="text-sm text-muted-foreground mb-6">
-                Pedido depois de adicionares a primeira foto. Serás redirecionada para{' '}
-                <strong className="text-foreground font-medium">onesugar.pt/companions/verification</strong>.
+                Opcional, pedido no passo 4 do registo, a seguir às fotos. Se escolheres &quot;Verificar mais tarde&quot;,
+                fazes a verificação quando quiseres a partir do <strong className="text-foreground font-medium">painel</strong>.
               </p>
 
               <p className="text-sm font-semibold text-foreground mb-4">O que gravar</p>
@@ -265,7 +273,9 @@ export default async function AjudaAnunciantesPage() {
             {/* 5. VERIFICAÇÃO */}
             <section>
               <SectionTitle id="verificacao" eyebrow="05" title="Como funciona a verificação de perfil" icon={<ShieldCheck className="h-4 w-4" />} />
-              <p className="text-sm text-muted-foreground mb-5">A verificação tem dois passos obrigatórios, feitos por ordem:</p>
+              <p className="text-sm text-muted-foreground mb-5">
+                A verificação é <strong className="text-foreground font-medium">opcional</strong> e dá ao perfil o selo de verificado, que transmite mais confiança a quem o visita. O perfil pode ser publicado sem ela, mas a confirmação de maioridade e a revisão de cada perfil pela equipa são sempre obrigatórias. Para o selo são precisos os dois:
+              </p>
 
               <Steps steps={[
                 { title: 'Vídeo de verificação 360°', desc: 'Descrito na secção anterior.' },
@@ -281,7 +291,7 @@ export default async function AjudaAnunciantesPage() {
               ]} />
 
               <p className="text-sm text-muted-foreground mt-4 mb-5">
-                Depois de enviares ambos, o teu perfil fica <strong className="text-foreground font-medium">"Pendente de aprovação"</strong> enquanto a equipa faz a revisão manual.
+                Depois de enviares os dois, a equipa analisa-os à mão. Se estiver tudo certo, o perfil fica com o selo; se não, recebes o motivo e podes enviar outra vez.
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4">
@@ -346,17 +356,16 @@ export default async function AjudaAnunciantesPage() {
 
             {/* 7. EDIÇÕES AO PERFIL */}
             <section>
-              <SectionTitle id="edicoes-perfil" eyebrow="07" title="Edições ao perfil e re-verificação" icon={<RefreshCw className="h-4 w-4" />} />
+              <SectionTitle id="edicoes-perfil" eyebrow="07" title="Edições ao perfil" icon={<RefreshCw className="h-4 w-4" />} />
               <p className="text-sm text-muted-foreground mb-6">
-                Sempre que editares informação do teu perfil, o anúncio volta automaticamente para verificação antes de ser publicado novamente.
+                Podes editar o perfil a qualquer momento. Num perfil já aprovado, as alterações ficam à espera da aprovação da equipa antes de serem publicadas.
               </p>
               <Callout>
-                <strong className="font-medium">O anúncio fica temporariamente inativo durante a revisão.</strong> Enquanto a equipa verifica as alterações, o teu perfil não aparece nas pesquisas. Assim que aprovado, volta a estar visível automaticamente.
+                <strong className="font-medium">O anúncio continua no ar durante a revisão.</strong> Enquanto a equipa vê as alterações, os clientes continuam a ver a versão anterior. Assim que forem aprovadas, a versão nova fica visível automaticamente. As fotos novas só aparecem depois de aprovadas.
               </Callout>
-              <p className="text-sm text-muted-foreground mb-4">Esta regra aplica-se a qualquer alteração em:</p>
+              <p className="text-sm text-muted-foreground mb-4">Isto aplica-se a qualquer alteração em:</p>
               <CheckList ok={true} items={[
                 'Fotografias (adicionar, remover ou substituir)',
-                'Vídeo de verificação',
                 'Nome, idade ou localização',
                 'Descrição do perfil',
                 'Contactos ou redes sociais',
@@ -368,12 +377,17 @@ export default async function AjudaAnunciantesPage() {
 
             <Divider />
 
-            {/* 8. DICAS */}
+            {/* 8 a 12. PAINEL, PLANOS, SUGAR DO DIA, VIAGENS, INDICAÇÕES */}
+            <SeccoesPainel locale="pt" inicio={8} />
+
+            <Divider />
+
+            {/* 13. DICAS */}
             <section>
-              <SectionTitle id="dicas" eyebrow="08" title="Dicas para um anúncio de maior qualidade" icon={<Lightbulb className="h-4 w-4" />} />
+              <SectionTitle id="dicas" eyebrow="13" title="Dicas para um anúncio de maior qualidade" icon={<Lightbulb className="h-4 w-4" />} />
               <div className="space-y-3">
                 {[
-                  { title: 'Perfil completo = mais visibilidade', desc: 'Perfis com todas as características preenchidas aparecem com mais destaque nos resultados e filtros.' },
+                  { title: 'Perfil completo = mais clientes', desc: 'Preenche o "Sobre si": os clientes filtram por altura, peso, cor do cabelo e outras características, e só aparecem os perfis que as têm preenchidas.' },
                   { title: 'Fotos que convertem', desc: 'Fundo limpo e neutro, boa iluminação (de preferência luz natural), expressão natural, variedade de poses.' },
                   { title: 'Descrição curta eficaz', desc: 'Usa os 150 caracteres para comunicar o que te diferencia — é o primeiro texto que os clientes leem na listagem.' },
                   { title: 'Descrição completa honesta', desc: 'Texto claro e profissional sobre ti, o que gostas e o que ofereces (mín. 30, máx. 500 caracteres).' },
@@ -394,12 +408,14 @@ export default async function AjudaAnunciantesPage() {
 
             {/* 9. FAQ */}
             <section>
-              <SectionTitle id="faq" eyebrow="09" title="Perguntas frequentes" icon={<HelpCircle className="h-4 w-4" />} />
+              <SectionTitle id="faq" eyebrow="14" title="Perguntas frequentes" icon={<HelpCircle className="h-4 w-4" />} />
               <div className="rounded-xl border border-border overflow-hidden divide-y divide-border">
                 {[
                   { q: 'Quanto tempo demora até o meu perfil aparecer?', a: 'De alguns minutos a algumas horas, dependendo do volume de pedidos. Em horário de suporte (08h00–18h00) o tempo é tipicamente mais curto.' },
                   { q: 'O meu vídeo de verificação foi rejeitado. O que faço?', a: 'Regrava o vídeo seguindo as instruções enviadas por e-mail ou WhatsApp. Certifica-te de que a data está legível, que seguras o papel com "OneSugar" e que o rosto e o corpo estão claramente visíveis.' },
-                  { q: 'Posso editar o meu anúncio depois de publicado?', a: 'Sim. Podes editar toda e qualquer informação — texto, fotos, vídeos e preço — a qualquer momento, sem precisares de criar um novo perfil.' },
+                  { q: 'Posso editar o meu anúncio depois de publicado?', a: 'Sim. Podes editar toda e qualquer informação — texto, fotos, vídeos e preço — a qualquer momento. As alterações ficam à espera da aprovação da equipa e, entretanto, o anúncio continua no ar com a versão anterior.' },
+                  { q: 'Se pausar o anúncio, o plano também para?', a: 'Não. Com o anúncio pausado, os dias do plano continuam a contar e a renovação automática mantém-se. Se não quiseres renovar, cancela o plano no painel.' },
+                  { q: 'Como cancelo o meu plano?', a: 'No painel, em "Gerir plano". O cancelamento vale no fim do período já pago, e até lá o plano continua ativo.' },
                   { q: 'Quantas fotos posso ter no perfil?', a: 'No plano gratuito podes ter 2 fotos, ou 1 foto e 1 vídeo. Nos planos pagos o limite sobe para 10 (Clássico), 15 (Plus) ou 30 (VIP) fotos e vídeos.' },
                   { q: 'O meu documento não está a ser aceite. O que faço?', a: 'Documentos aceites: Passaporte, Cartão de Cidadão / RG, Carta de Condução / CNH. O ficheiro deve estar em formato JPG, PNG ou PDF e ter no máximo 5 MB. Deve estar legível, sem reflexos ou partes cortadas.' },
                   { q: 'O registo é gratuito?', a: 'Sim, criar um perfil na Onesugar é completamente gratuito. Para teres mais visibilidade e fechar mais clientes, existem planos pagos.', cta: true },
@@ -428,7 +444,7 @@ export default async function AjudaAnunciantesPage() {
 
             {/* 9. SUPORTE */}
             <section>
-              <SectionTitle id="suporte" eyebrow="10" title="Precisa de mais ajuda?" icon={<Headphones className="h-4 w-4" />} />
+              <SectionTitle id="suporte" eyebrow="15" title="Precisa de mais ajuda?" icon={<Headphones className="h-4 w-4" />} />
               <p className="text-sm text-muted-foreground mb-5">A nossa equipa está disponível para te apoiar.</p>
               <div className="grid sm:grid-cols-2 gap-4">
                 <a

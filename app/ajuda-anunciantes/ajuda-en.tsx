@@ -18,6 +18,8 @@ import { LocaleLink } from '@/components/locale-link';
 import { absoluteUrl } from '@/lib/i18n';
 import { TocMobile, TocDesktop } from './toc';
 import { SectionTitle, Steps, FieldList, CheckList, Callout, Divider } from './ui';
+import { SeccoesPainel } from './seccoes-painel';
+import { FOTOS_POR_PLANO } from '@/lib/limites-fotos';
 
 /**
  * Guia para anunciantes em inglês (/en/ajuda-anunciantes).
@@ -34,7 +36,9 @@ const PAGE = absoluteUrl('/ajuda-anunciantes', L);
 const faq = [
   { q: 'How long until my profile goes live?', a: 'From a few minutes to a few hours, depending on how many requests the team has. During support hours (08:00 to 18:00, Lisbon time) it is usually quicker.' },
   { q: 'My verification video was rejected. What should I do?', a: 'Record it again following the instructions sent by email or WhatsApp. Make sure the date is readable, that you are holding the paper with "OneSugar" written on it and that your face and body are clearly visible.' },
-  { q: 'Can I edit my listing after it is published?', a: 'Yes. You can edit any information, including text, photos, videos and price, at any time without creating a new profile.' },
+  { q: 'Can I edit my listing after it is published?', a: 'Yes. You can edit any information, including text, photos, videos and price, at any time. Your changes wait for the team to approve them, and in the meantime your listing stays live with the previous version.' },
+  { q: 'If I pause my listing, does my plan stop too?', a: 'No. While your listing is paused, the days of your plan keep running and it still renews automatically. If you do not want to renew, cancel the plan in your dashboard.' },
+  { q: 'How do I cancel my plan?', a: 'In your dashboard, under "Manage plan". Cancelling takes effect at the end of the period already paid for, and the plan stays active until then.' },
   { q: 'How many photos can I have on my profile?', a: 'The free plan allows 2 photos, or 1 photo and 1 video. Paid plans raise the limit to 10 (Classic), 15 (Plus) or 30 (VIP) photos and videos.' },
   { q: 'My ID document is not being accepted. What should I do?', a: 'Accepted documents: passport, Portuguese Citizen Card or Brazilian RG, driving licence (or Brazilian CNH). The file must be JPG, PNG or PDF, no larger than 5 MB, readable, with no glare or cut off edges.' },
   { q: 'Is it free to sign up?', a: 'Yes, creating a profile on OneSugar is completely free. Paid plans are available if you want more visibility and more clients.', cta: true },
@@ -58,11 +62,11 @@ const howToSchema = {
   inLanguage: 'en',
   description: 'Step by step guide to creating, verifying and publishing your advertiser profile on OneSugar.',
   step: [
-    { '@type': 'HowToStep', name: 'Sign up', url: `${PAGE}#registo`, text: 'Go to onesugar.pt/en/anunciar, create an account with your email and a password, confirm your email and fill in the 4 step form.' },
-    { '@type': 'HowToStep', name: 'Create your listing', url: `${PAGE}#criar-anuncio`, text: 'Complete the 4 step form: Details, Features, Location and Photos.' },
+    { '@type': 'HowToStep', name: 'Sign up', url: `${PAGE}#registo`, text: 'Go to onesugar.pt/en/anunciar, create an account with your email and a password, confirm your email and fill in the form.' },
+    { '@type': 'HowToStep', name: 'Create your listing', url: `${PAGE}#criar-anuncio`, text: 'Fill in your Details, Location and Photos. Verification and "About you" are optional.' },
     { '@type': 'HowToStep', name: 'Upload your photos', url: `${PAGE}#fotografias`, text: 'Upload 2 photos, or 1 photo and 1 video (up to 10, 15 or 30 on the Classic, Plus and VIP plans). Accepted formats: JPG, PNG, WebP, MP4.' },
     { '@type': 'HowToStep', name: 'Record the 360° verification video', url: `${PAGE}#video-verificacao`, text: 'Record a 10 to 15 second video holding a piece of paper with "OneSugar" and today\'s date, showing your face and body in good light. Maximum 50 MB.' },
-    { '@type': 'HowToStep', name: 'Verification', url: `${PAGE}#verificacao`, text: 'Send the verification video and an ID document. The team checks that your face matches, that you are an adult and that the document is genuine.' },
+    { '@type': 'HowToStep', name: 'Verification', url: `${PAGE}#verificacao`, text: 'Optional: send the verification video and an ID document to get the verified badge. The team checks that your face matches, that you are an adult and that the document is genuine.' },
     { '@type': 'HowToStep', name: 'Approval', url: `${PAGE}#aprovacao`, text: 'After the review, your profile is either approved (and goes live) or rejected (you receive an email with the reasons and can fix them and reactivate it).' },
   ],
 };
@@ -114,8 +118,9 @@ export function AjudaAnunciantesEn() {
                 { title: 'Open the sign up page', desc: <span>Go to <strong className={strong}>onesugar.pt/en/anunciar</strong></span> },
                 { title: 'Create an account', desc: 'If you do not have an account yet, choose the option to sign up. You sign up with an email and a password.' },
                 { title: 'Confirm your email', desc: 'If asked, confirm your email address using the link sent to your inbox.' },
-                { title: 'Fill in the profile form', desc: <span>Once you are logged in, you are taken to the profile form, which has <strong className={strong}>4 steps</strong>: Details, Features, Location and Photos.</span> },
-                { title: 'Identity verification', desc: 'After you add your first photo, you are taken to identity verification (video and document). Phone verification is not required to sign up.' },
+                { title: 'Fill in the profile form', desc: <span>Once you are logged in, you are taken to the form: <strong className={strong}>Details, Location and Photos</strong>. Your profile is created when you add your first photo and goes to the team for approval.</span> },
+                { title: 'Identity verification (optional)', desc: 'After your photos, you can send the video and the document to get the verified badge, or choose "Verify later" and do it from your dashboard whenever you like. Phone verification is not required to sign up.' },
+                { title: 'About you (optional)', desc: 'Languages, features, a short description and social media. Fill them in straight away or later, when you edit your profile.' },
               ]} />
             </section>
 
@@ -124,35 +129,20 @@ export function AjudaAnunciantesEn() {
             {/* 2. CREATE LISTING */}
             <section>
               <SectionTitle id="criar-anuncio" eyebrow="02" title="How to create your listing" />
-              <p className="text-sm text-muted-foreground mb-6">The form has 4 steps that must be completed in order. You can edit your listing at any time after submitting it.</p>
+              <p className="text-sm text-muted-foreground mb-6">The first three steps create your profile; verification and &quot;About you&quot; are optional. You can edit your listing at any time after submitting it.</p>
 
               <p className="text-sm font-semibold text-foreground mb-3">Step 1: Details</p>
               <FieldList locale={L} fields={[
-                { name: 'Name', rule: 'at least 2 characters', req: true },
+                { name: 'Name', rule: '2 to 100 characters', req: true },
                 { name: 'Phone number', rule: 'at least 8 characters', req: true },
-                { name: 'Short description', rule: 'up to 150 characters', req: true },
                 { name: 'Description', rule: '30 to 500 characters', req: true },
                 { name: 'Price (per hour)', rule: 'number in €', req: true },
-                { name: 'Age', rule: '18 to 40+', req: true },
+                { name: 'Age', rule: '18 or over', req: true },
                 { name: 'Gender', rule: 'Female / Male / Trans', req: true },
-                { name: 'Languages', rule: 'at least 1', req: true },
-                { name: 'Instagram', rule: '—', req: false },
-                { name: 'Gender identity', rule: 'Cisgender / Transgender / Other', req: false },
+                { name: 'Age declaration and terms', rule: 'confirm and accept', req: true },
               ]} />
 
-              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Step 2: Features</p>
-              <FieldList locale={L} fields={[
-                { name: 'Weight (kg)', rule: 'at least 30 kg', req: true },
-                { name: 'Height (m)', rule: '1.30 m to 2.50 m', req: true },
-                { name: 'Ethnicity', rule: 'White / Black / Latina / Asian', req: true },
-                { name: 'Hair colour', rule: 'Blonde / Brown / Black / …', req: true },
-                { name: 'Eye colour', rule: 'Blue / Green / Brown / Black', req: false },
-                { name: 'Hair length', rule: 'Short / Medium / Long / Very long', req: false },
-                { name: 'Shoe size (EU)', rule: '—', req: false },
-                { name: 'Silicone / Tattoos / Piercings / Smoker', rule: 'Yes / No', req: false },
-              ]} />
-
-              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Step 3: Location</p>
+              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Step 2: Location</p>
               <FieldList locale={L} fields={[
                 { name: 'District', rule: 'chosen from the list', req: true },
                 { name: 'Municipality', rule: 'free text', req: true },
@@ -161,9 +151,25 @@ export function AjudaAnunciantesEn() {
               ]} />
 
               <p className="text-sm text-muted-foreground mt-6">
-                <strong className={strong}>Step 4: Photos</strong>{' '}
+                <strong className={strong}>Step 3: Photos</strong>{' '}
                 see the <a href="#fotografias" className="text-primary hover:underline">Photos</a> section.
               </p>
+              <p className="text-sm text-muted-foreground mt-2">
+                <strong className={strong}>Step 4: Verification (optional)</strong>{' '}
+                see the <a href="#verificacao" className="text-primary hover:underline">Verification</a> section.
+              </p>
+
+              <p className="text-sm font-semibold text-foreground mt-6 mb-3">Step 5: About you (optional)</p>
+              <FieldList locale={L} fields={[
+                { name: 'Short description', rule: 'up to 150 characters', req: false },
+                { name: 'Languages', rule: 'up to 10', req: false },
+                { name: 'Instagram', rule: '—', req: false },
+                { name: 'Gender identity', rule: 'free text', req: false },
+                { name: 'Weight (kg) and height (m)', rule: '30 to 300 kg · 1.30 m to 2.50 m', req: false },
+                { name: 'Ethnicity, eye colour, hair colour and length', rule: 'chosen from the list', req: false },
+                { name: 'Shoe size (EU)', rule: '15 to 60', req: false },
+                { name: 'Silicone / Tattoos / Piercings / Smoker', rule: 'Yes / No', req: false },
+              ]} />
             </section>
 
             <Divider />
@@ -171,21 +177,23 @@ export function AjudaAnunciantesEn() {
             {/* 3. PHOTOS */}
             <section>
               <SectionTitle id="fotografias" eyebrow="03" title="How to upload your photos" icon={<Camera className="h-4 w-4" />} />
-              <p className="text-sm text-muted-foreground mb-6">Photos are uploaded in Step 4 of the form, or from your profile editing area at any time.</p>
+              <p className="text-sm text-muted-foreground mb-6">Photos are uploaded in Step 3 of the form, or from your profile editing area at any time. At least 1 photo is required; the first one is your listing cover.</p>
 
-              <div className="grid sm:grid-cols-3 gap-3 mb-6">
-                <div className="rounded-xl border border-border bg-card px-4 py-4 text-center">
-                  <p className="text-2xl font-bold text-foreground">1</p>
-                  <p className="text-xs text-muted-foreground mt-1">photo needed to create your profile</p>
-                </div>
-                <div className="rounded-xl border border-border bg-card px-4 py-4 text-center">
-                  <p className="text-2xl font-bold text-foreground">10</p>
-                  <p className="text-xs text-muted-foreground mt-1">photos or videos on the free plan</p>
-                </div>
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-4 text-center">
-                  <p className="text-2xl font-bold text-foreground">30</p>
-                  <p className="text-xs text-muted-foreground mt-1">photos or videos on paid plans</p>
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                {[
+                  { n: FOTOS_POR_PLANO.free, t: 'on the free plan (2 photos, or 1 photo and 1 video)' },
+                  { n: FOTOS_POR_PLANO.classic, t: 'photos or videos on Classic' },
+                  { n: FOTOS_POR_PLANO.plus, t: 'photos or videos on Plus' },
+                  { n: FOTOS_POR_PLANO.vip, t: 'photos or videos on VIP' },
+                ].map((c, i) => (
+                  <div
+                    key={c.t}
+                    className={`rounded-xl border px-4 py-4 text-center ${i === 0 ? 'border-border bg-card' : 'border-emerald-500/30 bg-emerald-500/5'}`}
+                  >
+                    <p className="text-2xl font-bold text-foreground">{c.n}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{c.t}</p>
+                  </div>
+                ))}
               </div>
 
               <div className="rounded-xl border border-border bg-card px-4 py-4 mb-5 text-sm space-y-2">
@@ -220,8 +228,8 @@ export function AjudaAnunciantesEn() {
             <section>
               <SectionTitle id="video-verificacao" eyebrow="04" title="360° verification video" icon={<FileVideo className="h-4 w-4" />} />
               <p className="text-sm text-muted-foreground mb-6">
-                Requested after you add your first photo. You will be taken to{' '}
-                <strong className={strong}>onesugar.pt/companions/verification</strong>.
+                Optional, requested in step 4 of sign up, after your photos. If you choose &quot;Verify later&quot;, you can
+                verify whenever you like from your <strong className={strong}>dashboard</strong>.
               </p>
 
               <p className="text-sm font-semibold text-foreground mb-4">What to record</p>
@@ -248,7 +256,9 @@ export function AjudaAnunciantesEn() {
             {/* 5. VERIFICATION */}
             <section>
               <SectionTitle id="verificacao" eyebrow="05" title="How profile verification works" icon={<ShieldCheck className="h-4 w-4" />} />
-              <p className="text-sm text-muted-foreground mb-5">Verification has two required steps, done in this order:</p>
+              <p className="text-sm text-muted-foreground mb-5">
+                Verification is <strong className={strong}>optional</strong> and gives your profile the verified badge, which builds trust with visitors. Your profile can be published without it, but the age declaration and the team&apos;s review of every profile are always required. For the badge you need both:
+              </p>
 
               <Steps steps={[
                 { title: '360° verification video', desc: 'Described in the previous section.' },
@@ -264,7 +274,7 @@ export function AjudaAnunciantesEn() {
               ]} />
 
               <p className="text-sm text-muted-foreground mt-4 mb-5">
-                Once you have sent both, your profile shows as <strong className={strong}>&quot;Pending approval&quot;</strong> while the team reviews it manually.
+                Once you have sent both, the team reviews them by hand. If everything is right, your profile gets the badge; if not, you are told why and can send them again.
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4">
@@ -329,17 +339,16 @@ export function AjudaAnunciantesEn() {
 
             {/* 7. EDITS */}
             <section>
-              <SectionTitle id="edicoes-perfil" eyebrow="07" title="Editing your profile and re-verification" icon={<RefreshCw className="h-4 w-4" />} />
+              <SectionTitle id="edicoes-perfil" eyebrow="07" title="Editing your profile" icon={<RefreshCw className="h-4 w-4" />} />
               <p className="text-sm text-muted-foreground mb-6">
-                Whenever you edit your profile, your listing goes back to review before it is published again.
+                You can edit your profile at any time. Once your profile is approved, your changes wait for the team to approve them before they are published.
               </p>
               <Callout>
-                <strong className="font-medium">Your listing is temporarily hidden during the review.</strong> While the team checks your changes, your profile does not appear in search. Once approved, it becomes visible again automatically.
+                <strong className="font-medium">Your listing stays live during the review.</strong> While the team checks your changes, clients keep seeing the previous version. Once they are approved, the new version goes live automatically. New photos only show once approved.
               </Callout>
               <p className="text-sm text-muted-foreground mb-4">This applies to any change to:</p>
               <CheckList ok={true} items={[
                 'Photos (adding, removing or replacing)',
-                'Verification video',
                 'Name, age or location',
                 'Profile description',
                 'Contact details or social media',
@@ -351,12 +360,17 @@ export function AjudaAnunciantesEn() {
 
             <Divider />
 
-            {/* 8. TIPS */}
+            {/* 8 to 12. DASHBOARD, PLANS, SUGAR OF THE DAY, TRAVEL, REFERRALS */}
+            <SeccoesPainel locale={L} inicio={8} />
+
+            <Divider />
+
+            {/* 13. TIPS */}
             <section>
-              <SectionTitle id="dicas" eyebrow="08" title="Tips for a better listing" icon={<Lightbulb className="h-4 w-4" />} />
+              <SectionTitle id="dicas" eyebrow="13" title="Tips for a better listing" icon={<Lightbulb className="h-4 w-4" />} />
               <div className="space-y-3">
                 {[
-                  { title: 'A complete profile gets more visibility', desc: 'Profiles with every feature filled in stand out more in results and filters.' },
+                  { title: 'A complete profile gets more clients', desc: 'Fill in "About you": clients filter by height, weight, hair colour and other features, and only profiles with them filled in show up.' },
                   { title: 'Photos that convert', desc: 'Clean, neutral background, good lighting (natural light if possible), a natural expression and a variety of poses.' },
                   { title: 'A short description that works', desc: 'Use the 150 characters to say what makes you different. It is the first thing clients read in the listing.' },
                   { title: 'An honest full description', desc: 'Clear, professional text about you, what you like and what you offer (30 to 500 characters). Many visitors are from abroad, so a few lines in English help.' },
@@ -377,7 +391,7 @@ export function AjudaAnunciantesEn() {
 
             {/* 9. FAQ */}
             <section>
-              <SectionTitle id="faq" eyebrow="09" title="Frequently asked questions" icon={<HelpCircle className="h-4 w-4" />} />
+              <SectionTitle id="faq" eyebrow="14" title="Frequently asked questions" icon={<HelpCircle className="h-4 w-4" />} />
               <div className="rounded-xl border border-border overflow-hidden divide-y divide-border">
                 {faq.map((item) => (
                   <details key={item.q} className="group">
@@ -402,7 +416,7 @@ export function AjudaAnunciantesEn() {
 
             {/* 10. SUPPORT */}
             <section>
-              <SectionTitle id="suporte" eyebrow="10" title="Need more help?" icon={<Headphones className="h-4 w-4" />} />
+              <SectionTitle id="suporte" eyebrow="15" title="Need more help?" icon={<Headphones className="h-4 w-4" />} />
               <p className="text-sm text-muted-foreground mb-5">Our team is here to help you.</p>
               <div className="grid sm:grid-cols-2 gap-4">
                 <a
