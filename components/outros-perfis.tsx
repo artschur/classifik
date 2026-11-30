@@ -2,6 +2,7 @@ import { ProfileCard } from '@/components/home/profile-card';
 import { LocaleLink } from '@/components/locale-link';
 import {
   getOutrosGenerosNoDistrito,
+  getOutrosGenerosNoPais,
   getPerfisDosDistritos,
   type CatalogCompanion,
 } from '@/db/queries/catalog';
@@ -186,6 +187,44 @@ export async function OutrosGenerosNoDistrito({ slug, locale }: { slug: string; 
           key={l.gender}
           locale={locale}
           href={`/location/${slug}?gender=${l.gender}`}
+          className="font-semibold text-rose-500 hover:underline"
+        >
+          {l.texto} →
+        </LocaleLink>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * O mesmo aviso na página principal, que também abre o catálogo em feminino:
+ * "Também na OneSugar: acompanhantes masculinos (2)". Sem isto, os perfis
+ * masculinos e trans só apareciam na home com o filtro "Homens" ou "Trans".
+ */
+export async function OutrosGenerosNaHome({ locale }: { locale: Locale }) {
+  const { masculino, trans } = await getOutrosGenerosNoPais().catch(() => ({ masculino: 0, trans: 0 }));
+  if (!masculino && !trans) return null;
+
+  const en = locale === 'en';
+  const ligacoes = [
+    masculino > 0 && {
+      gender: 'masculino',
+      texto: `${en ? 'male escorts' : 'acompanhantes masculinos'} (${masculino})`,
+    },
+    trans > 0 && {
+      gender: 'trans',
+      texto: `${en ? 'trans escorts' : 'acompanhantes trans'} (${trans})`,
+    },
+  ].filter(Boolean) as { gender: string; texto: string }[];
+
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-rose-500/30 bg-rose-950/20 px-4 py-3 text-sm">
+      <span className="text-muted-foreground">{en ? 'Also on OneSugar:' : 'Também na OneSugar:'}</span>
+      {ligacoes.map((l) => (
+        <LocaleLink
+          key={l.gender}
+          locale={locale}
+          href={`/?gender=${l.gender}`}
           className="font-semibold text-rose-500 hover:underline"
         >
           {l.texto} →
