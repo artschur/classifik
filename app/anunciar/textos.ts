@@ -118,7 +118,7 @@ const pt: TextosAnunciar = {
   },
   porque: {
     h2: 'Porquê anunciar na OneSugar',
-    sub: 'Uma plataforma que valoriza a qualidade, a privacidade, a segurança e a autonomia dos seus anunciantes.',
+    sub: 'Na OneSugar gere o seu anúncio com total autonomia, sem intermediários nem comissões. No seu painel já encontra as promoções, a Sugar do Dia, as indicações e dicas para ganhar visibilidade, e estamos a preparar mais campanhas e benefícios exclusivos. Queremos crescer consigo e ouvir as suas sugestões para melhorar a cada dia. Estamos apenas a começar: faça parte desta evolução.',
     itens: [
       { titulo: 'Sem intermediários nem comissões', texto: 'Total autonomia na gestão dos seus contactos.' },
       { titulo: 'Visibilidade do seu perfil', texto: 'O seu anúncio fica disponível no distrito selecionado após aprovação.' },
@@ -270,7 +270,7 @@ const en: TextosAnunciar = {
   },
   porque: {
     h2: 'Why advertise on OneSugar',
-    sub: 'A platform that values quality, privacy, safety and the independence of its advertisers.',
+    sub: 'On OneSugar you manage your listing on your own terms, with no middlemen and no commission. Your dashboard already has promotions, Sugar of the Day, referrals and tips to get more visibility, and we are preparing more campaigns and exclusive perks. We want to grow with you and hear your suggestions so we keep getting better. We are only getting started: be part of it.',
     itens: [
       { titulo: 'No middlemen, no commission', texto: 'You are fully in charge of your contacts.' },
       { titulo: 'Visibility for your profile', texto: 'Once approved, your listing is available in the district you chose.' },
