@@ -45,8 +45,8 @@ export type TextosAnunciar = {
     sub: string;
     gratis: { nome: string; preco: string; itens: string[] };
     destaque: { nome: string; itens: string[] };
-    /** Leva aos planos; sem conta, abre primeiro a criação de conta. */
-    botao: string;
+    /** Sugar do Dia: destaque pago de 24 horas, à parte dos planos. */
+    sugar: { nome: string; itens: string[] };
   };
   seo: {
     h2: string;
@@ -128,22 +128,25 @@ const pt: TextosAnunciar = {
   },
   planos: {
     h2: 'Conheça os nossos planos',
-    sub: 'Crie o seu perfil gratuitamente e, depois de aprovado, escolha no seu painel o plano que melhor se adapta às suas necessidades.',
+    sub: 'Crie o seu perfil gratuitamente e, após a aprovação, poderá continuar com o perfil gratuito ou escolher o plano que melhor se adapta às suas necessidades.',
     gratis: {
       nome: 'Perfil gratuito',
       preco: '0 €',
-      itens: ['Publicação após aprovação', 'Até 2 fotografias', 'Contacto direto', 'Selo de verificação opcional'],
+      itens: ['Até 2 fotografias', 'Contacto direto', 'Selo de verificação opcional'],
     },
     destaque: {
-      nome: 'Planos Clássico, Plus e VIP',
+      nome: 'Planos pagos: VIP, Plus e Clássico',
       itens: [
-        'Maior visibilidade',
-        'Prioridade nas pesquisas, conforme o plano',
-        'Recursos e benefícios exclusivos',
-        'Opções de 7, 15 e 30 dias',
+        'Maior destaque e visibilidade',
+        'Posicionamento privilegiado nas pesquisas, conforme o plano',
+        'Acesso a recursos e benefícios exclusivos',
+        'Opções de 7, 15 ou 30 dias',
       ],
     },
-    botao: 'Ver planos',
+    sugar: {
+      nome: 'Sugar do Dia',
+      itens: ['Destaque especial durante 24 horas', 'Maior visibilidade na plataforma'],
+    },
   },
   seo: {
     h2: 'Onde anunciar como acompanhante em Portugal',
@@ -280,22 +283,25 @@ const en: TextosAnunciar = {
   },
   planos: {
     h2: 'Our plans',
-    sub: 'Create your profile for free and, once it is approved, choose the plan that best suits you from your dashboard.',
+    sub: 'Create your profile for free and, once it is approved, you can stay on the free profile or choose the plan that best suits your needs.',
     gratis: {
       nome: 'Free profile',
       preco: '€0',
-      itens: ['Published once approved', 'Up to 2 photos', 'Direct contact', 'Optional verified badge'],
+      itens: ['Up to 2 photos', 'Direct contact', 'Optional verified badge'],
     },
     destaque: {
-      nome: 'Classic, Plus and VIP plans',
+      nome: 'Paid plans: VIP, Plus and Classic',
       itens: [
-        'More visibility',
-        'Priority in search, depending on the plan',
-        'Exclusive features and benefits',
-        '7, 15 and 30 day options',
+        'More prominence and visibility',
+        'Better placement in search, depending on the plan',
+        'Access to exclusive features and benefits',
+        '7, 15 or 30 day options',
       ],
     },
-    botao: 'See plans',
+    sugar: {
+      nome: 'Sugar of the Day',
+      itens: ['Special feature for 24 hours', 'More visibility on the platform'],
+    },
   },
   seo: {
     h2: 'Where to advertise as a companion in Portugal',

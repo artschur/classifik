@@ -28,7 +28,6 @@ import { getLocale } from '@/lib/locale.server';
 import { OG_LOCALE, absoluteUrl, pageAlternates } from '@/lib/i18n';
 import { InicioRegisto } from './inicio-registo';
 import { BarraFixa } from './barra-fixa';
-import { BotaoPlanos } from './botao-planos';
 import { TEXTOS, WHATSAPP_APOIO } from './textos';
 
 const CAMINHO = '/anunciar';
@@ -223,10 +222,10 @@ export default async function AnunciarPage() {
           </ul>
         </section>
 
-        {/* Planos, sem valores */}
+        {/* Planos, sem valores nem botão: escolhem-se no painel, depois da aprovação. */}
         <section className="pt-12 sm:pt-20">
           <Titulo h2={t.planos.h2} sub={t.planos.sub} />
-          <div className="grid gap-3 md:grid-cols-[1fr_1.4fr]">
+          <div className="grid gap-3 md:grid-cols-[1fr_1.4fr_1fr]">
             <div className="flex flex-col rounded-2xl border border-border bg-card p-4 sm:p-6">
               <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t.planos.gratis.nome}</span>
               <p className="mt-1 text-2xl font-bold sm:mt-2 sm:text-3xl">{t.planos.gratis.preco}</p>
@@ -249,7 +248,19 @@ export default async function AnunciarPage() {
                   </li>
                 ))}
               </ul>
-              <BotaoPlanos texto={t.planos.botao} locale={locale} />
+            </div>
+            <div className="flex flex-col rounded-2xl border border-amber-500/50 bg-gradient-to-br from-amber-500/10 to-transparent p-4 sm:p-6">
+              <span className="text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                {t.planos.sugar.nome}
+              </span>
+              <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm md:mt-4 md:grid-cols-1 md:gap-y-2.5">
+                {t.planos.sugar.itens.map((i) => (
+                  <li key={i} className="flex gap-2">
+                    <Star className="mt-0.5 h-4 w-4 shrink-0 fill-amber-400 text-amber-500" />
+                    {i}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
