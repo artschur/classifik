@@ -56,22 +56,22 @@ const TEXT = {
     titulo: "Verificação e segurança do seu perfil",
     opcional: "Opcional",
     subtitulo:
-      "O selo de perfil verificado é opcional e transmite mais confiança a quem visita o seu perfil. A confirmação de que tem mais de 18 anos e a revisão de cada perfil pela nossa equipa continuam obrigatórias para todos.",
+      "O selo de perfil verificado é opcional e transmite mais confiança aos seus visitantes. A confirmação da maioridade e a aprovação do perfil continuam obrigatórias.",
     blocos: [
       {
-        titulo: "O que se pede",
+        titulo: "O que se pede?",
         texto:
-          'Um vídeo de 10 a 15 segundos, com o rosto e o corpo visíveis e boa luz, a segurar um papel com "OneSugar" e a data do dia (até 50MB). E um documento oficial que mostre que tem mais de 18 anos: Cartão de Cidadão, passaporte, RG ou carta de condução, em JPG, PNG ou PDF (até 5MB).',
+          "Um vídeo de 10 a 15 segundos, com roupa, biquíni ou roupa interior, com o rosto e o corpo visíveis, segurando um papel com «OneSugar» e a data do dia, acompanhado de um documento oficial de identificação.",
       },
       {
-        titulo: "Para que serve",
+        titulo: "Para que serve?",
         texto:
-          "Confirmar que é uma pessoa real, maior de 18 anos, e que as fotos são suas. Impede perfis falsos e cópias das suas fotos.",
+          "Confirmar a autenticidade do perfil e proteger os anunciantes contra perfis falsos e utilização indevida das suas fotografias.",
       },
       {
         titulo: "Privacidade",
         texto:
-          "Só a equipa de verificação vê o vídeo e o documento. Nunca aparecem no perfil, não são partilhados com terceiros e são apagados se apagar a conta.",
+          "O vídeo e o documento são de acesso exclusivo à equipa de verificação. Nunca serão apresentados publicamente no seu perfil.",
       },
     ],
     emAnaliseTitulo: "Verificação em análise",
@@ -84,7 +84,7 @@ const TEXT = {
     janelaTitulo: "Verificar identidade",
     janelaDescricao: "Um vídeo curto e um documento. Só a nossa equipa os vê.",
     videoTitulo: "1. Vídeo 360°",
-    videoTextoAntes: "Mostre o rosto e o corpo com boa iluminação, segurando um papel com ",
+    videoTextoAntes: "Com roupa, biquíni ou roupa interior, mostre o rosto e o corpo com boa iluminação, segurando um papel com ",
     videoTextoDepois: " e a data de hoje. 10 a 15 segundos, até 50MB.",
     videoBotao: "Gravar ou escolher vídeo",
     documentoTitulo: "2. Documento de identificação",
@@ -115,22 +115,22 @@ const TEXT = {
     titulo: "Verification and safety of your profile",
     opcional: "Optional",
     subtitulo:
-      "The verified badge is optional and gives visitors more trust in your profile. Confirming that you are over 18 and our team's review of every profile remain mandatory for everyone.",
+      "The verified badge is optional and gives your visitors more trust. Confirming you are an adult and the approval of your profile remain mandatory.",
     blocos: [
       {
-        titulo: "What we ask for",
+        titulo: "What do we ask for?",
         texto:
-          'A 10 to 15 second video showing your face and body in good lighting, holding a piece of paper with "OneSugar" and today\'s date (up to 50MB). And an official document showing you are over 18: Citizen Card, passport, RG or driving licence, as JPG, PNG or PDF (up to 5MB).',
+          'A 10 to 15 second video, wearing clothes, a bikini or underwear, with your face and body visible, holding a piece of paper with "OneSugar" and today\'s date, together with an official ID document.',
       },
       {
-        titulo: "Why",
+        titulo: "What is it for?",
         texto:
-          "To confirm that you are a real person over 18 and that the photos are yours. It stops fake profiles and copies of your photos.",
+          "To confirm the profile is genuine and to protect advertisers from fake profiles and misuse of their photos.",
       },
       {
         titulo: "Privacy",
         texto:
-          "Only our verification team sees the video and the document. They never appear on your profile, are not shared with third parties, and are deleted if you delete your account.",
+          "Only the verification team can access the video and the document. They are never shown publicly on your profile.",
       },
     ],
     emAnaliseTitulo: "Verification under review",
@@ -143,7 +143,7 @@ const TEXT = {
     janelaTitulo: "Verify my identity",
     janelaDescricao: "A short video and an ID document. Only our team can see them.",
     videoTitulo: "1. 360° video",
-    videoTextoAntes: "Show your face and body in good lighting, holding a piece of paper with ",
+    videoTextoAntes: "Wearing clothes, a bikini or underwear, show your face and body in good lighting, holding a piece of paper with ",
     videoTextoDepois: " and today's date. 10 to 15 seconds, up to 50MB.",
     videoBotao: "Record or choose a video",
     documentoTitulo: "2. ID document",

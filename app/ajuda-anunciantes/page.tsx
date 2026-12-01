@@ -71,7 +71,7 @@ const howToSchema = {
     { '@type': 'HowToStep', name: 'Como fazer o registo', url: 'https://www.onesugar.pt/ajuda-anunciantes#registo', text: 'Acede a onesugar.pt/anunciar, cria uma conta com e-mail e palavra-passe, confirma o e-mail e preenche o formulário.' },
     { '@type': 'HowToStep', name: 'Como criar o anúncio', url: 'https://www.onesugar.pt/ajuda-anunciantes#criar-anuncio', text: 'Preenche as Informações, a Localização e as Fotos. A verificação e o "Sobre si" são opcionais.' },
     { '@type': 'HowToStep', name: 'Como enviar as fotografias', url: 'https://www.onesugar.pt/ajuda-anunciantes#fotografias', text: 'Envia 2 fotos, ou 1 foto e 1 vídeo (até 10, 15 ou 30 nos planos Clássico, Plus e VIP). Formatos aceites: JPG, PNG, WebP, MP4.' },
-    { '@type': 'HowToStep', name: 'Como gravar o vídeo de verificação 360°', url: 'https://www.onesugar.pt/ajuda-anunciantes#video-verificacao', text: 'Grava um vídeo de 10 a 15 segundos segurando um papel com "OneSugar" e a data de hoje, mostrando o rosto e o corpo com boa iluminação. Máx. 50 MB.' },
+    { '@type': 'HowToStep', name: 'Como gravar o vídeo de verificação 360°', url: 'https://www.onesugar.pt/ajuda-anunciantes#video-verificacao', text: 'Grava um vídeo de 10 a 15 segundos, com roupa, biquíni ou roupa interior, segurando um papel com "OneSugar" e a data de hoje, mostrando o rosto e o corpo com boa iluminação. Máx. 50 MB.' },
     { '@type': 'HowToStep', name: 'Como funciona a verificação', url: 'https://www.onesugar.pt/ajuda-anunciantes#verificacao', text: 'Opcional: envia o vídeo de verificação e um documento de identificação para teres o selo de perfil verificado. A equipa verifica correspondência facial, maioridade e autenticidade.' },
     { '@type': 'HowToStep', name: 'Como funciona a aprovação', url: 'https://www.onesugar.pt/ajuda-anunciantes#aprovacao', text: 'Após a revisão, o perfil é aprovado (fica visível) ou rejeitado (recebes e-mail com motivos e podes corrigir e reativar).' },
   ],
@@ -252,7 +252,7 @@ export default async function AjudaAnunciantesPage() {
               <p className="text-sm font-semibold text-foreground mb-4">O que gravar</p>
               <Steps steps={[
                 { title: 'Prepara um papel', desc: <span>Escreve à mão <strong className="text-foreground font-medium">"OneSugar"</strong> e a <strong className="text-foreground font-medium">data de hoje</strong> de forma legível.</span> },
-                { title: 'Grava o vídeo', desc: 'Segura o papel e grava mostrando claramente o rosto e o corpo completo, com boa iluminação. O vídeo deve ter entre 10 e 15 segundos.' },
+                { title: 'Grava o vídeo', desc: 'Com roupa, biquíni ou roupa interior, segura o papel e grava mostrando claramente o rosto e o corpo completo, com boa iluminação. O vídeo deve ter entre 10 e 15 segundos.' },
                 { title: 'Envia na plataforma', desc: 'Faz o upload. Tamanho máximo: 50 MB. Qualquer formato de vídeo é aceite (MP4, MOV, etc.).' },
               ]} />
 

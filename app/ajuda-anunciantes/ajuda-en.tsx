@@ -65,7 +65,7 @@ const howToSchema = {
     { '@type': 'HowToStep', name: 'Sign up', url: `${PAGE}#registo`, text: 'Go to onesugar.pt/en/anunciar, create an account with your email and a password, confirm your email and fill in the form.' },
     { '@type': 'HowToStep', name: 'Create your listing', url: `${PAGE}#criar-anuncio`, text: 'Fill in your Details, Location and Photos. Verification and "About you" are optional.' },
     { '@type': 'HowToStep', name: 'Upload your photos', url: `${PAGE}#fotografias`, text: 'Upload 2 photos, or 1 photo and 1 video (up to 10, 15 or 30 on the Classic, Plus and VIP plans). Accepted formats: JPG, PNG, WebP, MP4.' },
-    { '@type': 'HowToStep', name: 'Record the 360° verification video', url: `${PAGE}#video-verificacao`, text: 'Record a 10 to 15 second video holding a piece of paper with "OneSugar" and today\'s date, showing your face and body in good light. Maximum 50 MB.' },
+    { '@type': 'HowToStep', name: 'Record the 360° verification video', url: `${PAGE}#video-verificacao`, text: 'Record a 10 to 15 second video, wearing clothes, a bikini or underwear, holding a piece of paper with "OneSugar" and today\'s date, showing your face and body in good light. Maximum 50 MB.' },
     { '@type': 'HowToStep', name: 'Verification', url: `${PAGE}#verificacao`, text: 'Optional: send the verification video and an ID document to get the verified badge. The team checks that your face matches, that you are an adult and that the document is genuine.' },
     { '@type': 'HowToStep', name: 'Approval', url: `${PAGE}#aprovacao`, text: 'After the review, your profile is either approved (and goes live) or rejected (you receive an email with the reasons and can fix them and reactivate it).' },
   ],
@@ -235,7 +235,7 @@ export function AjudaAnunciantesEn() {
               <p className="text-sm font-semibold text-foreground mb-4">What to record</p>
               <Steps steps={[
                 { title: 'Prepare a piece of paper', desc: <span>Write <strong className={strong}>&quot;OneSugar&quot;</strong> and <strong className={strong}>today&apos;s date</strong> by hand, clearly.</span> },
-                { title: 'Record the video', desc: 'Hold the paper and record a video that clearly shows your face and your full body, in good light. The video should last 10 to 15 seconds.' },
+                { title: 'Record the video', desc: 'Wearing clothes, a bikini or underwear, hold the paper and record a video that clearly shows your face and your full body, in good light. The video should last 10 to 15 seconds.' },
                 { title: 'Upload it', desc: 'Upload it on the platform. Maximum size: 50 MB. Any video format is accepted (MP4, MOV and so on).' },
               ]} />
 
