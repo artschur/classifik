@@ -15,6 +15,9 @@ const noAr = and(
   isNull(companionsTable.rejected_at),
 );
 
+/** Nas últimas 3 horas do destaque atual, sem fila, há uma oportunidade de destaque. */
+const JANELA_OPORTUNIDADE_SEGUNDOS = 3 * 60 * 60;
+
 /** Chave do bloqueio da rotação: dois pedidos ao mesmo tempo não rodam a fila duas vezes. */
 const CHAVE_BLOQUEIO = 734_201;
 
@@ -174,6 +177,13 @@ export type EstadoSugarDoDia = {
   diasAteAparecer: number | null;
   /** Só pode comprar outra vez a partir daqui (24 horas depois da última compra). */
   podeComprarApartirDe: Date | null;
+  /**
+   * Há lugar já ou quase: ninguém na fila e o destaque atual (se há) acaba
+   * dentro de 3 horas. É quando o painel mostra o aviso de oportunidade.
+   */
+  oportunidade: boolean;
+  /** Daqui a quantos dias uma compra nova apareceria (0 = hoje). */
+  proximaDisponibilidadeDias: number;
 };
 
 /** O que o painel mostra a uma anunciante sobre a Sugar do Dia. */
@@ -215,11 +225,20 @@ export async function estadoSugarDoDia(companionId: number): Promise<EstadoSugar
   }
 
   const proxima = ultima ? new Date(ultima.pagoEm.getTime() + ESPERA_ENTRE_COMPRAS_MS) : null;
+
+  // Quando caberia uma compra nova: o que falta à atual mais toda a fila.
+  const faltaAtual =
+    atual?.fonte === 'compra' && atual.ate ? Math.max(0, (atual.ate.getTime() - agora) / 1000) : 0;
+  const totalFila = fila.reduce((soma, f) => soma + f.restantes, 0);
+  const oportunidade = fila.length === 0 && faltaAtual <= JANELA_OPORTUNIDADE_SEGUNDOS;
+
   return {
     emDestaqueAte,
     naFila: minhas,
     diasAteAparecer,
     podeComprarApartirDe: proxima && proxima.getTime() > agora ? proxima : null,
+    oportunidade,
+    proximaDisponibilidadeDias: Math.floor((faltaAtual + totalFila) / 86_400),
   };
 }
 

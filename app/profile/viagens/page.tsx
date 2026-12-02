@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import { asc, eq, ne } from 'drizzle-orm';
-import { Plane } from 'lucide-react';
+import { Lock, Plane } from 'lucide-react';
+import { getUserPlan } from '@/db/queries/plan';
 import { db } from '@/db';
 import { citiesTable, companionsTable } from '@/db/schema';
 import { hojeEmLisboa, viagemPorAcabar } from '@/db/queries/viagens';
@@ -25,6 +26,9 @@ const TEXT = {
     ],
     marcada: 'A sua viagem',
     nova: 'Marcar uma viagem',
+    soPagosTitulo: 'Disponível nos planos pagos',
+    soPagosTexto: 'Com um plano pago, o seu anúncio aparece também no distrito para onde viaja, durante as datas que escolher.',
+    verPlanos: 'Ver planos',
     voltar: 'Voltar ao painel',
   },
   en: {
@@ -36,6 +40,9 @@ const TEXT = {
     ],
     marcada: 'Your trip',
     nova: 'Add a trip',
+    soPagosTitulo: 'Available on paid plans',
+    soPagosTexto: 'With a paid plan, your listing also shows in the district you travel to, during the dates you choose.',
+    verPlanos: 'See plans',
     voltar: 'Back to dashboard',
   },
 } as const;
@@ -53,14 +60,18 @@ export default async function ViagensPage() {
     .limit(1);
   if (!perfil) redirect(localizeHref('/companions/register', locale));
 
-  const [viagem, cidades] = await Promise.all([
+  const [viagem, cidades, plano] = await Promise.all([
     viagemPorAcabar(perfil.id),
     db
       .select({ id: citiesTable.id, nome: citiesTable.city })
       .from(citiesTable)
       .where(ne(citiesTable.id, perfil.cityId))
       .orderBy(asc(citiesTable.city)),
+    getUserPlan(userId),
   ]);
+  // Viagens são dos planos pagos. Uma viagem já marcada continua visível
+  // (e pode ser cancelada) mesmo que o plano tenha acabado.
+  const bloqueado = plano === 'free' && !viagem;
 
   return (
     <div className="container mx-auto max-w-2xl px-4 py-8">
@@ -75,6 +86,22 @@ export default async function ViagensPage() {
         ))}
       </ul>
 
+      {bloqueado ? (
+        <section className="mt-6 rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-500/10 to-transparent p-5">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Lock className="h-4 w-4 text-rose-500" />
+            {t.soPagosTitulo}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t.soPagosTexto}</p>
+          <LocaleLink
+            locale={locale}
+            href="/checkout"
+            className="mt-4 inline-flex rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500"
+          >
+            {t.verPlanos}
+          </LocaleLink>
+        </section>
+      ) : (
       <section className="mt-6 rounded-2xl border border-border bg-card p-5">
         <h2 className="mb-4 font-semibold">{viagem ? t.marcada : t.nova}</h2>
         <FormularioViagem
@@ -92,6 +119,7 @@ export default async function ViagensPage() {
           }
         />
       </section>
+      )}
 
       <LocaleLink locale={locale} href="/profile" className="mt-6 inline-block text-sm font-semibold text-rose-500 hover:underline">
         {t.voltar}

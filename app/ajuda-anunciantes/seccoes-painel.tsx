@@ -44,8 +44,8 @@ const TEXT = {
     sugar: {
       titulo: 'Sugar do Dia',
       itens: [
-        'Destaca o teu anúncio no topo da página inicial durante 24 horas.',
-        'É um pagamento único, feito no painel. Qualquer perfil aprovado pode comprar.',
+        'Sê o centro das atenções: destaca o teu anúncio no topo da página inicial durante 24 horas.',
+        'É um pagamento único, feito no painel, sem renovação automática.',
         'As compras entram numa fila por ordem de pagamento. No painel vês quantos destaques tens na fila e uma estimativa em dias.',
         'Se, na tua vez, o anúncio estiver pausado ou em revisão, passas a vez e ficas à frente quando voltares. Se saíres do ar a meio do dia, as horas que faltam ficam guardadas.',
         'Depois de uma compra, esperas 24 horas para poder comprar outra.',
@@ -55,7 +55,7 @@ const TEXT = {
       titulo: 'Viagens e disponibilidade',
       viagensTitulo: 'Viagens',
       viagens: [
-        'No painel, indicas o destino e as datas. Tens uma viagem de cada vez, que podes alterar ou cancelar.',
+        'Disponível nos planos pagos. No painel, indicas o destino e as datas. Tens uma viagem de cada vez, que podes alterar ou cancelar.',
         'Dentro de Portugal: durante as datas, o teu anúncio aparece também no distrito de destino, e continua no teu.',
         'Fora de Portugal: o anúncio continua visível, com "Em viagem até" a data de regresso.',
       ],
@@ -68,8 +68,9 @@ const TEXT = {
     indicacoes: {
       titulo: 'Indicações e promoções',
       itens: [
-        'No painel tens um link de indicação só teu. Partilha-o com amigas que queiram anunciar.',
-        'Quando o perfil de uma amiga que se registou pelo teu link é aprovado, recebes 10 pontos. Em breve vais poder usá-los em vantagens da OneSugar.',
+        'Todas as anunciantes, incluindo as do plano gratuito, têm no painel um link de indicação só seu. Partilha-o com amigas que queiram anunciar.',
+        'Quando uma amiga que se registou pelo teu link tem o perfil aprovado e paga um plano, ganhas 24 horas no Sugar do Dia.',
+        'Reservas o teu Sugar do Dia quando quiseres, em "As minhas recompensas": entra na fila pela ordem normal.',
         'Na página de promoções, só para quem tem sessão iniciada, aparecem as campanhas e os descontos que estiverem a decorrer.',
       ],
     },
@@ -105,8 +106,8 @@ const TEXT = {
     sugar: {
       titulo: 'Sugar of the Day',
       itens: [
-        'Features your listing at the top of the home page for 24 hours.',
-        'It is a one-off payment, made in your dashboard. Any approved profile can buy it.',
+        'Be the centre of attention: feature your listing at the top of the home page for 24 hours.',
+        'It is a one-off payment, made in your dashboard, with no automatic renewal.',
         'Purchases join a queue in order of payment. Your dashboard shows how many features you have in the queue and an estimate in days.',
         'If your listing is paused or under review when your turn comes, you skip it and move to the front once you are back. If you go offline during the day, the remaining hours are kept.',
         'After a purchase, you wait 24 hours before you can buy another.',
@@ -116,7 +117,7 @@ const TEXT = {
       titulo: 'Travel and availability',
       viagensTitulo: 'Travel',
       viagens: [
-        'In your dashboard, enter your destination and dates. You can have one trip at a time, which you can change or cancel.',
+        'Available on paid plans. In your dashboard, enter your destination and dates. You can have one trip at a time, which you can change or cancel.',
         'Within Portugal: during those dates, your listing also shows in the destination district, and stays in yours.',
         'Outside Portugal: your listing stays visible, with "Travelling until" your return date.',
       ],
@@ -129,8 +130,9 @@ const TEXT = {
     indicacoes: {
       titulo: 'Referrals and promotions',
       itens: [
-        'Your dashboard has a referral link that is yours alone. Share it with friends who want to advertise.',
-        'When a friend who signed up through your link has her profile approved, you get 10 points. Soon you will be able to use them on OneSugar perks.',
+        'Every advertiser, including those on the free plan, has a referral link in her dashboard that is hers alone. Share it with friends who want to advertise.',
+        'When a friend who signed up through your link has her profile approved and pays for a plan, you get 24 hours of Sugar of the Day.',
+        'Book your Sugar of the Day whenever you like, under "My rewards": it joins the queue in the usual order.',
         'The promotions page, for signed-in users, shows the campaigns and discounts that are running.',
       ],
     },

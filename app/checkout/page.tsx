@@ -55,7 +55,7 @@ const products: TextoPlano[] = [
       'Aparece no carrossel da página de localização do distrito',
       'Selo "CLÁSSICO" no perfil',
       `Até ${FOTOS_POR_PLANO.classic} fotos`,
-      'Gravação de áudio de apresentação.',
+      'Acesso à Comunidade OneSugar (em breve)',
     ],
   },
   {
@@ -67,12 +67,11 @@ const products: TextoPlano[] = [
       'Posição de maior destaque no distrito escolhida',
       'Prioridade nas buscas (acima de anúncios Clássico)',
       'Listagem acima dos perfis do plano Clássico',
-      'Gravação de áudio de apresentação.',
       'Selo "PLUS" visível no seu perfil',
       `Até ${FOTOS_POR_PLANO.plus} fotos e ${VIDEOS_POR_PLANO.plus} vídeo`,
       'Suporte com atendimento prioritário',
-      'Acesso à lista de bloqueios/clientes indesejados',
       'Anúncio principal com mais chances de visualização',
+      'Acesso à Comunidade OneSugar (em breve)',
     ],
   },
   {
@@ -93,9 +92,7 @@ const products: TextoPlano[] = [
       'Suporte premium com atendimento prioritário',
       'Acesso completo à lista de bloqueios/clientes indesejados',
       'Máxima exposição na plataforma',
-      'Gravação de áudio de apresentação.',
-      'Acesso exclusivo à comunidade OnesSugar',
-
+      'Acesso à Comunidade OneSugar (em breve)',
     ],
   },
 ];
@@ -114,6 +111,7 @@ const productsEn: TextoPlano[] = [
       '"CLASSIC" badge on your profile',
       `Up to ${FOTOS_POR_PLANO.classic} photos`,
       'Support through our priority help desk',
+      'Access to the OneSugar community (coming soon)',
     ],
   },
   {
@@ -128,8 +126,8 @@ const productsEn: TextoPlano[] = [
       '"PLUS" badge visible on your profile',
       `Up to ${FOTOS_POR_PLANO.plus} photos and ${VIDEOS_POR_PLANO.plus} video`,
       'Priority support',
-      'Access to the block list for unwanted clients',
       'Your main listing gets a better chance of being seen',
+      'Access to the OneSugar community (coming soon)',
     ],
   },
   {
@@ -150,6 +148,7 @@ const productsEn: TextoPlano[] = [
       'Premium support with dedicated assistance',
       'Full access to the block list for unwanted clients',
       'Maximum exposure on the platform',
+      'Access to the OneSugar community (coming soon)',
     ],
   },
 ];

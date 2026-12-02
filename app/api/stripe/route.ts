@@ -3,6 +3,7 @@ import { syncStripeDataToKV } from '@/db/queries/kv';
 import { somarSubscricoesSobrepostas, upsertSubscriptionFromStripe } from '@/db/queries/subscriptions';
 import { getUserPlan } from '@/db/queries/plan';
 import { registarCompraSugarDoDia } from '@/db/queries/sugar-do-dia';
+import { confirmarIndicacao } from '@/db/queries/indicacoes';
 import { TIPO_CHECKOUT_SUGAR_DO_DIA } from '@/lib/sugar-do-dia';
 import { stripe } from '@/db/stripe';
 import { medirAssinaturaConcluida, medirCobranca } from '@/lib/ga-assinaturas';
@@ -299,6 +300,12 @@ async function processEvent(event: Stripe.Event, clerkId: string) {
             stripeCustomerId: customerId,
           });
           await acertarPlanoNoClerk(clerkId);
+
+          // Indicada por outra anunciante: pagar um plano confirma a indicação
+          // (vale 24 horas no Sugar do Dia para quem indicou). Só a primeira conta.
+          await confirmarIndicacao(clerkId).catch((error) =>
+            console.error(`Falha ao confirmar a indicação de ${clerkId}:`, error),
+          );
 
           // Duas subscrições pagas ao mesmo tempo (uma em atraso que a Stripe
           // acabou por cobrar, depois de ela comprar outra): fica uma, com os

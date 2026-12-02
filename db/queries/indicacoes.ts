@@ -4,10 +4,11 @@
 import 'server-only';
 
 import { randomInt } from 'node:crypto';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db } from '..';
-import { companionsTable, indicacoesTable } from '../schema';
-import { FORMATO_CODIGO, PONTOS_POR_INDICACAO } from '@/lib/indicacoes';
+import { companionsTable, indicacoesTable, sugarDoDiaComprasTable } from '../schema';
+import { FORMATO_CODIGO } from '@/lib/indicacoes';
+import { DURACAO_SUGAR_DO_DIA_SEGUNDOS } from '@/lib/sugar-do-dia';
 
 // Sem letras e números que se confundem (O/0, I/1).
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -50,7 +51,7 @@ export async function codigoDaAnunciante(companionId: number): Promise<string> {
 
 /**
  * Regista que esta conta se registou pelo link de outra anunciante. Não dá
- * pontos: só quando o perfil for aprovado (darPontosIndicacao). Ignora
+ * recompensa: só quando a amiga pagar um plano (confirmarIndicacao). Ignora
  * códigos que não existem, a própria conta, e contas já indicadas.
  */
 export async function registarIndicacao(params: {
@@ -78,19 +79,72 @@ export async function registarIndicacao(params: {
     .onConflictDoNothing({ target: indicacoesTable.indicada_auth_id });
 }
 
-/** O perfil indicado foi aprovado: a indicadora recebe os pontos (uma vez). */
-export async function darPontosIndicacao(indicadaCompanionId: number): Promise<void> {
-  await db
-    .update(indicacoesTable)
-    .set({ pontos: PONTOS_POR_INDICACAO, pontos_em: new Date() })
-    .where(and(eq(indicacoesTable.indicada_companion_id, indicadaCompanionId), eq(indicacoesTable.pontos, 0)));
+/**
+ * A amiga indicada pagou um plano: a indicação fica confirmada e vale 24 horas
+ * no Sugar do Dia para quem indicou. Só a primeira vez conta. Para pagar um
+ * plano o perfil já tem de estar aprovado, mas confirma-se na mesma.
+ */
+export async function confirmarIndicacao(indicadaAuthId: string): Promise<void> {
+  await db.execute(sql`
+    update indicacoes i set confirmada_em = now()
+    from companions c
+    where i.indicada_auth_id = ${indicadaAuthId}
+      and i.confirmada_em is null
+      and c.auth_id = i.indicada_auth_id
+      and c.verified = true`);
 }
 
-/** Total de pontos da anunciante. */
-export async function pontosDaAnunciante(companionId: number): Promise<number> {
+export type RecompensasIndicacao = {
+  confirmadas: number;
+  porUtilizar: number;
+  utilizadas: number;
+};
+
+/** O que a anunciante ganhou com as indicações. */
+export async function recompensasDaAnunciante(companionId: number): Promise<RecompensasIndicacao> {
   const [r] = await db
-    .select({ total: sql<number>`coalesce(sum(${indicacoesTable.pontos}), 0)::int` })
+    .select({
+      confirmadas: sql<number>`count(*) filter (where ${indicacoesTable.confirmada_em} is not null)::int`,
+      utilizadas: sql<number>`count(*) filter (where ${indicacoesTable.recompensa_usada_em} is not null)::int`,
+    })
     .from(indicacoesTable)
     .where(eq(indicacoesTable.indicadora_id, companionId));
-  return Number(r?.total ?? 0);
+  const confirmadas = Number(r?.confirmadas ?? 0);
+  const utilizadas = Number(r?.utilizadas ?? 0);
+  return { confirmadas, utilizadas, porUtilizar: Math.max(0, confirmadas - utilizadas) };
+}
+
+/**
+ * Reserva uma recompensa: entra na fila do Sugar do Dia como uma compra de
+ * 0 €, por ordem de chegada como as outras. Conta para a espera de 24 horas
+ * entre destaques. Devolve false se não houver recompensa por usar.
+ */
+export async function usarRecompensa(companionId: number): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [livre] = await tx
+      .select({ id: indicacoesTable.id })
+      .from(indicacoesTable)
+      .where(
+        and(
+          eq(indicacoesTable.indicadora_id, companionId),
+          isNotNull(indicacoesTable.confirmada_em),
+          isNull(indicacoesTable.recompensa_usada_em),
+        ),
+      )
+      .orderBy(asc(indicacoesTable.confirmada_em))
+      .limit(1)
+      .for('update');
+    if (!livre) return false;
+    await tx.update(indicacoesTable).set({ recompensa_usada_em: new Date() }).where(eq(indicacoesTable.id, livre.id));
+    await tx
+      .insert(sugarDoDiaComprasTable)
+      .values({
+        companion_id: companionId,
+        stripe_session_id: `indicacao:${livre.id}`,
+        valor_cents: 0,
+        segundos_restantes: DURACAO_SUGAR_DO_DIA_SEGUNDOS,
+      })
+      .onConflictDoNothing({ target: sugarDoDiaComprasTable.stripe_session_id });
+    return true;
+  });
 }

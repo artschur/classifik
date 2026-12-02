@@ -550,7 +550,13 @@ export const sugarDoDiaComprasTable = pgTable(
 );
 
 /** Um bloco do texto de uma promoção (drizzle/0043). */
-export type BlocoPromocao = { tipo: 'h2' | 'h3' | 'h4' | 'h5' | 'p' | 'lista'; texto: string };
+export type BlocoPromocao = {
+  tipo: 'h2' | 'h3' | 'h4' | 'h5' | 'p' | 'lista' | 'imagem';
+  /** O texto do bloco; numa imagem, o endereço dela. */
+  texto: string;
+  /** Só nas imagens: descrição para leitores de ecrã. */
+  alt?: string;
+};
 
 /**
  * Promoções para as anunciantes (/promocoes). Desaparecem sozinhas quando a
@@ -589,8 +595,13 @@ export const indicacoesTable = pgTable(
       onDelete: 'set null',
     }),
     criado_em: timestamp('criado_em').defaultNow().notNull(),
+    /** Já não é usada (drizzle/0046): as indicações dão Sugar do Dia, não pontos. */
     pontos: integer('pontos').default(0).notNull(),
     pontos_em: timestamp('pontos_em'),
+    /** A amiga pagou o primeiro plano: a indicação vale 24 horas no Sugar do Dia. */
+    confirmada_em: timestamp('confirmada_em'),
+    /** A recompensa foi reservada na fila do Sugar do Dia. */
+    recompensa_usada_em: timestamp('recompensa_usada_em'),
   },
   (table) => ({
     indicacoes_indicadora_idx: index('indicacoes_indicadora_idx').on(table.indicadora_id),

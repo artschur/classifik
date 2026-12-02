@@ -17,6 +17,11 @@ export function BlocosPromocao({ blocos }: { blocos: BlocoPromocao[] }) {
             return <h4 key={i} className="font-semibold">{b.texto}</h4>;
           case 'h5':
             return <h5 key={i} className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{b.texto}</h5>;
+          case 'imagem':
+            return (
+              // eslint-disable-next-line @next/next/no-img-element -- imagem da promoção, do armazenamento do site
+              <img key={i} src={b.texto} alt={b.alt ?? ''} className="w-full rounded-xl border border-border" loading="lazy" />
+            );
           case 'lista':
             return (
               <ul key={i} className="list-disc space-y-1 pl-5">

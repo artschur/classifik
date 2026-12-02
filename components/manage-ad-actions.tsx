@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Pause, Play, Trash2, Loader2 } from 'lucide-react';
+import { Pause, Play, Trash2, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -36,12 +36,13 @@ const TEXT = {
     erroApagarTente: 'Não foi possível apagar a conta. Tenta novamente.',
     reativar: 'Reativar anúncio',
     pausar: 'Pausar anúncio',
-    pausarPlanoTitulo: 'O teu plano continua a contar',
-    pausarPlanoTexto: (dias: number) =>
-      `Enquanto o anúncio está pausado, o plano não para: ${
-        dias === 1 ? 'falta 1 dia' : `faltam ${dias} dias`
-      } e esses dias não são repostos. A renovação automática também se mantém. Se não quiseres renovar, cancela em "Gerir ou cancelar o meu plano".`,
-    pausarMesmoAssim: 'Pausar mesmo assim',
+    pausarPlanoTitulo: 'Pausar o seu anúncio',
+    pausarPlanoTexto: [
+      'Pode pausar o seu anúncio e reativá-lo quando desejar.',
+      'Durante a pausa, os dias do seu plano continuam a contar e não serão repostos. A renovação automática mantém-se, mesmo com o anúncio pausado, caso não seja cancelada.',
+    ],
+    pausarMesmoAssim: 'Pausar anúncio',
+    fechar: 'Fechar',
     apagar: 'Apagar anúncio',
     dialogoTitulo: 'Apagar a tua conta definitivamente?',
     dialogoTexto:
@@ -62,12 +63,13 @@ const TEXT = {
     erroApagarTente: 'We could not delete your account. Please try again.',
     reativar: 'Reactivate listing',
     pausar: 'Pause listing',
-    pausarPlanoTitulo: 'Your plan keeps running',
-    pausarPlanoTexto: (dias: number) =>
-      `While your listing is paused, the plan does not stop: ${
-        dias === 1 ? '1 day is left' : `${dias} days are left`
-      } and those days are not given back. Automatic renewal also stays on. If you do not want to renew, cancel it in "Manage or cancel my plan".`,
-    pausarMesmoAssim: 'Pause anyway',
+    pausarPlanoTitulo: 'Pause your listing',
+    pausarPlanoTexto: [
+      'You can pause your listing and reactivate it whenever you like.',
+      'While it is paused, the days of your plan keep running and are not given back. Automatic renewal stays on, even with the listing paused, unless you cancel it.',
+    ],
+    pausarMesmoAssim: 'Pause listing',
+    fechar: 'Close',
     apagar: 'Delete listing',
     dialogoTitulo: 'Delete your account permanently?',
     dialogoTexto:
@@ -165,12 +167,24 @@ export function ManageAdActions({
     <div className="flex flex-wrap gap-2">
       <AlertDialog open={avisoPlanoAberto} onOpenChange={setAvisoPlanoAberto}>
         <AlertDialogContent>
+          {/* Um só botão (pausar); fechar sem pausar é no X. */}
+          <AlertDialogCancel
+            aria-label={t.fechar}
+            className="absolute right-3 top-3 m-0 h-8 w-8 border-0 p-0 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </AlertDialogCancel>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t.pausarPlanoTitulo}</AlertDialogTitle>
-            <AlertDialogDescription>{t.pausarPlanoTexto(diasPlano)}</AlertDialogDescription>
+            <AlertDialogTitle className="pr-8">{t.pausarPlanoTitulo}</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2">
+                {t.pausarPlanoTexto.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t.cancelar}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 setAvisoPlanoAberto(false);

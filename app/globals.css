@@ -89,3 +89,14 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Sugar do Dia: o botão dourado pulsa devagar quando há um destaque que ela
+   pode comprar já. Desliga para quem pede menos movimento. */
+@keyframes os-pulso-dourado {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); transform: scale(1); }
+  50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); transform: scale(1.015); }
+}
+.os-pulso-dourado { animation: os-pulso-dourado 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .os-pulso-dourado { animation: none; }
+}

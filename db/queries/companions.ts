@@ -93,7 +93,7 @@ import { resolveNeighborhoodId } from "./neighborhoods";
 import { fotoDentroDoPlano } from "./limite-fotos-sql";
 import { sugarDoDiaAtual } from "./sugar-do-dia";
 import { disponivelAgora, noDistrito, noDistritoPorSlug, viagemAtual } from "./viagens-sql";
-import { darPontosIndicacao, registarIndicacao } from "./indicacoes";
+import { registarIndicacao } from "./indicacoes";
 import { COOKIE_INDICACAO } from "@/lib/indicacoes";
 import { cookies } from "next/headers";
 import { isImportedAuthId } from "@/lib/imported-profiles";
@@ -808,8 +808,8 @@ export async function registerCompanion(companionData: RegisterCompanionFormValu
       return companion;
     });
 
-    // Chegou pelo link de indicação de outra anunciante: fica registado (os
-    // pontos só vêm com a aprovação). Uma falha aqui não estraga o registo.
+    // Chegou pelo link de indicação de outra anunciante: fica registado (a
+    // recompensa de quem indicou só vem quando ela pagar um plano). Uma falha aqui não estraga o registo.
     try {
       const codigo = (await cookies()).get(COOKIE_INDICACAO)?.value;
       await registarIndicacao({ codigo, indicadaAuthId: clerkId, indicadaCompanionId: newCompanion.id });
@@ -2030,14 +2030,6 @@ export async function approveCompanion(
         companion?.paused ? "pausa_admin" : undefined,
       )
     : null;
-
-  // Foi indicada por outra anunciante: os pontos dela chegam com esta
-  // primeira aprovação (uma só vez, mesmo que volte a ser aprovada).
-  if (primeiraEntrada) {
-    await darPontosIndicacao(id).catch((error) =>
-      console.error("Não foi possível dar os pontos da indicação:", error),
-    );
-  }
 
   if (emailParaRD(companion?.email)) {
     // O evento de conversão marca a entrada na plataforma, por isso só

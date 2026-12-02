@@ -170,8 +170,8 @@ const TEXT = {
     planoMaior: "Um plano acima permite mais.",
     fotosCurto: "fotos",
     videosCurto: "vídeos",
-    fotosEscondidas: (fotos: number, videos: number) =>
-      `O seu plano mostra no perfil ${limiteEmTexto(fotos, videos, "pt")}, pela ordem que escolheu. Os restantes ficam guardados e voltam a aparecer com um plano que os permita.`,
+    fotosEscondidas:
+      "O seu plano atual atingiu o limite de conteúdos permitidos. Os restantes conteúdos ficam guardados e poderão voltar a ficar visíveis ao contratar um plano que os permita.",
     verPlanos: "Ver planos",
     planosDepoisAprovacao: "Os planos ficam disponíveis no seu painel depois de o perfil ser aprovado.",
     fotosObrigatorias: "Fotos obrigatórias",
@@ -276,8 +276,8 @@ const TEXT = {
     planoMaior: "A higher plan allows more.",
     fotosCurto: "photos",
     videosCurto: "videos",
-    fotosEscondidas: (fotos: number, videos: number) =>
-      `Your plan shows ${limiteEmTexto(fotos, videos, "en")} on your profile, in the order you chose. The rest are kept and show again with a plan that allows them.`,
+    fotosEscondidas:
+      "Your current plan has reached its content limit. The rest of your content is kept and can show again when you choose a plan that allows it.",
     verPlanos: "See plans",
     planosDepoisAprovacao: "Plans become available in your dashboard once your profile is approved.",
     fotosObrigatorias: "Photos required",
@@ -1413,7 +1413,10 @@ export function RegisterCompanionForm({
                           passam do limite ficam guardadas mas não aparecem. */}
                       {emEdicao && acimaDoLimite && (
                         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
-                          {t.fotosEscondidas(limiteFotosAtual, limiteVideosAtual)}
+                          {t.fotosEscondidas}{" "}
+                          <LocaleLink locale={locale} href="/checkout" className="font-medium underline underline-offset-2">
+                            {t.verPlanos}
+                          </LocaleLink>
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">

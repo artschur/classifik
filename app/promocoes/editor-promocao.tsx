@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { BlocoPromocao } from '@/db/schema';
-import { criarPromocao, editarPromocao } from './acoes';
+import { carregarImagemPromocao, criarPromocao, editarPromocao } from './acoes';
 import { BlocosPromocao } from './blocos';
 
 const TIPOS: { valor: BlocoPromocao['tipo']; rotulo: string }[] = [
@@ -18,6 +18,7 @@ const TIPOS: { valor: BlocoPromocao['tipo']; rotulo: string }[] = [
   { valor: 'h5', rotulo: 'Subtítulo (H5)' },
   { valor: 'p', rotulo: 'Parágrafo' },
   { valor: 'lista', rotulo: 'Lista (um item por linha)' },
+  { valor: 'imagem', rotulo: 'Imagem / banner' },
 ];
 
 export type PromocaoEditavel = {
@@ -137,7 +138,13 @@ export function EditorPromocao({
                 </Button>
               </div>
             </div>
-            {b.tipo === 'p' || b.tipo === 'lista' ? (
+            {b.tipo === 'imagem' ? (
+              <BlocoImagem
+                url={b.texto}
+                alt={b.alt ?? ''}
+                aoMudar={(texto, alt) => mudar(i, { texto, alt })}
+              />
+            ) : b.tipo === 'p' || b.tipo === 'lista' ? (
               <Textarea value={b.texto} onChange={(e) => mudar(i, { texto: e.target.value })} rows={b.tipo === 'p' ? 4 : 3} />
             ) : (
               <Input value={b.texto} onChange={(e) => mudar(i, { texto: e.target.value })} />
@@ -164,6 +171,62 @@ export function EditorPromocao({
           Cancelar
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** Um bloco de imagem: carregar o ficheiro (até 10 MB) e escrever a descrição. */
+function BlocoImagem({
+  url,
+  alt,
+  aoMudar,
+}: {
+  url: string;
+  alt: string;
+  aoMudar: (url: string, alt: string) => void;
+}) {
+  const { toast } = useToast();
+  const [aCarregar, setACarregar] = useState(false);
+  return (
+    <div className="space-y-2">
+      {url && (
+        // eslint-disable-next-line @next/next/no-img-element -- pré-visualização no editor
+        <img src={url} alt={alt} className="max-h-64 w-full rounded-lg border border-border object-contain" />
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-muted">
+          {aCarregar && <Loader2 className="h-4 w-4 animate-spin" />}
+          {url ? 'Trocar imagem' : 'Escolher imagem'}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            disabled={aCarregar}
+            onChange={async (e) => {
+              const ficheiro = e.target.files?.[0];
+              e.target.value = '';
+              if (!ficheiro) return;
+              setACarregar(true);
+              const dados = new FormData();
+              dados.append('imagem', ficheiro);
+              const r = await carregarImagemPromocao(dados);
+              setACarregar(false);
+              if (!r.success) {
+                toast({ title: 'Não foi possível carregar', description: r.error, variant: 'destructive' });
+                return;
+              }
+              aoMudar(r.url, alt);
+            }}
+          />
+        </label>
+        <span className="text-xs text-muted-foreground">JPG, PNG ou WebP, até 10 MB.</span>
+      </div>
+      <Input
+        placeholder="Descrição da imagem (para quem não a vê)"
+        value={alt}
+        onChange={(e) => aoMudar(url, e.target.value)}
+        maxLength={200}
+      />
     </div>
   );
 }

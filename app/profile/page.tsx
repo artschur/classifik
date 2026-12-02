@@ -7,7 +7,7 @@ import { ManageAdActions } from '@/components/manage-ad-actions';
 import { EstadoRegisto } from '@/components/registo/estado-registo';
 import { resumoPainel } from '@/db/queries/painel';
 import { EstatisticasPainel } from '@/components/painel/estatisticas-painel';
-import { CartaoSugarDoDia } from '@/components/painel/cartao-sugar-do-dia';
+import { AvisoOportunidadeSugar, CartaoSugarDoDia } from '@/components/painel/cartao-sugar-do-dia';
 import { estadoSugarDoDia } from '@/db/queries/sugar-do-dia';
 import {
   Atalhos,
@@ -103,6 +103,12 @@ export default async function PainelAnunciante({
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
       <EstadoRegisto clerkId={userId} contexto="painel" centrado={false} />
+
+      {/* Lugar livre na Sugar do Dia e ela pode comprar já. */}
+      {sugarDoDia?.oportunidade &&
+        !sugarDoDia.podeComprarApartirDe &&
+        resumo.aprovado &&
+        resumo.estado !== 'recusado' && <AvisoOportunidadeSugar locale={locale} />}
 
       <header className="mb-6">
         <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">{t.titulo}</p>

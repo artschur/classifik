@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { LocaleLink } from '@/components/locale-link';
 import type { Locale } from '@/lib/i18n';
-import { NOME_PLANO, beneficiosPlano, planoDoPainel, precoDesde } from '@/lib/beneficios-planos';
+import { NOME_PLANO, beneficiosPlano, planoDoPainel } from '@/lib/beneficios-planos';
 import { FOTOS_POR_PLANO, VIDEOS_POR_PLANO, limiteEmTexto } from '@/lib/limites-fotos';
 import type { ResumoPainel } from '@/db/queries/painel';
 
@@ -41,9 +41,11 @@ const TEXT = {
     terminaA: 'Termina a',
     gerirPlano: 'Gerir plano',
     verPlanos: 'Ver planos',
-    gratisTitulo: 'Está no plano gratuito',
-    gratisTexto: 'Com um plano, o seu anúncio aparece antes dos gratuitos e pode ter mais fotos.',
-    desde: (v: number) => `desde ${v} €`,
+    gratisTitulo: 'O seu plano é gratuito',
+    gratisTexto:
+      'Dê mais destaque ao seu anúncio! Descubra os nossos planos e aproveite mais visibilidade, prioridade nas pesquisas e benefícios exclusivos.',
+    audio: 'áudio de apresentação',
+    soPlanosPagos: 'Nos planos pagos',
     planosDepoisAprovacao: 'Os planos ficam disponíveis assim que o perfil for aprovado.',
     atalhos: {
       anuncio: ['Meu anúncio', 'Edite a descrição, o preço e os contactos.', 'Gerir'],
@@ -53,7 +55,7 @@ const TEXT = {
       disponibilidade: ['Disponibilidade', 'Os dias e as horas em que atende.', 'Configurar'],
       viagens: ['Viagens', 'Diga onde vai estar e quando.', 'Configurar'],
       calculadora: ['Calculadora', 'Calcule quanto pode ganhar.', 'Abrir'],
-      indicacoes: ['Indicações', 'Indique amigas e ganhe pontos.', 'Ver'],
+      indicacoes: ['Indicações', 'Indique amigas e ganhe Sugar do Dia.', 'Ver'],
       conteudos: ['Conteúdos exclusivos', 'Materiais e dicas só para anunciantes.', 'Em breve'],
     },
     promocoesTitulo: 'Promoções OneSugar',
@@ -87,9 +89,11 @@ const TEXT = {
     terminaA: 'Ends on',
     gerirPlano: 'Manage plan',
     verPlanos: 'See plans',
-    gratisTitulo: 'You are on the free plan',
-    gratisTexto: 'With a plan, your listing shows before free ones and you can have more photos.',
-    desde: (v: number) => `from €${v}`,
+    gratisTitulo: 'Your plan is free',
+    gratisTexto:
+      'Give your listing more prominence! Discover our plans and enjoy more visibility, priority in search and exclusive perks.',
+    audio: 'audio introduction',
+    soPlanosPagos: 'On paid plans',
     planosDepoisAprovacao: 'Plans become available as soon as your profile is approved.',
     atalhos: {
       anuncio: ['My listing', 'Edit your description, rate and contacts.', 'Manage'],
@@ -99,7 +103,7 @@ const TEXT = {
       disponibilidade: ['Availability', 'The days and hours you work.', 'Set up'],
       viagens: ['Travel', 'Tell clients where you will be and when.', 'Set up'],
       calculadora: ['Calculator', 'Work out how much you could earn.', 'Open'],
-      indicacoes: ['Referrals', 'Refer friends and earn points.', 'View'],
+      indicacoes: ['Referrals', 'Refer friends and earn Sugar of the Day.', 'View'],
       conteudos: ['Exclusive content', 'Materials and tips just for advertisers.', 'Coming soon'],
     },
     promocoesTitulo: 'OneSugar promotions',
@@ -216,7 +220,7 @@ export function CartaoPlano({ resumo, locale }: { resumo: ResumoPainel; locale: 
             <li key={p} className="rounded-xl border border-border bg-background/60 p-2.5 text-center">
               <p className="font-semibold">{NOME_PLANO[locale][p]}</p>
               <p className="text-xs text-muted-foreground">{limiteEmTexto(FOTOS_POR_PLANO[p], VIDEOS_POR_PLANO[p], locale)}</p>
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{t.desde(precoDesde(p))}</p>
+              {p === 'vip' && <p className="text-xs text-muted-foreground">+ {t.audio}</p>}
             </li>
           ))}
         </ul>
@@ -279,10 +283,16 @@ type Atalho = {
   textos: readonly [string, string, string];
   href: string | null;
   destaque?: 'verde';
+  /** Só para planos pagos e ela está no gratuito: cadeado e convite para os planos. */
+  bloqueado?: boolean;
 };
 
 export function Atalhos({ resumo, locale }: { resumo: ResumoPainel; locale: Locale }) {
-  const a = TEXT[locale].atalhos;
+  const t = TEXT[locale];
+  const a = t.atalhos;
+  // Viagens, Conteúdos exclusivos e Comunidade são dos planos pagos. O
+  // cadeado só aparece a quem está no gratuito.
+  const gratis = planoDoPainel(resumo.plano) === 'free';
   const atalhos: Atalho[] = [
     { icone: Pencil, textos: a.anuncio, href: '/companions/register' },
     { icone: Camera, textos: a.fotos, href: '/companions/register?secao=fotos' },
@@ -292,24 +302,27 @@ export function Atalhos({ resumo, locale }: { resumo: ResumoPainel; locale: Loca
       ? { icone: ShieldCheck, textos: a.verificacaoFeita, href: null, destaque: 'verde' }
       : { icone: ShieldCheck, textos: a.verificacaoPorFazer, href: '/companions/verification' },
     { icone: CalendarClock, textos: a.disponibilidade, href: '/profile/disponibilidade' },
-    { icone: Plane, textos: a.viagens, href: '/profile/viagens' },
+    { icone: Plane, textos: a.viagens, href: '/profile/viagens', bloqueado: gratis },
     { icone: Calculator, textos: a.calculadora, href: '/quanto-ganha-acompanhante' },
     { icone: Gift, textos: a.indicacoes, href: '/profile/indicacoes' },
-    { icone: Gem, textos: a.conteudos, href: null },
+    { icone: Gem, textos: a.conteudos, href: null, bloqueado: gratis },
   ];
   return (
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      {atalhos.map(({ icone: Icone, textos: [titulo, texto, botao], href, destaque }) => (
+      {atalhos.map(({ icone: Icone, textos: [titulo, texto, botao], href, destaque, bloqueado }) => (
         <li key={titulo} className={`${CARTAO} flex flex-col items-center p-3 text-center sm:p-4`}>
           <span className="relative">
             <Icone className={`h-6 w-6 ${destaque === 'verde' ? 'text-emerald-500' : 'text-rose-500'}`} />
-            {!href && !destaque && (
-              <Lock className="absolute -right-3 -top-1 h-3.5 w-3.5 text-muted-foreground" />
-            )}
+            {bloqueado && <Lock className="absolute -right-3 -top-1 h-3.5 w-3.5 text-muted-foreground" />}
           </span>
           <h3 className="mt-2 text-sm font-semibold">{titulo}</h3>
           <p className="mt-0.5 flex-1 text-xs text-muted-foreground">{texto}</p>
-          {href ? (
+          {bloqueado ? (
+            <LocaleLink locale={locale} href="/checkout" className={`${BOTAO_SECUNDARIO} mt-2 w-full`}>
+              <Lock className="h-3.5 w-3.5" />
+              {t.soPlanosPagos}
+            </LocaleLink>
+          ) : href ? (
             <LocaleLink locale={locale} href={href} className={`${BOTAO_SECUNDARIO} mt-2 w-full`}>
               {botao}
             </LocaleLink>
