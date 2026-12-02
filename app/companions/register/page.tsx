@@ -5,7 +5,7 @@ import { getAvailableCities } from "@/db/queries";
 import { getCompanionToEdit } from "@/db/queries/companions";
 import { getUserPlan } from "@/db/queries/plan";
 import { acessoAPlanos } from "@/db/queries/verificacao";
-import { limiteFotos } from "@/lib/limites-fotos";
+import { limiteFotos, limiteVideos } from "@/lib/limites-fotos";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { after } from "next/server";
 import { Suspense } from "react";
@@ -83,8 +83,9 @@ async function CompanionFormWithData({
     acessoAPlanos(userId),
   ]);
 
-  // 2 no gratuito, 10 no Clássico, 15 no Plus, 30 no VIP.
+  // Fotos e vídeos por plano (lib/limites-fotos.ts).
   const maxPhotos = limiteFotos(userPlan);
+  const maxVideos = limiteVideos(userPlan);
 
   // Quem chega aqui directamente (por exemplo, pelo "Registar como Sugar")
   // sem passar por /onboarding fica marcada como anunciante. E quem já tem
@@ -152,6 +153,7 @@ async function CompanionFormWithData({
         cities={JSON.parse(JSON.stringify(cities))}
         companionData={companion ? JSON.parse(JSON.stringify(companion)) : null}
         maxPhotos={maxPhotos}
+        maxVideos={maxVideos}
         prefill={prefill}
         planosDisponiveis={acesso === "pode"}
         // Só na edição: o registo novo começa sempre no passo 1.

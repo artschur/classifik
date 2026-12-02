@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'Do I have to pay to create my listing?',
-    a: 'No. Creating your profile and publishing your listing is free, with 2 photos, or 1 photo and 1 video. Paid plans (Classic, Plus and VIP) are optional and give you a more prominent position in the listings and in the district carousel.',
+    a: 'No. Creating your profile and publishing your listing is free, with up to 2 photos. Paid plans (Classic, Plus and VIP) are optional and give you a more prominent position in the listings and in the district carousel.',
   },
   {
     q: 'What affects how much I can charge?',

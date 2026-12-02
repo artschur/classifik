@@ -19,7 +19,7 @@ import { absoluteUrl } from '@/lib/i18n';
 import { TocMobile, TocDesktop } from './toc';
 import { SectionTitle, Steps, FieldList, CheckList, Callout, Divider } from './ui';
 import { SeccoesPainel } from './seccoes-painel';
-import { FOTOS_POR_PLANO } from '@/lib/limites-fotos';
+import { FOTOS_POR_PLANO, VIDEOS_POR_PLANO, limiteEmTexto } from '@/lib/limites-fotos';
 
 /**
  * Guia para anunciantes em inglês (/en/ajuda-anunciantes).
@@ -39,7 +39,7 @@ const faq = [
   { q: 'Can I edit my listing after it is published?', a: 'Yes. You can edit any information, including text, photos, videos and price, at any time. Your changes wait for the team to approve them, and in the meantime your listing stays live with the previous version.' },
   { q: 'If I pause my listing, does my plan stop too?', a: 'No. While your listing is paused, the days of your plan keep running and it still renews automatically. If you do not want to renew, cancel the plan in your dashboard.' },
   { q: 'How do I cancel my plan?', a: 'In your dashboard, under "Manage plan". Cancelling takes effect at the end of the period already paid for, and the plan stays active until then.' },
-  { q: 'How many photos can I have on my profile?', a: 'The free plan allows 2 photos, or 1 photo and 1 video. Paid plans raise the limit to 10 (Classic), 15 (Plus) or 30 (VIP) photos and videos.' },
+  { q: 'How many photos can I have on my profile?', a: 'The free plan allows up to 2 photos. On paid plans: up to 5 photos on Classic, up to 10 photos and 1 video on Plus, and up to 15 photos and 3 videos on VIP.' },
   { q: 'My ID document is not being accepted. What should I do?', a: 'Accepted documents: passport, Portuguese Citizen Card or Brazilian RG, driving licence (or Brazilian CNH). The file must be JPG, PNG or PDF, no larger than 5 MB, readable, with no glare or cut off edges.' },
   { q: 'Is it free to sign up?', a: 'Yes, creating a profile on OneSugar is completely free. Paid plans are available if you want more visibility and more clients.', cta: true },
   { q: 'Does OneSugar share my data with third parties?', a: 'No. The video and document you send are used only to verify your identity and are never shared with third parties. See our Privacy Policy for details.' },
@@ -64,7 +64,7 @@ const howToSchema = {
   step: [
     { '@type': 'HowToStep', name: 'Sign up', url: `${PAGE}#registo`, text: 'Go to onesugar.pt/en/anunciar, create an account with your email and a password, confirm your email and fill in the form.' },
     { '@type': 'HowToStep', name: 'Create your listing', url: `${PAGE}#criar-anuncio`, text: 'Fill in your Details, Location and Photos. Verification and "About you" are optional.' },
-    { '@type': 'HowToStep', name: 'Upload your photos', url: `${PAGE}#fotografias`, text: 'Upload 2 photos, or 1 photo and 1 video (up to 10, 15 or 30 on the Classic, Plus and VIP plans). Accepted formats: JPG, PNG, WebP, MP4.' },
+    { '@type': 'HowToStep', name: 'Upload your photos', url: `${PAGE}#fotografias`, text: 'Upload up to 2 photos on the free plan (up to 5 on Classic; 10 photos and 1 video on Plus; 15 photos and 3 videos on VIP). Accepted formats: JPG, PNG, WebP, MP4.' },
     { '@type': 'HowToStep', name: 'Record the 360° verification video', url: `${PAGE}#video-verificacao`, text: 'Record a 10 to 15 second video, wearing clothes, a bikini or underwear, holding a piece of paper with "OneSugar" and today\'s date, showing your face and body in good light. Maximum 50 MB.' },
     { '@type': 'HowToStep', name: 'Verification', url: `${PAGE}#verificacao`, text: 'Optional: send the verification video and an ID document to get the verified badge. The team checks that your face matches, that you are an adult and that the document is genuine.' },
     { '@type': 'HowToStep', name: 'Approval', url: `${PAGE}#aprovacao`, text: 'After the review, your profile is either approved (and goes live) or rejected (you receive an email with the reasons and can fix them and reactivate it).' },
@@ -181,10 +181,10 @@ export function AjudaAnunciantesEn() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 {[
-                  { n: FOTOS_POR_PLANO.free, t: 'on the free plan (2 photos, or 1 photo and 1 video)' },
-                  { n: FOTOS_POR_PLANO.classic, t: 'photos or videos on Classic' },
-                  { n: FOTOS_POR_PLANO.plus, t: 'photos or videos on Plus' },
-                  { n: FOTOS_POR_PLANO.vip, t: 'photos or videos on VIP' },
+                  { n: 'Free', t: limiteEmTexto(FOTOS_POR_PLANO.free, VIDEOS_POR_PLANO.free, 'en') },
+                  { n: 'Classic', t: limiteEmTexto(FOTOS_POR_PLANO.classic, VIDEOS_POR_PLANO.classic, 'en') },
+                  { n: 'Plus', t: limiteEmTexto(FOTOS_POR_PLANO.plus, VIDEOS_POR_PLANO.plus, 'en') },
+                  { n: 'VIP', t: limiteEmTexto(FOTOS_POR_PLANO.vip, VIDEOS_POR_PLANO.vip, 'en') },
                 ].map((c, i) => (
                   <div
                     key={c.t}

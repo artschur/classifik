@@ -20,7 +20,7 @@ import {
 import { LocaleLink } from '@/components/locale-link';
 import type { Locale } from '@/lib/i18n';
 import { NOME_PLANO, beneficiosPlano, planoDoPainel, precoDesde } from '@/lib/beneficios-planos';
-import { FOTOS_POR_PLANO } from '@/lib/limites-fotos';
+import { FOTOS_POR_PLANO, VIDEOS_POR_PLANO, limiteEmTexto } from '@/lib/limites-fotos';
 import type { ResumoPainel } from '@/db/queries/painel';
 
 const TEXT = {
@@ -43,7 +43,6 @@ const TEXT = {
     verPlanos: 'Ver planos',
     gratisTitulo: 'Está no plano gratuito',
     gratisTexto: 'Com um plano, o seu anúncio aparece antes dos gratuitos e pode ter mais fotos.',
-    fotos: (n: number) => `${n} fotos e vídeos`,
     desde: (v: number) => `desde ${v} €`,
     planosDepoisAprovacao: 'Os planos ficam disponíveis assim que o perfil for aprovado.',
     atalhos: {
@@ -90,7 +89,6 @@ const TEXT = {
     verPlanos: 'See plans',
     gratisTitulo: 'You are on the free plan',
     gratisTexto: 'With a plan, your listing shows before free ones and you can have more photos.',
-    fotos: (n: number) => `${n} photos and videos`,
     desde: (v: number) => `from €${v}`,
     planosDepoisAprovacao: 'Plans become available as soon as your profile is approved.',
     atalhos: {
@@ -217,7 +215,7 @@ export function CartaoPlano({ resumo, locale }: { resumo: ResumoPainel; locale: 
           {(['classic', 'plus', 'vip'] as const).map((p) => (
             <li key={p} className="rounded-xl border border-border bg-background/60 p-2.5 text-center">
               <p className="font-semibold">{NOME_PLANO[locale][p]}</p>
-              <p className="text-xs text-muted-foreground">{t.fotos(FOTOS_POR_PLANO[p])}</p>
+              <p className="text-xs text-muted-foreground">{limiteEmTexto(FOTOS_POR_PLANO[p], VIDEOS_POR_PLANO[p], locale)}</p>
               <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{t.desde(precoDesde(p))}</p>
             </li>
           ))}

@@ -54,7 +54,7 @@ import {
 } from "@/db/queries/images";
 import { PhotoSortableGrid, isVideo, type ManagedImage } from "@/components/photoSortableGrid";
 import { AvisoQualidadeFotos } from "@/components/registo/aviso-qualidade-fotos";
-import { FOTOS_GRATIS, FOTOS_MAXIMO, FOTOS_POR_PLANO } from "@/lib/limites-fotos";
+import { FOTOS_GRATIS, FOTOS_MAXIMO, FOTOS_POR_PLANO, VIDEOS_POR_PLANO, limiteEmTexto } from "@/lib/limites-fotos";
 import { ImageFramingDialog } from "@/components/imageFramingDialog";
 import { mediaFraming } from "@/lib/image-framing";
 import { useState } from "react";
@@ -136,11 +136,11 @@ const TEXT = {
     faltaCampoTitulo: "Falta preencher um campo",
     faltaCampoEtapa: (etapa: string) => `Verifique a etapa "${etapa}" antes de guardar.`,
     faltaCampoGeral: "Verifique os campos assinalados antes de guardar.",
-    limiteTitulo: "Limite de ficheiros atingido",
-    limiteDescricao: (max: number) => `O teu plano permite no máximo ${max} fotos e vídeos.`,
+    limiteTitulo: "Limite atingido",
+    limiteDescricao: (fotos: number, videos: number) => `O seu plano permite ${limiteEmTexto(fotos, videos, "pt")}.`,
     algunsNaoEnviadosTitulo: "Alguns ficheiros não foram enviados",
-    algunsNaoEnviadosDescricao: (livres: number, max: number) =>
-      `Só podias adicionar mais ${livres} ficheiro${livres !== 1 ? "s" : ""} (limite de ${max}).`,
+    algunsNaoEnviadosDescricao: (fotos: number, videos: number) =>
+      `O seu plano permite ${limiteEmTexto(fotos, videos, "pt")}. Os restantes ficheiros não foram enviados.`,
     aEnviar: "Enviando arquivos...",
     falhaRegisto: "Falha no registro",
     algoErrado: "Algo deu errado",
@@ -162,14 +162,16 @@ const TEXT = {
     enquadramentoFalhou: "Não foi possível guardar o enquadramento",
     enquadramentoGuardado: "Enquadramento guardado",
     enquadramentoGuardadoDescricao: "A foto original não foi alterada.",
-    limiteRegistoDescricao: `O perfil gratuito permite até ${FOTOS_GRATIS} ficheiros: 2 fotos, ou 1 foto e 1 vídeo.`,
-    umVideoTitulo: "Só um vídeo no perfil gratuito",
-    umVideoDescricao: "O outro lugar fica para uma foto: o perfil precisa de pelo menos 1 foto.",
-    regraRegisto: `Pode adicionar até ${FOTOS_GRATIS} ficheiros: 2 fotos, ou 1 foto e 1 vídeo. É precisa pelo menos 1 foto.`,
-    limiteGratisAtingido: `Limite de ${FOTOS_GRATIS} ficheiros do perfil gratuito atingido. Com um plano pode ter até ${FOTOS_POR_PLANO.classic} (Clássico), ${FOTOS_POR_PLANO.plus} (Plus) ou ${FOTOS_POR_PLANO.vip} (VIP) fotos e vídeos.`,
+    limiteRegistoDescricao: `O perfil gratuito permite até ${FOTOS_GRATIS} fotos.`,
+    semVideosTitulo: "Vídeos só nos planos Plus e VIP",
+    semVideosDescricao: `O plano Plus permite ${VIDEOS_POR_PLANO.plus} vídeo e o VIP até ${VIDEOS_POR_PLANO.vip}.`,
+    regraRegisto: `Pode adicionar até ${FOTOS_GRATIS} fotos. É precisa pelo menos 1 foto. Os vídeos estão disponíveis nos planos Plus e VIP.`,
+    limiteGratisAtingido: `Limite de ${FOTOS_GRATIS} fotos do perfil gratuito atingido. Com um plano pode ter até ${FOTOS_POR_PLANO.classic} fotos (Clássico), ${FOTOS_POR_PLANO.plus} fotos e ${VIDEOS_POR_PLANO.plus} vídeo (Plus) ou ${FOTOS_POR_PLANO.vip} fotos e ${VIDEOS_POR_PLANO.vip} vídeos (VIP).`,
     planoMaior: "Um plano acima permite mais.",
-    fotosEscondidas: (total: number, max: number) =>
-      `Tem ${total} ficheiros, mas o seu plano mostra só os primeiros ${max} no perfil. Os outros ficam guardados e voltam a aparecer com um plano que os permita.`,
+    fotosCurto: "fotos",
+    videosCurto: "vídeos",
+    fotosEscondidas: (fotos: number, videos: number) =>
+      `O seu plano mostra no perfil ${limiteEmTexto(fotos, videos, "pt")}, pela ordem que escolheu. Os restantes ficam guardados e voltam a aparecer com um plano que os permita.`,
     verPlanos: "Ver planos",
     planosDepoisAprovacao: "Os planos ficam disponíveis no seu painel depois de o perfil ser aprovado.",
     fotosObrigatorias: "Fotos obrigatórias",
@@ -213,7 +215,7 @@ const TEXT = {
     localProprio: "Atende em Local Próprio",
     localProprioPergunta: "Você atende clientes em seu local?",
     aCriarPerfil: "A criar o seu perfil...",
-    adicioneFotos: "Adicione fotos e vídeos para que os clientes possam conhecer melhor.",
+    adicioneFotos: "Adicione fotos para que os clientes a possam conhecer melhor.",
     imagemSelecionada: "imagem selecionada",
     imagensSelecionadas: "imagens selecionadas",
     aApagar: "Deletando...",
@@ -227,7 +229,7 @@ const TEXT = {
     arrastaFotos: "Arrasta as fotos para mudar a ordem. A primeira é a capa do teu perfil. No ícone de recorte podes escolher que parte da foto fica visível.",
     guardadoAutomatico:
       " Aqui as alterações são guardadas automaticamente, não precisas de carregar em guardar.",
-    limiteAtingido: (max: number) => `Limite de ${max} ficheiros atingido.`,
+    limiteAtingido: (fotos: number, videos: number) => `Limite atingido: o seu plano permite ${limiteEmTexto(fotos, videos, "pt")}.`,
     anterior: "Anterior",
     proximo: "Próximo",
     aAtualizar: "Atualizando...",
@@ -239,11 +241,11 @@ const TEXT = {
     faltaCampoTitulo: "A field still needs filling in",
     faltaCampoEtapa: (etapa: string) => `Check the "${etapa}" step before saving.`,
     faltaCampoGeral: "Check the highlighted fields before saving.",
-    limiteTitulo: "File limit reached",
-    limiteDescricao: (max: number) => `Your plan allows up to ${max} photos and videos.`,
+    limiteTitulo: "Limit reached",
+    limiteDescricao: (fotos: number, videos: number) => `Your plan allows ${limiteEmTexto(fotos, videos, "en")}.`,
     algunsNaoEnviadosTitulo: "Some files were not uploaded",
-    algunsNaoEnviadosDescricao: (livres: number, max: number) =>
-      `You could only add ${livres} more file${livres !== 1 ? "s" : ""} (limit of ${max}).`,
+    algunsNaoEnviadosDescricao: (fotos: number, videos: number) =>
+      `Your plan allows ${limiteEmTexto(fotos, videos, "en")}. The other files were not uploaded.`,
     aEnviar: "Uploading files...",
     falhaRegisto: "Sign up failed",
     algoErrado: "Something went wrong",
@@ -266,14 +268,16 @@ const TEXT = {
     enquadramentoFalhou: "We couldn't save the framing",
     enquadramentoGuardado: "Framing saved",
     enquadramentoGuardadoDescricao: "The original photo has not been changed.",
-    limiteRegistoDescricao: `The free profile allows up to ${FOTOS_GRATIS} files: 2 photos, or 1 photo and 1 video.`,
-    umVideoTitulo: "Only one video on the free profile",
-    umVideoDescricao: "The other spot is for a photo: your profile needs at least 1 photo.",
-    regraRegisto: `You can add up to ${FOTOS_GRATIS} files: 2 photos, or 1 photo and 1 video. At least 1 photo is required.`,
-    limiteGratisAtingido: `You have reached the free profile limit of ${FOTOS_GRATIS} files. With a plan you can have up to ${FOTOS_POR_PLANO.classic} (Classic), ${FOTOS_POR_PLANO.plus} (Plus) or ${FOTOS_POR_PLANO.vip} (VIP) photos and videos.`,
+    limiteRegistoDescricao: `The free profile allows up to ${FOTOS_GRATIS} photos.`,
+    semVideosTitulo: "Videos only on the Plus and VIP plans",
+    semVideosDescricao: `The Plus plan allows ${VIDEOS_POR_PLANO.plus} video and VIP up to ${VIDEOS_POR_PLANO.vip}.`,
+    regraRegisto: `You can add up to ${FOTOS_GRATIS} photos. At least 1 photo is required. Videos are available on the Plus and VIP plans.`,
+    limiteGratisAtingido: `You have reached the free profile limit of ${FOTOS_GRATIS} photos. With a plan you can have up to ${FOTOS_POR_PLANO.classic} photos (Classic), ${FOTOS_POR_PLANO.plus} photos and ${VIDEOS_POR_PLANO.plus} video (Plus) or ${FOTOS_POR_PLANO.vip} photos and ${VIDEOS_POR_PLANO.vip} videos (VIP).`,
     planoMaior: "A higher plan allows more.",
-    fotosEscondidas: (total: number, max: number) =>
-      `You have ${total} files, but your plan only shows the first ${max} on your profile. The others are kept and show again with a plan that allows them.`,
+    fotosCurto: "photos",
+    videosCurto: "videos",
+    fotosEscondidas: (fotos: number, videos: number) =>
+      `Your plan shows ${limiteEmTexto(fotos, videos, "en")} on your profile, in the order you chose. The rest are kept and show again with a plan that allows them.`,
     verPlanos: "See plans",
     planosDepoisAprovacao: "Plans become available in your dashboard once your profile is approved.",
     fotosObrigatorias: "Photos required",
@@ -317,7 +321,7 @@ const TEXT = {
     localProprio: "Own place",
     localProprioPergunta: "Do you see clients at your own place?",
     aCriarPerfil: "Creating your profile...",
-    adicioneFotos: "Add photos and videos so clients can get to know you better.",
+    adicioneFotos: "Add photos so clients can get to know you better.",
     imagemSelecionada: "file selected",
     imagensSelecionadas: "files selected",
     aApagar: "Deleting...",
@@ -331,7 +335,7 @@ const TEXT = {
     arrastaFotos:
       "Drag the photos to change the order. The first one is your profile cover. Use the crop icon to choose which part of the photo is shown.",
     guardadoAutomatico: " Changes here are saved automatically, you don't need to press save.",
-    limiteAtingido: (max: number) => `You have reached the limit of ${max} files.`,
+    limiteAtingido: (fotos: number, videos: number) => `Limit reached: your plan allows ${limiteEmTexto(fotos, videos, "en")}.`,
     anterior: "Back",
     proximo: "Next",
     aAtualizar: "Saving...",
@@ -351,7 +355,10 @@ interface RegisterCompanionFormProps {
   | (RegisterCompanionFormValues & { companionId: number })
   | null
   | undefined;
+  /** Fotos que o plano permite (lib/limites-fotos.ts). */
   maxPhotos?: number;
+  /** Vídeos que o plano permite (0 no gratuito e no Clássico). */
+  maxVideos?: number;
   /**
    * Valores que a utilizadora já introduziu antes de chegar aqui (ex.: na
    * calculadora pública). Só se aplicam a um registo novo — nunca sobrepõem
@@ -368,6 +375,7 @@ export function RegisterCompanionForm({
   cities,
   companionData,
   maxPhotos = FOTOS_GRATIS,
+  maxVideos = 0,
   prefill,
   planosDisponiveis = false,
   paginaInicial = 0,
@@ -632,10 +640,16 @@ export function RegisterCompanionForm({
     }
   };
 
-  const limiteFicheiros = emEdicao ? maxPhotos : FOTOS_GRATIS;
-  // Perfil gratuito (e registo): no máximo um vídeo, o outro lugar é da foto.
-  const gratuito = limiteFicheiros <= FOTOS_GRATIS;
-  const temFoto = images.some((image) => !isVideo(image.publicUrl));
+  // Fotos e vídeos têm limites separados por plano. No registo (perfil ainda
+  // por aprovar, sem plano) valem os do gratuito: 2 fotos e nenhum vídeo.
+  const limiteFotosAtual = emEdicao ? maxPhotos : FOTOS_GRATIS;
+  const limiteVideosAtual = emEdicao ? maxVideos : VIDEOS_POR_PLANO.free;
+  const gratuito = limiteFotosAtual <= FOTOS_GRATIS;
+  const nVideos = images.filter((image) => isVideo(image.publicUrl)).length;
+  const nFotos = images.length - nVideos;
+  const temFoto = nFotos > 0;
+  const podeJuntar = nFotos < limiteFotosAtual || nVideos < limiteVideosAtual;
+  const acimaDoLimite = nFotos > limiteFotosAtual || nVideos > limiteVideosAtual;
 
   const [companionId, setCompanionId] = React.useState<number | null>(
     companionData?.companionId ?? null,
@@ -647,41 +661,41 @@ export function RegisterCompanionForm({
   const handleFileUpload = async (files: File[]) => {
     if (!files.length) return;
 
-    if (images.length >= limiteFicheiros) {
+    if (!podeJuntar) {
       toast({
         variant: "destructive",
         title: t.limiteTitulo,
-        description: gratuito ? t.limiteRegistoDescricao : t.limiteDescricao(maxPhotos),
+        description: gratuito ? t.limiteRegistoDescricao : t.limiteDescricao(limiteFotosAtual, limiteVideosAtual),
       });
       return;
     }
 
-    // No perfil gratuito (e no registo), no máximo um vídeo: o outro lugar
-    // fica para a foto, que é obrigatória.
-    let candidatos = files;
-    if (gratuito) {
-      let videos = images.filter((image) => isVideo(image.publicUrl)).length;
-      candidatos = files.filter((file) => {
-        if (!file.type.startsWith("video/")) return true;
-        if (videos > 0) return false;
-        videos++;
+    // Fotos e vídeos entram cada um até ao seu limite.
+    let fotosLivres = Math.max(0, limiteFotosAtual - nFotos);
+    let videosLivres = Math.max(0, limiteVideosAtual - nVideos);
+    const videosPedidos = files.filter((file) => file.type.startsWith("video/")).length;
+    const filesToUpload = files.filter((file) => {
+      if (file.type.startsWith("video/")) {
+        if (videosLivres <= 0) return false;
+        videosLivres--;
         return true;
-      });
-      if (candidatos.length < files.length) {
-        toast({ variant: "destructive", title: t.umVideoTitulo, description: t.umVideoDescricao });
       }
-      if (!candidatos.length) return;
-    }
-
-    const allowedCount = limiteFicheiros - images.length;
-    const filesToUpload = candidatos.slice(0, allowedCount);
-    if (filesToUpload.length < candidatos.length) {
+      if (fotosLivres <= 0) return false;
+      fotosLivres--;
+      return true;
+    });
+    if (filesToUpload.length < files.length) {
+      // O plano não tem vídeos (gratuito e Clássico): diz onde os há.
+      const semVideos = limiteVideosAtual === 0 && videosPedidos > 0;
       toast({
-        title: t.algunsNaoEnviadosTitulo,
-        description: t.algunsNaoEnviadosDescricao(allowedCount, limiteFicheiros),
         variant: "destructive",
+        title: semVideos ? t.semVideosTitulo : t.algunsNaoEnviadosTitulo,
+        description: semVideos
+          ? t.semVideosDescricao
+          : t.algunsNaoEnviadosDescricao(limiteFotosAtual, limiteVideosAtual),
       });
     }
+    if (!filesToUpload.length) return;
 
     setUploadStatus(t.aEnviar);
 
@@ -1337,8 +1351,9 @@ export function RegisterCompanionForm({
                     <p className="text-sm text-neutral-500">
                       {gratuito ? t.regraRegisto : t.adicioneFotos}
                     </p>
-                    <span className={`shrink-0 text-sm font-medium ${images.length >= limiteFicheiros ? "text-destructive" : "text-neutral-500"}`}>
-                      {images.length}/{limiteFicheiros}
+                    <span className={`shrink-0 text-right text-sm font-medium ${podeJuntar ? "text-neutral-500" : "text-destructive"}`}>
+                      {nFotos}/{limiteFotosAtual} {t.fotosCurto}
+                      {limiteVideosAtual > 0 && ` · ${nVideos}/${limiteVideosAtual} ${t.videosCurto}`}
                     </span>
                   </div>
 
@@ -1396,9 +1411,9 @@ export function RegisterCompanionForm({
                       </div>
                       {/* Acima do limite (o plano acabou ou desceu): as que
                           passam do limite ficam guardadas mas não aparecem. */}
-                      {emEdicao && images.length > limiteFicheiros && (
+                      {emEdicao && acimaDoLimite && (
                         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
-                          {t.fotosEscondidas(images.length, limiteFicheiros)}
+                          {t.fotosEscondidas(limiteFotosAtual, limiteVideosAtual)}
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">
@@ -1462,10 +1477,10 @@ export function RegisterCompanionForm({
                     </>
                   )}
 
-                  {images.length < limiteFicheiros ? (
+                  {podeJuntar ? (
                     <FileUpload onChange={handleFileUpload} />
                   ) : gratuito ? (
-                    // Gratuito: com plano passa a 30. Os planos só se compram
+                    // Gratuito: um plano dá mais fotos (e vídeos no Plus e no VIP). Os planos só se compram
                     // com o perfil aprovado (no registo ainda não está).
                     <p className="text-sm text-center text-muted-foreground border border-dashed border-border rounded-lg py-6 px-4">
                       {t.limiteGratisAtingido}{" "}
@@ -1483,8 +1498,8 @@ export function RegisterCompanionForm({
                     </p>
                   ) : (
                     <p className="text-sm text-center text-muted-foreground border border-dashed border-border rounded-lg py-6 px-4">
-                      {t.limiteAtingido(maxPhotos)}
-                      {maxPhotos < FOTOS_MAXIMO && (
+                      {t.limiteAtingido(limiteFotosAtual, limiteVideosAtual)}
+                      {limiteFotosAtual < FOTOS_MAXIMO && (
                         <>
                           {" "}
                           {t.planoMaior}{" "}

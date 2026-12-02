@@ -20,7 +20,7 @@ import { TocMobile, TocDesktop } from './toc';
 import { SectionTitle, Steps, FieldList, CheckList, Callout, Divider } from './ui';
 import { AjudaAnunciantesEn } from './ajuda-en';
 import { SeccoesPainel } from './seccoes-painel';
-import { FOTOS_POR_PLANO } from '@/lib/limites-fotos';
+import { FOTOS_POR_PLANO, VIDEOS_POR_PLANO, limiteEmTexto } from '@/lib/limites-fotos';
 import { getLocale } from '@/lib/locale.server';
 import { OG_LOCALE, absoluteUrl, pageAlternates } from '@/lib/i18n';
 
@@ -70,7 +70,7 @@ const howToSchema = {
   step: [
     { '@type': 'HowToStep', name: 'Como fazer o registo', url: 'https://www.onesugar.pt/ajuda-anunciantes#registo', text: 'Acede a onesugar.pt/anunciar, cria uma conta com e-mail e palavra-passe, confirma o e-mail e preenche o formulário.' },
     { '@type': 'HowToStep', name: 'Como criar o anúncio', url: 'https://www.onesugar.pt/ajuda-anunciantes#criar-anuncio', text: 'Preenche as Informações, a Localização e as Fotos. A verificação e o "Sobre si" são opcionais.' },
-    { '@type': 'HowToStep', name: 'Como enviar as fotografias', url: 'https://www.onesugar.pt/ajuda-anunciantes#fotografias', text: 'Envia 2 fotos, ou 1 foto e 1 vídeo (até 10, 15 ou 30 nos planos Clássico, Plus e VIP). Formatos aceites: JPG, PNG, WebP, MP4.' },
+    { '@type': 'HowToStep', name: 'Como enviar as fotografias', url: 'https://www.onesugar.pt/ajuda-anunciantes#fotografias', text: 'Envia até 2 fotos no plano gratuito (até 5 no Clássico; no Plus, 10 fotos e 1 vídeo; no VIP, 15 fotos e 3 vídeos). Formatos aceites: JPG, PNG, WebP, MP4.' },
     { '@type': 'HowToStep', name: 'Como gravar o vídeo de verificação 360°', url: 'https://www.onesugar.pt/ajuda-anunciantes#video-verificacao', text: 'Grava um vídeo de 10 a 15 segundos, com roupa, biquíni ou roupa interior, segurando um papel com "OneSugar" e a data de hoje, mostrando o rosto e o corpo com boa iluminação. Máx. 50 MB.' },
     { '@type': 'HowToStep', name: 'Como funciona a verificação', url: 'https://www.onesugar.pt/ajuda-anunciantes#verificacao', text: 'Opcional: envia o vídeo de verificação e um documento de identificação para teres o selo de perfil verificado. A equipa verifica correspondência facial, maioridade e autenticidade.' },
     { '@type': 'HowToStep', name: 'Como funciona a aprovação', url: 'https://www.onesugar.pt/ajuda-anunciantes#aprovacao', text: 'Após a revisão, o perfil é aprovado (fica visível) ou rejeitado (recebes e-mail com motivos e podes corrigir e reativar).' },
@@ -86,7 +86,7 @@ const faqSchema = {
     { '@type': 'Question', name: 'Posso editar o meu anúncio depois de publicado?', acceptedAnswer: { '@type': 'Answer', text: 'Sim. Podes editar toda e qualquer informação — texto, fotos, vídeos e preço — a qualquer momento. As alterações ficam à espera da aprovação da equipa e, entretanto, o anúncio continua no ar com a versão anterior.' } },
     { '@type': 'Question', name: 'Se pausar o anúncio, o plano também para?', acceptedAnswer: { '@type': 'Answer', text: 'Não. Com o anúncio pausado, os dias do plano continuam a contar e a renovação automática mantém-se. Se não quiseres renovar, cancela o plano no painel.' } },
     { '@type': 'Question', name: 'Como cancelo o meu plano?', acceptedAnswer: { '@type': 'Answer', text: 'No painel, em "Gerir plano". O cancelamento vale no fim do período já pago, e até lá o plano continua ativo.' } },
-    { '@type': 'Question', name: 'Quantas fotos posso ter no perfil?', acceptedAnswer: { '@type': 'Answer', text: 'No plano gratuito podes ter 2 fotos, ou 1 foto e 1 vídeo. Nos planos pagos o limite sobe para 10 (Clássico), 15 (Plus) ou 30 (VIP) fotos e vídeos.' } },
+    { '@type': 'Question', name: 'Quantas fotos posso ter no perfil?', acceptedAnswer: { '@type': 'Answer', text: 'No plano gratuito podes ter até 2 fotos. Nos planos pagos: até 5 fotos no Clássico, até 10 fotos e 1 vídeo no Plus, e até 15 fotos e 3 vídeos no VIP.' } },
     { '@type': 'Question', name: 'O meu documento não está a ser aceite. O que faço?', acceptedAnswer: { '@type': 'Answer', text: 'Documentos aceites: Passaporte, Cartão de Cidadão / RG, Carta de Condução / CNH. O ficheiro deve estar em formato JPG, PNG ou PDF e ter no máximo 5 MB. Deve estar legível, sem reflexos ou partes cortadas.' } },
     { '@type': 'Question', name: 'O registo é gratuito?', acceptedAnswer: { '@type': 'Answer', text: 'Sim, criar um perfil na Onesugar é completamente gratuito. Para teres mais visibilidade e fechar mais clientes, existem planos pagos.' } },
     { '@type': 'Question', name: 'A Onesugar partilha os meus dados com terceiros?', acceptedAnswer: { '@type': 'Answer', text: 'Não. Os dados enviados (vídeo e documento) são utilizados exclusivamente para verificação de identidade e não são partilhados com terceiros. Consulta a nossa Política de Privacidade para mais detalhes.' } },
@@ -198,10 +198,10 @@ export default async function AjudaAnunciantesPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 {[
-                  { n: FOTOS_POR_PLANO.free, t: 'no plano gratuito (2 fotos, ou 1 foto e 1 vídeo)' },
-                  { n: FOTOS_POR_PLANO.classic, t: 'fotos/vídeos no Clássico' },
-                  { n: FOTOS_POR_PLANO.plus, t: 'fotos/vídeos no Plus' },
-                  { n: FOTOS_POR_PLANO.vip, t: 'fotos/vídeos no VIP' },
+                  { n: 'Gratuito', t: limiteEmTexto(FOTOS_POR_PLANO.free, VIDEOS_POR_PLANO.free, 'pt') },
+                  { n: 'Clássico', t: limiteEmTexto(FOTOS_POR_PLANO.classic, VIDEOS_POR_PLANO.classic, 'pt') },
+                  { n: 'Plus', t: limiteEmTexto(FOTOS_POR_PLANO.plus, VIDEOS_POR_PLANO.plus, 'pt') },
+                  { n: 'VIP', t: limiteEmTexto(FOTOS_POR_PLANO.vip, VIDEOS_POR_PLANO.vip, 'pt') },
                 ].map((c, i) => (
                   <div
                     key={c.t}
@@ -416,7 +416,7 @@ export default async function AjudaAnunciantesPage() {
                   { q: 'Posso editar o meu anúncio depois de publicado?', a: 'Sim. Podes editar toda e qualquer informação — texto, fotos, vídeos e preço — a qualquer momento. As alterações ficam à espera da aprovação da equipa e, entretanto, o anúncio continua no ar com a versão anterior.' },
                   { q: 'Se pausar o anúncio, o plano também para?', a: 'Não. Com o anúncio pausado, os dias do plano continuam a contar e a renovação automática mantém-se. Se não quiseres renovar, cancela o plano no painel.' },
                   { q: 'Como cancelo o meu plano?', a: 'No painel, em "Gerir plano". O cancelamento vale no fim do período já pago, e até lá o plano continua ativo.' },
-                  { q: 'Quantas fotos posso ter no perfil?', a: 'No plano gratuito podes ter 2 fotos, ou 1 foto e 1 vídeo. Nos planos pagos o limite sobe para 10 (Clássico), 15 (Plus) ou 30 (VIP) fotos e vídeos.' },
+                  { q: 'Quantas fotos posso ter no perfil?', a: 'No plano gratuito podes ter até 2 fotos. Nos planos pagos: até 5 fotos no Clássico, até 10 fotos e 1 vídeo no Plus, e até 15 fotos e 3 vídeos no VIP.' },
                   { q: 'O meu documento não está a ser aceite. O que faço?', a: 'Documentos aceites: Passaporte, Cartão de Cidadão / RG, Carta de Condução / CNH. O ficheiro deve estar em formato JPG, PNG ou PDF e ter no máximo 5 MB. Deve estar legível, sem reflexos ou partes cortadas.' },
                   { q: 'O registo é gratuito?', a: 'Sim, criar um perfil na Onesugar é completamente gratuito. Para teres mais visibilidade e fechar mais clientes, existem planos pagos.', cta: true },
                   { q: 'A Onesugar partilha os meus dados com terceiros?', a: 'Não. Os dados enviados (vídeo e documento) são utilizados exclusivamente para verificação de identidade e não são partilhados com terceiros. Consulta a nossa Política de Privacidade para mais detalhes.' },

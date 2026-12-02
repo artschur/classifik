@@ -196,7 +196,7 @@ const pt: TextosAnunciar = {
       },
       {
         q: 'Preciso de fotografias profissionais?',
-        a: 'Não. Bastam fotos nítidas, com boa luz e sem marcas de água, texto ou contactos por cima. No perfil gratuito pode ter 2 fotos, ou 1 foto e 1 vídeo; com um plano, até 10 (Clássico), 15 (Plus) ou 30 (VIP) fotos e vídeos.',
+        a: 'Não. Bastam fotos nítidas, com boa luz e sem marcas de água, texto ou contactos por cima. No perfil gratuito pode ter até 2 fotos; com um plano, até 5 fotos (Clássico), 10 fotos e 1 vídeo (Plus) ou 15 fotos e 3 vídeos (VIP).',
       },
       {
         q: 'Posso pausar ou apagar o anúncio?',
@@ -351,7 +351,7 @@ const en: TextosAnunciar = {
       },
       {
         q: 'Do I need professional photos?',
-        a: 'No. Clear, well lit photos without watermarks, text or contact details on top are enough. The free profile allows 2 photos, or 1 photo and 1 video; with a plan, up to 10 (Classic), 15 (Plus) or 30 (VIP) photos and videos.',
+        a: 'No. Clear, well lit photos without watermarks, text or contact details on top are enough. The free profile allows up to 2 photos; with a plan, up to 5 photos (Classic), 10 photos and 1 video (Plus) or 15 photos and 3 videos (VIP).',
       },
       {
         q: 'Can I pause or delete my listing?',

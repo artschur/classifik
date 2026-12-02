@@ -7,7 +7,7 @@
  * na página dos planos (app/checkout).
  */
 import type { Locale } from '@/lib/i18n';
-import { FOTOS_GRATIS, FOTOS_POR_PLANO } from '@/lib/limites-fotos';
+import { FOTOS_GRATIS, FOTOS_POR_PLANO, VIDEOS_POR_PLANO } from '@/lib/limites-fotos';
 import { PLANOS, type PlanoPago } from '@/lib/planos';
 
 export type PlanoPainel = 'free' | PlanoPago;
@@ -21,25 +21,25 @@ const BENEFICIOS: Record<Locale, Record<PlanoPainel, string[]>> = {
   pt: {
     free: [
       'Publicação após aprovação',
-      `Até ${FOTOS_GRATIS} ficheiros (2 fotos, ou 1 foto e 1 vídeo)`,
+      `Até ${FOTOS_GRATIS} fotos`,
       'Contacto direto dos clientes',
       'Selo de verificação opcional',
     ],
     classic: [
       'Destaque no seu distrito, antes dos perfis gratuitos',
       'Aparece no carrossel do distrito',
-      `Até ${FOTOS_POR_PLANO.classic} fotos e vídeos`,
+      `Até ${FOTOS_POR_PLANO.classic} fotos`,
       'Selo "Clássico" no perfil',
     ],
     plus: [
       'Acima dos perfis Clássico nas pesquisas',
       'Aparece no carrossel do distrito',
-      `Até ${FOTOS_POR_PLANO.plus} fotos e vídeos`,
+      `Até ${FOTOS_POR_PLANO.plus} fotos e ${VIDEOS_POR_PLANO.plus} vídeo`,
       'Selo "Plus" no perfil',
     ],
     vip: [
       'Prioridade máxima no seu distrito',
-      `Até ${FOTOS_POR_PLANO.vip} fotos e vídeos`,
+      `Até ${FOTOS_POR_PLANO.vip} fotos e ${VIDEOS_POR_PLANO.vip} vídeos`,
       'Áudio de apresentação',
       'Lista de clientes bloqueados',
       'Selo "VIP" no perfil',
@@ -48,25 +48,25 @@ const BENEFICIOS: Record<Locale, Record<PlanoPainel, string[]>> = {
   en: {
     free: [
       'Published once approved',
-      `Up to ${FOTOS_GRATIS} files (2 photos, or 1 photo and 1 video)`,
+      `Up to ${FOTOS_GRATIS} photos`,
       'Clients contact you directly',
       'Optional verified badge',
     ],
     classic: [
       'Featured in your district, before free profiles',
       'Shown in the district carousel',
-      `Up to ${FOTOS_POR_PLANO.classic} photos and videos`,
+      `Up to ${FOTOS_POR_PLANO.classic} photos`,
       '"Classic" badge on your profile',
     ],
     plus: [
       'Above Classic profiles in searches',
       'Shown in the district carousel',
-      `Up to ${FOTOS_POR_PLANO.plus} photos and videos`,
+      `Up to ${FOTOS_POR_PLANO.plus} photos and ${VIDEOS_POR_PLANO.plus} video`,
       '"Plus" badge on your profile',
     ],
     vip: [
       'Top priority in your district',
-      `Up to ${FOTOS_POR_PLANO.vip} photos and videos`,
+      `Up to ${FOTOS_POR_PLANO.vip} photos and ${VIDEOS_POR_PLANO.vip} videos`,
       'Audio introduction',
       'Blocked clients list',
       '"VIP" badge on your profile',

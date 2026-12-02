@@ -1,6 +1,6 @@
 import { CalendarClock, CreditCard, Gift, LayoutDashboard, Star } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
-import { FOTOS_POR_PLANO } from '@/lib/limites-fotos';
+import { FOTOS_POR_PLANO, VIDEOS_POR_PLANO } from '@/lib/limites-fotos';
 import { SectionTitle, CheckList, Callout, Divider } from './ui';
 
 /**
@@ -28,15 +28,15 @@ const TEXT = {
     },
     planos: {
       titulo: 'Planos e pagamentos',
-      intro: 'Criar e publicar o perfil é gratuito. Os planos dão mais visibilidade e mais fotos, e escolhem-se no painel depois de o perfil ser aprovado (o selo de verificação não é obrigatório).',
-      fotos: 'fotos e vídeos',
+      intro: 'Criar e publicar o perfil é gratuito. Os planos dão mais visibilidade, mais fotos e, no Plus e no VIP, vídeos, e escolhem-se no painel depois de o perfil ser aprovado (o selo de verificação não é obrigatório).',
+      fotos: 'fotos',
+      videos: (n: number) => (n === 0 ? 'sem vídeos' : n === 1 ? '1 vídeo' : `${n} vídeos`),
       nomes: { free: 'Gratuito', classic: 'Clássico', plus: 'Plus', vip: 'VIP' },
-      gratisNota: '2 fotos, ou 1 foto e 1 vídeo',
       regras: [
         'Os planos duram 7, 15 ou 30 dias e renovam-se sozinhos no fim de cada período, até cancelares no painel.',
         'Cancelar vale no fim do período já pago.',
         'Subir de plano cobra logo a diferença; descer ou encurtar a duração vale na renovação seguinte.',
-        'Se o plano acabar ou desceres de plano, as fotos acima do novo limite ficam guardadas mas não aparecem no perfil. Voltam a aparecer com um plano que as permita.',
+        'Se o plano acabar ou desceres de plano, as fotos e os vídeos acima do novo limite ficam guardados mas não aparecem no perfil. Voltam a aparecer com um plano que os permita.',
         'Se a equipa puser o anúncio em revisão ou o pausar, a cobrança das renovações fica suspensa até o anúncio voltar ao ar.',
       ],
       pausa: 'Pausar o anúncio não pausa o plano: os dias continuam a contar e a renovação mantém-se. Se não quiseres renovar, cancela no painel.',
@@ -89,15 +89,15 @@ const TEXT = {
     },
     planos: {
       titulo: 'Plans and payments',
-      intro: 'Creating and publishing your profile is free. Plans give you more visibility and more photos, and you choose them in your dashboard once your profile is approved (the verified badge is not required).',
-      fotos: 'photos and videos',
+      intro: 'Creating and publishing your profile is free. Plans give you more visibility, more photos and, on Plus and VIP, videos, and you choose them in your dashboard once your profile is approved (the verified badge is not required).',
+      fotos: 'photos',
+      videos: (n: number) => (n === 0 ? 'no videos' : n === 1 ? '1 video' : `${n} videos`),
       nomes: { free: 'Free', classic: 'Classic', plus: 'Plus', vip: 'VIP' },
-      gratisNota: '2 photos, or 1 photo and 1 video',
       regras: [
         'Plans last 7, 15 or 30 days and renew automatically at the end of each period until you cancel in your dashboard.',
         'Cancelling takes effect at the end of the period already paid for.',
         'Moving to a higher plan charges the difference straight away; moving down or to a shorter length takes effect at the next renewal.',
-        'If your plan ends or you move down, photos above the new limit are kept but not shown on your profile. They show again with a plan that allows them.',
+        'If your plan ends or you move down, photos and videos above the new limit are kept but not shown on your profile. They show again with a plan that allows them.',
         'If the team puts your listing under review or pauses it, renewal billing is on hold until your listing is live again.',
       ],
       pausa: 'Pausing your listing does not pause your plan: the days keep running and it still renews. If you do not want to renew, cancel in your dashboard.',
@@ -166,7 +166,8 @@ export function SeccoesPainel({ locale, inicio }: { locale: Locale; inicio: numb
             >
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.planos.nomes[p]}</p>
               <p className="text-2xl font-bold text-foreground mt-1">{FOTOS_POR_PLANO[p]}</p>
-              <p className="text-xs text-muted-foreground">{p === 'free' ? t.planos.gratisNota : t.planos.fotos}</p>
+              <p className="text-xs text-muted-foreground">{t.planos.fotos}</p>
+              <p className="text-xs text-muted-foreground">{t.planos.videos(VIDEOS_POR_PLANO[p])}</p>
             </div>
           ))}
         </div>

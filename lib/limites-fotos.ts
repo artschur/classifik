@@ -1,31 +1,57 @@
 /**
- * Fotos e vídeos por perfil, conforme o plano.
+ * Fotos e vídeos por perfil, conforme o plano (definido pela cliente):
  *
- *   Gratuito   2  (pelo menos 1 foto: 2 fotos, ou 1 foto e 1 vídeo)
- *   Clássico  10
- *   Plus      15
- *   VIP       30
+ *   Plano      Fotos   Vídeos
+ *   Gratuito     2       0
+ *   Clássico     5       0
+ *   Plus        10       1
+ *   VIP         15       3
  *
- * Nos planos pagos os vídeos contam no mesmo total, sem limite próprio.
+ * Fotos e vídeos têm limites separados. O áudio de apresentação é à parte e
+ * só do VIP (lib/audio-access.ts).
  *
- * Quem tem mais ficheiros do que o plano atual permite (o plano acabou, ou
- * desceu de plano) não perde nada: no perfil público só aparecem os primeiros,
- * pela ordem que ela escolheu, e os outros voltam a aparecer quando o plano o
- * permitir outra vez.
+ * Quem tem mais do que o plano atual permite (o plano acabou, ou desceu de
+ * plano) não perde nada: no perfil público só aparecem as primeiras fotos e os
+ * primeiros vídeos, pela ordem que ela escolheu, e os outros voltam a aparecer
+ * quando o plano o permitir outra vez (db/queries/limite-fotos-sql.ts).
  */
-export const FOTOS_GRATIS = 2;
-
 export const FOTOS_POR_PLANO = {
-  free: FOTOS_GRATIS,
-  classic: 10,
-  plus: 15,
-  vip: 30,
+  free: 2,
+  classic: 5,
+  plus: 10,
+  vip: 15,
 } as const;
 
-/** O máximo de todos os planos. */
+export const VIDEOS_POR_PLANO = {
+  free: 0,
+  classic: 0,
+  plus: 1,
+  vip: 3,
+} as const;
+
+export const FOTOS_GRATIS = FOTOS_POR_PLANO.free;
 export const FOTOS_MAXIMO = FOTOS_POR_PLANO.vip;
 
-/** Quantos ficheiros o plano permite (qualquer valor desconhecido conta como gratuito). */
-export function limiteFotos(plano: string | null | undefined): number {
-  return FOTOS_POR_PLANO[(plano ?? 'free') as keyof typeof FOTOS_POR_PLANO] ?? FOTOS_GRATIS;
+type Plano = keyof typeof FOTOS_POR_PLANO;
+const plano = (p: string | null | undefined): Plano =>
+  p === 'classic' || p === 'plus' || p === 'vip' ? p : 'free';
+
+/** Quantas fotos o plano permite (qualquer valor desconhecido conta como gratuito). */
+export function limiteFotos(p: string | null | undefined): number {
+  return FOTOS_POR_PLANO[plano(p)];
+}
+
+/** Quantos vídeos o plano permite. */
+export function limiteVideos(p: string | null | undefined): number {
+  return VIDEOS_POR_PLANO[plano(p)];
+}
+
+/** "até 10 fotos e 1 vídeo", "até 5 fotos" (sem vídeos). */
+export function limiteEmTexto(fotos: number, videos: number, locale: 'pt' | 'en'): string {
+  if (locale === 'en') {
+    const f = `up to ${fotos} photo${fotos === 1 ? '' : 's'}`;
+    return videos > 0 ? `${f} and ${videos} video${videos === 1 ? '' : 's'}` : f;
+  }
+  const f = `até ${fotos} foto${fotos === 1 ? '' : 's'}`;
+  return videos > 0 ? `${f} e ${videos === 1 ? '1 vídeo' : `${videos} vídeos`}` : f;
 }
