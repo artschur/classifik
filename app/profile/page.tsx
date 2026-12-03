@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { temExtrasDoPlano } from '@/lib/beneficios-planos';
 import { auth } from '@clerk/nextjs/server';
 import { Ban, Heart, Mic } from 'lucide-react';
 import { LocaleLink } from '@/components/locale-link';
@@ -95,7 +96,6 @@ export default async function PainelAnunciante({
     console.error('Estado da Sugar do Dia indisponível:', error);
     return null;
   });
-  const planoPago = resumo.plano !== 'free';
   const vip = resumo.plano === 'vip';
   const acao =
     'inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted';
@@ -172,7 +172,7 @@ export default async function PainelAnunciante({
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <CartaoComunidade planoPago={planoPago} locale={locale} />
+        <CartaoComunidade acesso={temExtrasDoPlano(resumo.plano)} locale={locale} />
         <CartaoDicas locale={locale} />
       </div>
     </div>

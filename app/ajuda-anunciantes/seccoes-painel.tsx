@@ -55,7 +55,7 @@ const TEXT = {
       titulo: 'Viagens e disponibilidade',
       viagensTitulo: 'Viagens',
       viagens: [
-        'Disponível nos planos pagos. No painel, indicas o destino e as datas. Tens uma viagem de cada vez, que podes alterar ou cancelar.',
+        'Disponível nos planos Plus e VIP. No painel, indicas o destino e as datas. Tens uma viagem de cada vez, que podes alterar ou cancelar.',
         'Dentro de Portugal: durante as datas, o teu anúncio aparece também no distrito de destino, e continua no teu.',
         'Fora de Portugal: o anúncio continua visível, com "Em viagem até" a data de regresso.',
       ],
@@ -117,7 +117,7 @@ const TEXT = {
       titulo: 'Travel and availability',
       viagensTitulo: 'Travel',
       viagens: [
-        'Available on paid plans. In your dashboard, enter your destination and dates. You can have one trip at a time, which you can change or cancel.',
+        'Available on the Plus and VIP plans. In your dashboard, enter your destination and dates. You can have one trip at a time, which you can change or cancel.',
         'Within Portugal: during those dates, your listing also shows in the destination district, and stays in yours.',
         'Outside Portugal: your listing stays visible, with "Travelling until" your return date.',
       ],

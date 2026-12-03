@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { LocaleLink } from '@/components/locale-link';
 import type { Locale } from '@/lib/i18n';
-import { NOME_PLANO, beneficiosPlano, planoDoPainel } from '@/lib/beneficios-planos';
+import { NOME_PLANO, beneficiosPlano, planoDoPainel, temExtrasDoPlano } from '@/lib/beneficios-planos';
 import { FOTOS_POR_PLANO, VIDEOS_POR_PLANO, limiteEmTexto } from '@/lib/limites-fotos';
 import type { ResumoPainel } from '@/db/queries/painel';
 
@@ -45,7 +45,7 @@ const TEXT = {
     gratisTexto:
       'Dê mais destaque ao seu anúncio! Descubra os nossos planos e aproveite mais visibilidade, prioridade nas pesquisas e benefícios exclusivos.',
     audio: 'áudio de apresentação',
-    soPlanosPagos: 'Nos planos pagos',
+    soPlanosPagos: 'Plus e VIP',
     planosDepoisAprovacao: 'Os planos ficam disponíveis assim que o perfil for aprovado.',
     atalhos: {
       anuncio: ['Meu anúncio', 'Edite a descrição, o preço e os contactos.', 'Gerir'],
@@ -66,7 +66,7 @@ const TEXT = {
     comunidadeTitulo: 'Comunidade OneSugar',
     comunidadeTexto:
       'Um grupo no Telegram para as anunciantes conversarem, trocarem experiências e saberem das novidades.',
-    comunidadeBloqueada: 'Para entrar na comunidade é preciso ter um plano pago.',
+    comunidadeBloqueada: 'Para entrar na comunidade é preciso ter o plano Plus ou VIP.',
     emBreve: 'Em breve',
     dicasTitulo: 'Dicas OneSugar',
     dicasTexto: 'Aumente a visibilidade do seu anúncio e consiga mais contactos.',
@@ -93,7 +93,7 @@ const TEXT = {
     gratisTexto:
       'Give your listing more prominence! Discover our plans and enjoy more visibility, priority in search and exclusive perks.',
     audio: 'audio introduction',
-    soPlanosPagos: 'On paid plans',
+    soPlanosPagos: 'Plus and VIP',
     planosDepoisAprovacao: 'Plans become available as soon as your profile is approved.',
     atalhos: {
       anuncio: ['My listing', 'Edit your description, rate and contacts.', 'Manage'],
@@ -113,7 +113,7 @@ const TEXT = {
     planosTexto: 'Compare the Classic, Plus and VIP plans and choose the right one for you.',
     comunidadeTitulo: 'OneSugar community',
     comunidadeTexto: 'A Telegram group where advertisers chat, share experiences and hear the news first.',
-    comunidadeBloqueada: 'You need a paid plan to join the community.',
+    comunidadeBloqueada: 'You need the Plus or VIP plan to join the community.',
     emBreve: 'Coming soon',
     dicasTitulo: 'OneSugar tips',
     dicasTexto: 'Boost your listing visibility and get more contacts.',
@@ -283,16 +283,16 @@ type Atalho = {
   textos: readonly [string, string, string];
   href: string | null;
   destaque?: 'verde';
-  /** Só para planos pagos e ela está no gratuito: cadeado e convite para os planos. */
+  /** Só nos planos Plus e VIP e ela não os tem: cadeado e convite para os planos. */
   bloqueado?: boolean;
 };
 
 export function Atalhos({ resumo, locale }: { resumo: ResumoPainel; locale: Locale }) {
   const t = TEXT[locale];
   const a = t.atalhos;
-  // Viagens, Conteúdos exclusivos e Comunidade são dos planos pagos. O
-  // cadeado só aparece a quem está no gratuito.
-  const gratis = planoDoPainel(resumo.plano) === 'free';
+  // Viagens, Conteúdos exclusivos e Comunidade são dos planos Plus e VIP. O
+  // cadeado aparece no Gratuito e no Clássico.
+  const bloqueado = !temExtrasDoPlano(resumo.plano);
   const atalhos: Atalho[] = [
     { icone: Pencil, textos: a.anuncio, href: '/companions/register' },
     { icone: Camera, textos: a.fotos, href: '/companions/register?secao=fotos' },
@@ -302,10 +302,10 @@ export function Atalhos({ resumo, locale }: { resumo: ResumoPainel; locale: Loca
       ? { icone: ShieldCheck, textos: a.verificacaoFeita, href: null, destaque: 'verde' }
       : { icone: ShieldCheck, textos: a.verificacaoPorFazer, href: '/companions/verification' },
     { icone: CalendarClock, textos: a.disponibilidade, href: '/profile/disponibilidade' },
-    { icone: Plane, textos: a.viagens, href: '/profile/viagens', bloqueado: gratis },
+    { icone: Plane, textos: a.viagens, href: '/profile/viagens', bloqueado },
     { icone: Calculator, textos: a.calculadora, href: '/quanto-ganha-acompanhante' },
     { icone: Gift, textos: a.indicacoes, href: '/profile/indicacoes' },
-    { icone: Gem, textos: a.conteudos, href: null, bloqueado: gratis },
+    { icone: Gem, textos: a.conteudos, href: null, bloqueado },
   ];
   return (
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -375,10 +375,10 @@ export function CartaoNossosPlanos({ locale }: { locale: Locale }) {
 }
 
 /**
- * Comunidade no Telegram, só para quem tem plano pago. O grupo ainda não
+ * Comunidade no Telegram, só nos planos Plus e VIP. O grupo ainda não
  * existe: quando existir, o link entra aqui no lugar do "Em breve".
  */
-export function CartaoComunidade({ planoPago, locale }: { planoPago: boolean; locale: Locale }) {
+export function CartaoComunidade({ acesso, locale }: { acesso: boolean; locale: Locale }) {
   const t = TEXT[locale];
   return (
     <section className={CARTAO}>
@@ -389,7 +389,7 @@ export function CartaoComunidade({ planoPago, locale }: { planoPago: boolean; lo
       <p className="mt-1 text-sm text-muted-foreground">{t.comunidadeTexto}</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <span className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground">{t.emBreve}</span>
-        {!planoPago && (
+        {!acesso && (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Lock className="h-3.5 w-3.5" />
             {t.comunidadeBloqueada}

@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { asc, eq, ne } from 'drizzle-orm';
 import { Lock, Plane } from 'lucide-react';
 import { getUserPlan } from '@/db/queries/plan';
+import { temExtrasDoPlano } from '@/lib/beneficios-planos';
 import { db } from '@/db';
 import { citiesTable, companionsTable } from '@/db/schema';
 import { hojeEmLisboa, viagemPorAcabar } from '@/db/queries/viagens';
@@ -26,8 +27,8 @@ const TEXT = {
     ],
     marcada: 'A sua viagem',
     nova: 'Marcar uma viagem',
-    soPagosTitulo: 'Disponível nos planos pagos',
-    soPagosTexto: 'Com um plano pago, o seu anúncio aparece também no distrito para onde viaja, durante as datas que escolher.',
+    soPagosTitulo: 'Disponível nos planos Plus e VIP',
+    soPagosTexto: 'Com o plano Plus ou VIP, o seu anúncio aparece também no distrito para onde viaja, durante as datas que escolher.',
     verPlanos: 'Ver planos',
     voltar: 'Voltar ao painel',
   },
@@ -40,8 +41,8 @@ const TEXT = {
     ],
     marcada: 'Your trip',
     nova: 'Add a trip',
-    soPagosTitulo: 'Available on paid plans',
-    soPagosTexto: 'With a paid plan, your listing also shows in the district you travel to, during the dates you choose.',
+    soPagosTitulo: 'Available on the Plus and VIP plans',
+    soPagosTexto: 'With the Plus or VIP plan, your listing also shows in the district you travel to, during the dates you choose.',
     verPlanos: 'See plans',
     voltar: 'Back to dashboard',
   },
@@ -69,9 +70,9 @@ export default async function ViagensPage() {
       .orderBy(asc(citiesTable.city)),
     getUserPlan(userId),
   ]);
-  // Viagens são dos planos pagos. Uma viagem já marcada continua visível
+  // Viagens são dos planos Plus e VIP. Uma viagem já marcada continua visível
   // (e pode ser cancelada) mesmo que o plano tenha acabado.
-  const bloqueado = plano === 'free' && !viagem;
+  const bloqueado = !temExtrasDoPlano(plano) && !viagem;
 
   return (
     <div className="container mx-auto max-w-2xl px-4 py-8">

@@ -35,9 +35,12 @@ const buttonClasses =
 export function ProductCard({
   product,
   hasProfile,
+  temPlano,
 }: {
   product: Product;
   hasProfile: boolean;
+  /** Já tem plano: as mudanças fazem-se em "Gerir plano", no aviso por cima. */
+  temPlano: boolean;
 }) {
   const locale = useLocale();
   const t = TEXT[locale];
@@ -93,7 +96,7 @@ export function ProductCard({
                 <p className="text-sm text-muted-foreground">{t.dias(opcao.dias)}</p>
                 <p className="text-xl font-bold leading-tight">{opcao.preco}</p>
               </div>
-              {hasProfile ? (
+              {hasProfile && !temPlano ? (
                 <button onClick={() => handleCheckout(opcao)} className={buttonClasses}>
                   {t.comprar}
                 </button>

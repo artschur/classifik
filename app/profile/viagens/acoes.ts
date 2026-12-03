@@ -7,6 +7,7 @@ import { db } from '@/db';
 import { citiesTable, companionsTable, viagensTable } from '@/db/schema';
 import { getLocale } from '@/lib/locale.server';
 import { getUserPlan } from '@/db/queries/plan';
+import { temExtrasDoPlano } from '@/lib/beneficios-planos';
 
 type Resultado = { success: true } | { success: false; error: string };
 
@@ -21,7 +22,7 @@ const MENSAGENS = {
     destino: 'Escolha o destino.',
     mesmoDistrito: 'O destino tem de ser outro distrito que não o seu.',
     umaDeCada: 'Já tem uma viagem marcada. Cancele-a ou espere que acabe para marcar outra.',
-    soPagos: 'As viagens estão disponíveis nos planos pagos.',
+    soPagos: 'As viagens estão disponíveis nos planos Plus e VIP.',
   },
   en: {
     sessao: 'Your session has expired. Please sign in again.',
@@ -33,7 +34,7 @@ const MENSAGENS = {
     destino: 'Choose the destination.',
     mesmoDistrito: 'The destination must be a district other than yours.',
     umaDeCada: 'You already have a trip booked. Cancel it or wait for it to end before adding another.',
-    soPagos: 'Travel is available on paid plans.',
+    soPagos: 'Travel is available on the Plus and VIP plans.',
   },
 } as const;
 
@@ -75,8 +76,8 @@ export async function guardarViagem(dados: {
   const m = MENSAGENS[await getLocale()];
   const perfil = await perfilDaSessao();
   if (!perfil) return { success: false, error: m.sessao };
-  // Marcar ou alterar viagens é dos planos pagos. Cancelar continua livre.
-  if ((await getUserPlan(perfil.authId)) === 'free') return { success: false, error: m.soPagos };
+  // Marcar ou alterar viagens é dos planos Plus e VIP. Cancelar continua livre.
+  if (!temExtrasDoPlano(await getUserPlan(perfil.authId))) return { success: false, error: m.soPagos };
 
   if (!DATA.test(dados.inicio) || !DATA.test(dados.fim)) return { success: false, error: m.datas };
   const hoje = hojeEmLisboa();

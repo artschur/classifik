@@ -9,6 +9,9 @@ import { getLocale } from '@/lib/locale.server';
 import { localizeHref, type Locale } from '@/lib/i18n';
 import { PLANOS, type DiasPlano, type PlanoPago } from '@/lib/planos';
 import { FOTOS_POR_PLANO, VIDEOS_POR_PLANO } from '@/lib/limites-fotos';
+import { hasActiveAd } from '@/db/queries/kv';
+import { resumoPainel } from '@/db/queries/painel';
+import { NOME_PLANO, planoDoPainel } from '@/lib/beneficios-planos';
 
 /** Uma duração de um plano, como o cartão a mostra. */
 export interface OpcaoProduto {
@@ -55,7 +58,6 @@ const products: TextoPlano[] = [
       'Aparece no carrossel da página de localização do distrito',
       'Selo "CLÁSSICO" no perfil',
       `Até ${FOTOS_POR_PLANO.classic} fotos`,
-      'Acesso à Comunidade OneSugar (em breve)',
     ],
   },
   {
@@ -71,7 +73,8 @@ const products: TextoPlano[] = [
       `Até ${FOTOS_POR_PLANO.plus} fotos e ${VIDEOS_POR_PLANO.plus} vídeo`,
       'Suporte com atendimento prioritário',
       'Anúncio principal com mais chances de visualização',
-      'Acesso à Comunidade OneSugar (em breve)',
+      'Viagens: o seu anúncio aparece também no distrito para onde viaja',
+      'Acesso à Comunidade e aos Conteúdos exclusivos OneSugar (em breve)',
     ],
   },
   {
@@ -92,7 +95,8 @@ const products: TextoPlano[] = [
       'Suporte premium com atendimento prioritário',
       'Acesso completo à lista de bloqueios/clientes indesejados',
       'Máxima exposição na plataforma',
-      'Acesso à Comunidade OneSugar (em breve)',
+      'Viagens: o seu anúncio aparece também no distrito para onde viaja',
+      'Acesso à Comunidade e aos Conteúdos exclusivos OneSugar (em breve)',
     ],
   },
 ];
@@ -110,8 +114,6 @@ const productsEn: TextoPlano[] = [
       'Appears in the carousel on your district page',
       '"CLASSIC" badge on your profile',
       `Up to ${FOTOS_POR_PLANO.classic} photos`,
-      'Support through our priority help desk',
-      'Access to the OneSugar community (coming soon)',
     ],
   },
   {
@@ -127,7 +129,8 @@ const productsEn: TextoPlano[] = [
       `Up to ${FOTOS_POR_PLANO.plus} photos and ${VIDEOS_POR_PLANO.plus} video`,
       'Priority support',
       'Your main listing gets a better chance of being seen',
-      'Access to the OneSugar community (coming soon)',
+      'Travel: your listing also shows in the district you travel to',
+      'Access to the OneSugar community and exclusive content (coming soon)',
     ],
   },
   {
@@ -148,7 +151,8 @@ const productsEn: TextoPlano[] = [
       'Premium support with dedicated assistance',
       'Full access to the block list for unwanted clients',
       'Maximum exposure on the platform',
-      'Access to the OneSugar community (coming soon)',
+      'Travel: your listing also shows in the district you travel to',
+      'Access to the OneSugar community and exclusive content (coming soon)',
     ],
   },
 ];
@@ -172,6 +176,12 @@ const TEXT = {
     semPerfilTexto:
       'Um plano serve para destacar o seu anúncio, por isso é preciso ter o anúncio primeiro. Veja aqui os preços à vontade e crie o perfil quando decidir: depois volta e escolhe o plano.',
     semPerfilBotao: 'Criar o meu perfil',
+    jaTemTitulo: (plano: string) => `Já tem o plano ${plano} ativo.`,
+    renovaA: (data: string) => `Renova a ${data}.`,
+    terminaA: (data: string) => `Termina a ${data} e não renova.`,
+    jaTemTexto:
+      'Para mudar de plano ou de duração, retomar a renovação, cancelar ou atualizar o cartão, use "Gerir plano". Subir de plano cobra logo a diferença; descer de plano ou encurtar a duração vale na renovação seguinte.',
+    gerirPlano: 'Gerir plano',
   },
   en: {
     titulo: 'Choose your plan',
@@ -186,6 +196,12 @@ const TEXT = {
     semPerfilTexto:
       'A plan makes your listing stand out, so you need the listing first. Feel free to look at the prices here and create your profile when you are ready: then come back and choose your plan.',
     semPerfilBotao: 'Create my profile',
+    jaTemTitulo: (plano: string) => `You already have the ${plano} plan.`,
+    renovaA: (data: string) => `It renews on ${data}.`,
+    terminaA: (data: string) => `It ends on ${data} and will not renew.`,
+    jaTemTexto:
+      'To change plan or duration, resume renewal, cancel or update your card, use "Manage plan". Upgrading charges the difference straight away; downgrading or a shorter duration applies at the next renewal.',
+    gerirPlano: 'Manage plan',
   },
 } as const;
 
@@ -218,6 +234,20 @@ export default async function CheckoutPage() {
   // Os planos são para perfis já aprovados. Enquanto o perfil está em
   // revisão, os preços continuam à vista com um aviso.
   const acesso = userId && hasProfile && !isAdmin(userId) ? await acessoAPlanos(userId) : null;
+  // Quem já tem plano não passa pelo pagamento outra vez: o /api/checkout
+  // manda-a para o painel. Sem este aviso, carregar em "Escolher" parecia
+  // ativar o plano sem pagar. As mudanças de plano fazem-se no portal.
+  const temPlano = userId && hasProfile ? await hasActiveAd(userId) : false;
+  const resumo = temPlano && userId ? await resumoPainel(userId) : null;
+  const nomePlano = resumo ? NOME_PLANO[locale][planoDoPainel(resumo.plano)] : '';
+  const dataPlano = resumo?.planoAte
+    ? resumo.planoAte.toLocaleDateString(locale === 'en' ? 'en-GB' : 'pt-PT', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        timeZone: 'Europe/Lisbon',
+      })
+    : null;
 
   return (
     <div className="container mx-auto py-10">
@@ -227,6 +257,20 @@ export default async function CheckoutPage() {
         <h2 className="text-neutral-100 text-xl">{t.duracoes}</h2>
         <p className="text-lg text-neutral-400">{t.cancele}</p>
       </div>
+      {temPlano && (
+        <div className="my-6 rounded-lg border border-amber-500/50 bg-amber-500/10 p-4">
+          <p className="mb-1 font-medium">
+            {t.jaTemTitulo(nomePlano)} {dataPlano && (resumo?.planoTermina ? t.terminaA(dataPlano) : t.renovaA(dataPlano))}
+          </p>
+          <p className="mb-3 text-base text-muted-foreground">{t.jaTemTexto}</p>
+          <a
+            href={`/api/portal${locale === 'en' ? '?lang=en' : ''}`}
+            className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            {t.gerirPlano}
+          </a>
+        </div>
+      )}
       {acesso === 'em-revisao' && (
         <div className="my-6 p-4 border border-amber-300 bg-amber-50 rounded-lg dark:border-amber-900 dark:bg-amber-950/40">
           <p className="font-medium mb-1">{t.revisaoTitulo}</p>
@@ -253,6 +297,7 @@ export default async function CheckoutPage() {
             key={product.plano}
             product={product}
             hasProfile={hasProfile}
+            temPlano={temPlano}
           />
         ))}
       </div>

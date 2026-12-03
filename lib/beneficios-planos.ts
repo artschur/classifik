@@ -36,6 +36,7 @@ const BENEFICIOS: Record<Locale, Record<PlanoPainel, string[]>> = {
       'Aparece no carrossel do distrito',
       `Até ${FOTOS_POR_PLANO.plus} fotos e ${VIDEOS_POR_PLANO.plus} vídeo`,
       'Selo "Plus" no perfil',
+      'Viagens: aparece também no distrito para onde viaja',
     ],
     vip: [
       'Prioridade máxima no seu distrito',
@@ -43,6 +44,7 @@ const BENEFICIOS: Record<Locale, Record<PlanoPainel, string[]>> = {
       'Áudio de apresentação',
       'Lista de clientes bloqueados',
       'Selo "VIP" no perfil',
+      'Viagens: aparece também no distrito para onde viaja',
     ],
   },
   en: {
@@ -63,6 +65,7 @@ const BENEFICIOS: Record<Locale, Record<PlanoPainel, string[]>> = {
       'Shown in the district carousel',
       `Up to ${FOTOS_POR_PLANO.plus} photos and ${VIDEOS_POR_PLANO.plus} video`,
       '"Plus" badge on your profile',
+      'Travel: also shown in the district you travel to',
     ],
     vip: [
       'Top priority in your district',
@@ -70,12 +73,22 @@ const BENEFICIOS: Record<Locale, Record<PlanoPainel, string[]>> = {
       'Audio introduction',
       'Blocked clients list',
       '"VIP" badge on your profile',
+      'Travel: also shown in the district you travel to',
     ],
   },
 };
 
 export function planoDoPainel(plano: string | null | undefined): PlanoPainel {
   return plano === 'classic' || plano === 'plus' || plano === 'vip' ? plano : 'free';
+}
+
+/**
+ * Viagens, Conteúdos exclusivos e Comunidade OneSugar: só nos planos Plus e
+ * VIP (pedido da equipa a 03/12/2026). Gratuito e Clássico ficam com cadeado.
+ */
+export function temExtrasDoPlano(plano: string | null | undefined): boolean {
+  const p = planoDoPainel(plano);
+  return p === 'plus' || p === 'vip';
 }
 
 export function beneficiosPlano(plano: string | null | undefined, locale: Locale): string[] {
