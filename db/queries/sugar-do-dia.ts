@@ -151,8 +151,8 @@ async function reserva(): Promise<Destaque | null> {
   return r ? { companionId: r.id, fonte: 'reserva', ate: null } : null;
 }
 
-/** Regista uma compra paga. O aviso repetido da Stripe não cria outra. */
 /**
+ * Regista uma compra paga. O aviso repetido da Stripe não cria outra.
  * Devolve true só quando a compra é nova. A Stripe pode repetir o mesmo
  * evento, e a medição no GA4 não pode contar a receita duas vezes.
  */
