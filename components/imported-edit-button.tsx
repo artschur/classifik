@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { CORES_CABELO, CORES_OLHOS, ETNIAS, IDIOMAS, adminEditSchema } from '@/lib/candidate-approval';
+import { CORES_CABELO, CORES_OLHOS, ETNIAS, GENEROS, IDIOMAS, adminEditSchema } from '@/lib/candidate-approval';
 import { AdminPhotoManager } from '@/components/admin-photo-manager';
 import {
   getImportedProfileForEdit,
@@ -148,7 +148,7 @@ function EditForm({
       <DialogHeader>
         <DialogTitle>Editar perfil</DialogTitle>
         <DialogDescription>
-          Obrigatórios (*): nome, WhatsApp, idade, distrito e descrição
+          Obrigatórios (*): nome, WhatsApp, idade, género, distrito e descrição
           {dados.fotosNoEditor ? ', e pelo menos uma foto' : ''}. Guardar não muda se o perfil está no
           ar ou em pausa.
           {!dados.fotosNoEditor && ' Para acrescentar, trocar ou tirar fotos, use "Gerir fotos".'}
@@ -171,6 +171,16 @@ function EditForm({
         </Campo>
         <Campo label="Idade *">
           <Input type="number" min={18} value={form.age} onChange={(e) => set('age', e.target.value)} />
+        </Campo>
+        <Campo label="Género * (categoria em que o anúncio aparece)">
+          <select className={selectClass} value={form.gender} onChange={(e) => set('gender', e.target.value)}>
+            <option value="">Escolha…</option>
+            {GENEROS.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
         </Campo>
         <Campo label="Distrito *">
           <select className={selectClass} value={form.cityId} onChange={(e) => set('cityId', e.target.value)}>

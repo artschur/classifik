@@ -13,6 +13,14 @@ export const CORES_OLHOS = ['Azul', 'Verde', 'Marrom', 'Preto'] as const;
 export const CORES_CABELO = ['Loiro', 'Castanho', 'Preto', 'Vermelho', 'Cinza', 'Branco', 'Colorido'] as const;
 export const IDIOMAS = ['Português', 'Inglês', 'Espanhol', 'Francês', 'Alemão', 'Italiano'] as const;
 export const CANAIS_CONSENTIMENTO = ['whatsapp', 'chamada', 'sms', 'email', 'outro'] as const;
+/** Os géneros do registo e do filtro do site, como ficam gravados. */
+export const GENEROS = ['Feminino', 'Masculino', 'Trans'] as const;
+
+/** O género gravado na forma do registo ("feminino" passa a "Feminino"), ou ''. */
+export function generoCanonico(valor: unknown): string {
+  const v = String(valor ?? '').trim().toLowerCase();
+  return GENEROS.find((g) => g.toLowerCase() === v) ?? '';
+}
 
 /** +351 seguido dos 9 dígitos de um telemóvel português, ou null. */
 export function telefonePT(valor: string | null | undefined): string | null {
@@ -108,6 +116,8 @@ export const adminEditSchema = importedEditSchema
     hairColor: textoOpcional,
     eyeColor: textoOpcional,
     languages: z.array(z.string().trim().min(1).max(30)).max(10).default([]),
+    // A categoria em que o anúncio aparece (feminino, masculino ou trans).
+    gender: z.preprocess(generoCanonico, z.enum(GENEROS, { message: 'Escolha o género' })),
     photos: z
       .array(z.string().regex(/^(atual|arquivo):[^\s]+$/))
       .min(1, 'O perfil precisa de pelo menos uma foto')

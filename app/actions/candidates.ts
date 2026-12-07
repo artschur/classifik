@@ -23,6 +23,7 @@ import {
   consentSchema,
   draftSchema,
   adminEditSchema,
+  generoCanonico,
   telefoneAdmin,
   telefonePT,
 } from '@/lib/candidate-approval';
@@ -346,6 +347,8 @@ export type ImportedProfileForEdit = {
     name: string;
     phone: string;
     age: string;
+    /** Feminino, Masculino ou Trans; '' num perfil antigo sem género válido. */
+    gender: string;
     cityId: string;
     price: string;
     ethnicity: string;
@@ -440,6 +443,7 @@ export async function getImportedProfileForEdit(
         name: companionsTable.name,
         phone: companionsTable.phone,
         age: companionsTable.age,
+        gender: companionsTable.gender,
         cityId: companionsTable.city_id,
         price: companionsTable.price,
         languages: companionsTable.languages,
@@ -492,6 +496,7 @@ export async function getImportedProfileForEdit(
         name: texto(p('name', c.name)),
         phone: texto(p('phoneNumber', c.phone)),
         age: texto(p('age', c.age)),
+        gender: generoCanonico(p('gender', c.gender)),
         cityId: texto(p('city', c.cityId)),
         price: texto(p('price', c.price)),
         ethnicity: texto(p('ethnicity', c.ethnicity)),
@@ -605,6 +610,7 @@ export async function updateImportedProfile(companionId: number, input: unknown)
           name: dados.name,
           phoneNumber: telefone,
           age: dados.age,
+          gender: dados.gender,
           city: dados.cityId,
           ...(cidadeMudou ? { neighborhood: '' } : {}),
           price: dados.price ?? null,
@@ -630,6 +636,7 @@ export async function updateImportedProfile(companionId: number, input: unknown)
             name: dados.name,
             phone: telefone,
             age: dados.age,
+            gender: dados.gender,
             city_id: dados.cityId,
             price: dados.price ?? null,
             languages: dados.languages,

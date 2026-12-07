@@ -837,6 +837,26 @@ export default function SingleCompanionVerify({
               {companion.description}
             </p>
 
+            {/* O género decide a categoria em que o anúncio aparece. Fora do
+                feminino fica destacado: houve perfis de mulheres registados
+                como masculino por engano. Corrige-se no "Editar". */}
+            <p className="text-sm">
+              <span className="text-muted-foreground">Género (categoria do anúncio): </span>
+              {companion.gender ? (
+                <span
+                  className={
+                    companion.gender.trim().toLowerCase() === 'feminino'
+                      ? 'font-medium'
+                      : 'rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-900 dark:bg-amber-900/40 dark:text-amber-200'
+                  }
+                >
+                  {companion.gender.trim().charAt(0).toUpperCase() + companion.gender.trim().slice(1).toLowerCase()}
+                </span>
+              ) : (
+                <span className="font-semibold text-red-600">sem género</span>
+              )}
+            </p>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-center space-x-2">
                 <User className="w-4 h-4 text-muted-foreground" />

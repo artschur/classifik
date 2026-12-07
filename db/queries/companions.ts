@@ -1798,6 +1798,8 @@ export async function getUnverifiedCompanions(
       piercings: characteristics?.piercings ?? null,
       smoker: characteristics?.smoker ?? null,
       ethinicity: characteristics?.ethnicity ?? null,
+      // Mostrado no cartão: é a categoria em que o anúncio aparece.
+      gender: publishedOnly.gender,
       planType: companion.planType,
       images,
       verificationVideoUrl: videosMap.get(String(companion.id)) || null,
