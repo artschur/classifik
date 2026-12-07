@@ -174,7 +174,7 @@ export function AdminPhotoManager({ companionId, name }: { companionId: number; 
           <DialogHeader>
             <DialogTitle>Fotos de {name}</DialogTitle>
             <DialogDescription>
-              A primeira é a capa. Arraste para mudar a ordem. Em cada foto:
+              Nas listagens, a foto do cartão é sorteada a cada visita; no perfil vale esta ordem. Arraste para mudar a ordem. Em cada foto:
               enquadrar (canto superior esquerdo), substituir (ao lado) e apagar
               (canto superior direito). O que juntar ou substituir aparece logo
               no anúncio, sem passar pela verificação.

@@ -177,7 +177,7 @@ const PLANO: Record<string, { pt: string; en: string; className: string }> = {
 };
 
 /**
- * Cartão compacto da listagem (distritos e /companions): a foto de capa em
+ * Cartão compacto da listagem (distritos e /companions): uma foto em
  * pé, no formato das fotos dos anúncios, com o plano e o número de fotos, e
  * por baixo nome, idade, zona e preço.
  *
@@ -193,7 +193,8 @@ export function CompanionCard({ companion }: { companion: CompanionFiltered }) {
   const selo = seloVerificacao(companion.gender, locale);
   const etiqueta = etiquetaGenero(companion.gender, locale);
   // Mantém o objecto em vez de reduzir ao URL, senão perdia-se o
-  // enquadramento que a anunciante escolheu para a capa.
+  // enquadramento que a anunciante escolheu para a foto. As fotos já vêm
+  // rodadas do servidor (getCompanionsToFilter): a primeira é a sorteada.
   const images = companion.images.filter(
     (media): media is string | Media => !isVideoMedia(media),
   );

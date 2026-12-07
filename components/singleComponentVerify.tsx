@@ -237,9 +237,9 @@ export default function SingleCompanionVerify({
   /**
    * Move a foto que está a ser vista uma posição para trás ou para a frente.
    *
-   * A ordem manda no perfil: a primeira foto é a capa, que é o que decide se
-   * alguém abre o anúncio. Reordenar no carrossel, enquanto se revê foto a
-   * foto, é o momento natural para o fazer.
+   * A ordem é a da galeria do perfil; nas listagens, a foto do cartão é
+   * sorteada a cada visita (lib/foto-rotativa.ts). Reordenar no carrossel,
+   * enquanto se revê foto a foto, é o momento natural para o fazer.
    *
    * O ecrã actualiza-se primeiro e só depois se grava; se a gravação falhar,
    * volta atrás. Evita que cada clique fique à espera do servidor.
@@ -723,9 +723,7 @@ export default function SingleCompanionVerify({
               )}
               {images.length > 0 && (
                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
-                  {currentImageIndex === 0
-                    ? 'Capa'
-                    : `${currentImageIndex + 1} de ${images.length}`}
+                  {`${currentImageIndex + 1} de ${images.length}`}
                 </div>
               )}
               {canFrameCurrent && (

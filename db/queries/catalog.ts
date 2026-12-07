@@ -7,6 +7,7 @@ import { characteristicsTable, citiesTable, companionsTable, imagesTable, review
 import type { FilterTypesCompanions } from '@/types/types';
 import { fotoDentroDoPlano } from './limite-fotos-sql';
 import { disponivelAgora, noDistritoPorSlug, viagemAtual, type ViagemAtual } from './viagens-sql';
+import { rodarFotos } from '@/lib/foto-rotativa';
 
 /**
  * Catálogo da página principal (/): todas as sugars no ar, de
@@ -33,6 +34,22 @@ export type CatalogCompanion = {
   /** Viagem de hoje (destino null = fora de Portugal). */
   viagem: ViagemAtual;
 };
+
+type Foto = NonNullable<CatalogCompanion['cover']>;
+
+/** Como fica na cache: todas as fotos que podem abrir o cartão. */
+type PerfilEmCache = Omit<CatalogCompanion, 'cover'> & { fotos: Foto[] };
+
+/**
+ * Escolhe a foto que abre cada cartão, a cada pedido e fora da cache
+ * (lib/foto-rotativa.ts). As fotos não seguem para o navegador: só a sorteada.
+ */
+function sortearCapas(perfis: PerfilEmCache[]): CatalogCompanion[] {
+  return perfis.map(({ fotos, ...perfil }) => ({
+    ...perfil,
+    cover: rodarFotos(fotos, (f) => f.url)[0] ?? null,
+  }));
+}
 
 /** Igual às condições da página de distrito, sem o distrito. */
 function condicoes(filters?: FilterTypesCompanions): SQL[] {
@@ -85,12 +102,12 @@ const ordemPlano = sql`CASE
   WHEN ${companionsTable.plan_type} = 'classic' THEN 1
   ELSE 0 END`;
 
-export const getCatalogCompanions = unstable_cache(
+const catalogoEmCache = unstable_cache(
   async (
     page: number,
     pageSize: number,
     filters?: FilterTypesCompanions,
-  ): Promise<{ companions: CatalogCompanion[]; total: number }> => {
+  ): Promise<{ companions: PerfilEmCache[]; total: number }> => {
     const onde = and(...condicoes(filters));
 
     const [{ total }] = await db
@@ -119,16 +136,26 @@ export const getCatalogCompanions = unstable_cache(
 
     return { total, companions: await completar(linhas) };
   },
-  ['catalogo-home'],
+  // Chave nova: a cache antiga guardava só a capa, sem as fotos.
+  ['catalogo-home-fotos'],
   { revalidate: 1800, tags: ['companions', 'companions-filter'] },
 );
+
+export async function getCatalogCompanions(
+  page: number,
+  pageSize: number,
+  filters?: FilterTypesCompanions,
+): Promise<{ companions: CatalogCompanion[]; total: number }> {
+  const { companions, total } = await catalogoEmCache(page, pageSize, filters);
+  return { total, companions: sortearCapas(companions) };
+}
 
 /**
  * Destaques do topo: quem tem plano pago e válido, VIP primeiro, por ordem
  * aleatória dentro de cada plano (como o carrossel da página actual).
  */
-export const getFeaturedCompanions = unstable_cache(
-  async (limite: number): Promise<CatalogCompanion[]> => {
+const destaquesEmCache = unstable_cache(
+  async (limite: number): Promise<PerfilEmCache[]> => {
     const linhas = await selecionar()
       .where(
         and(
@@ -142,17 +169,21 @@ export const getFeaturedCompanions = unstable_cache(
       .limit(limite);
     return completar(linhas);
   },
-  ['destaques-home'],
+  ['destaques-home-fotos'],
   { revalidate: 300, tags: ['companions'] },
 );
+
+export async function getFeaturedCompanions(limite: number): Promise<CatalogCompanion[]> {
+  return sortearCapas(await destaquesEmCache(limite));
+}
 
 /**
  * Perfis no ar dos distritos indicados, de todos os géneros, sem o perfil
  * `excluir`. Alimenta o bloco "Outros perfis" no fim de cada perfil e os
  * vizinhos de um distrito sem perfis. Planos pagos primeiro, como no catálogo.
  */
-export const getPerfisDosDistritos = unstable_cache(
-  async (slugs: string[], excluir: number | null, limite: number): Promise<CatalogCompanion[]> => {
+const perfisDosDistritosEmCache = unstable_cache(
+  async (slugs: string[], excluir: number | null, limite: number): Promise<PerfilEmCache[]> => {
     if (!slugs.length) return [];
     const linhas = await selecionar()
       .where(
@@ -168,9 +199,17 @@ export const getPerfisDosDistritos = unstable_cache(
       .limit(limite);
     return completar(linhas);
   },
-  ['perfis-dos-distritos'],
+  ['perfis-dos-distritos-fotos'],
   { revalidate: 1800, tags: ['companions', 'companions-filter'] },
 );
+
+export async function getPerfisDosDistritos(
+  slugs: string[],
+  excluir: number | null,
+  limite: number,
+): Promise<CatalogCompanion[]> {
+  return sortearCapas(await perfisDosDistritosEmCache(slugs, excluir, limite));
+}
 
 /**
  * Quantos perfis masculinos e trans estão no ar num distrito. A página do
@@ -290,8 +329,11 @@ function selecionar() {
 
 type Linha = Awaited<ReturnType<typeof selecionar>>[number];
 
-/** Junta a capa (com o enquadramento escolhido) e o número de fotos. */
-async function completar(linhas: Linha[]): Promise<CatalogCompanion[]> {
+/**
+ * Junta as fotos que podem abrir o cartão (com o enquadramento escolhido em
+ * cada uma) e o número de fotos. A que aparece é sorteada em sortearCapas.
+ */
+async function completar(linhas: Linha[]): Promise<PerfilEmCache[]> {
   const ids = linhas.map((l) => l.id);
   const fotos = ids.length
     ? await db
@@ -326,13 +368,15 @@ async function completar(linhas: Linha[]): Promise<CatalogCompanion[]> {
 
   return linhas.map((l) => {
     const lista = porPerfil.get(l.id) ?? [];
-    const capa = lista[0];
     return {
       ...l,
       rating: l.rating === null ? null : Math.round(Number(l.rating) * 10) / 10,
-      cover: capa
-        ? { url: capa.url, focalX: capa.focalX ?? 50, focalY: capa.focalY ?? 50, zoom: capa.zoom ?? 100 }
-        : null,
+      fotos: lista.map((f) => ({
+        url: f.url,
+        focalX: f.focalX ?? 50,
+        focalY: f.focalY ?? 50,
+        zoom: f.zoom ?? 100,
+      })),
       photoCount: lista.length,
     };
   });

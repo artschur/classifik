@@ -359,7 +359,7 @@ export type ImportedProfileForEdit = {
     meetsAtHotel: boolean;
     meetsAtOwnPlace: boolean;
   };
-  /** Pela ordem do perfil; a primeira é a capa. */
+  /** Pela ordem do perfil. */
   photos: { key: string; url: string }[];
   /** Fotos tiradas do perfil, guardadas no bucket privado. */
   archived: { key: string; url: string }[];
@@ -521,8 +521,8 @@ export async function getImportedProfileForEdit(
  * - Com alterações dela por rever: corrige a proposta dela, que vai para o ar
  *   ao aprovar. Escrever no perfil não servia: a aprovação aplicava a
  *   proposta por cima e a correcção do admin perdia-se.
- * - Fotos (só nos importados, que têm arquivo): pela ordem escolhida, a
- *   primeira é a capa; as tiradas vão para o arquivo privado e as do arquivo
+ * - Fotos (só nos importados, que têm arquivo): pela ordem escolhida;
+ *   as tiradas vão para o arquivo privado e as do arquivo
  *   escolhidas voltam ao perfil.
  *
  * Não mexe em estar no ar ou em pausa, que tem botão próprio.

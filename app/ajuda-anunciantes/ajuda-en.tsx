@@ -177,7 +177,7 @@ export function AjudaAnunciantesEn() {
             {/* 3. PHOTOS */}
             <section>
               <SectionTitle id="fotografias" eyebrow="03" title="How to upload your photos" icon={<Camera className="h-4 w-4" />} />
-              <p className="text-sm text-muted-foreground mb-6">Photos are uploaded in Step 3 of the form, or from your profile editing area at any time. At least 1 photo is required; the first one is your listing cover.</p>
+              <p className="text-sm text-muted-foreground mb-6">Photos are uploaded in Step 3 of the form, or from your profile editing area at any time. At least 1 photo is required. On your profile, photos appear in the order you choose. In the listings there is no fixed cover: your card shows a different photo on each visit.</p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 {[

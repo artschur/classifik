@@ -96,6 +96,7 @@ import { disponivelAgora, noDistrito, noDistritoPorSlug, viagemAtual } from "./v
 import { registarIndicacao } from "./indicacoes";
 import { COOKIE_INDICACAO } from "@/lib/indicacoes";
 import { cookies } from "next/headers";
+import { rodarFotos, urlDaFoto } from "@/lib/foto-rotativa";
 import { isImportedAuthId } from "@/lib/imported-profiles";
 import { TODOS_OS_DISTRITOS } from "@/lib/districts";
 import { registarConsentimentoAoPublicar } from "./consent";
@@ -451,52 +452,32 @@ export async function getRandomCompanions(
       age: companionsTable.age,
       price: companionsTable.price,
       city: citiesTable.city,
-      mainImageUrl: imagesTable.public_url,
-      mainImageFocalX: imagesTable.focal_x,
-      mainImageFocalY: imagesTable.focal_y,
-      mainImageZoom: imagesTable.zoom,
       planType: sql<string>`CASE WHEN ${companionsTable.ad_expiration_date} > NOW() THEN ${companionsTable.plan_type} ELSE 'free' END`.as('planType'),
     })
     .from(companionsTable)
     .innerJoin(citiesTable, eq(citiesTable.id, companionsTable.city_id))
-    // O join fica limitado à capa de cada perfil. Antes trazia todas as fotos,
-    // o que multiplicava as linhas: o limit(10) contava linhas e não perfis, e
-    // a foto que sobrava do de-duplicar era aleatória.
-    .leftJoin(
-      imagesTable,
-      and(
-        eq(imagesTable.companionId, companionsTable.id),
-        sql`${imagesTable.id} = (
-          SELECT capa."id" FROM "images" capa
-          WHERE capa."companion_id" = ${companionsTable.id}
-            AND capa."is_verification_video" = false
-          ORDER BY capa."position" ASC, capa."id" ASC
-          LIMIT 1
-        )`,
-      ),
-    )
     .where(and(...conditions))
     .orderBy(planTypeOrder, sql`RANDOM()`, companionsTable.id)
     .limit(10);
 
-  return results.map((row) => ({
-    id: row.id,
-    name: row.name,
-    age: row.age,
-    price: row.price,
-    city: row.city,
-    images: row.mainImageUrl
-      ? [
-        {
-          publicUrl: row.mainImageUrl,
-          focalX: row.mainImageFocalX ?? 50,
-          focalY: row.mainImageFocalY ?? 50,
-          zoom: row.mainImageZoom ?? 100,
-        },
-      ]
-      : [],
-    planType: row.planType,
-  }));
+  // As fotos vêm à parte (as aprovadas e dentro do plano), e a que abre o
+  // cartão é sorteada a cada pedido (lib/foto-rotativa.ts). Antes era sempre
+  // a primeira da ordem escolhida pela anunciante.
+  const fotos = await getCompanionImages(results.map((r) => r.id));
+
+  return results.map((row) => {
+    const sorteadas = rodarFotos(fotos.get(String(row.id)) ?? [], urlDaFoto);
+    return {
+      id: row.id,
+      name: row.name,
+      age: row.age,
+      price: row.price,
+      city: row.city,
+      // O carrossel só mostra uma foto: vai só a sorteada.
+      images: sorteadas.slice(0, 1),
+      planType: row.planType,
+    };
+  });
 }
 
 /**
@@ -634,7 +615,7 @@ export const getAllActiveCompanions = unstable_cache(
   { revalidate: 1800, tags: ["companions", "companions-filter"] },
 );
 
-export const getCompanionsToFilter = unstable_cache(
+const listaFiltradaEmCache = unstable_cache(
   async (
     citySlug: string,
     page: number,
@@ -712,6 +693,20 @@ export const getCompanionsToFilter = unstable_cache(
     tags: ["companions", "companions-filter"],
   },
 );
+
+/**
+ * Listagem dos distritos e de /companions. A consulta fica em cache meia
+ * hora; a foto que abre cada cartão é sorteada a cada pedido, fora da cache
+ * (lib/foto-rotativa.ts).
+ */
+export async function getCompanionsToFilter(
+  citySlug: string,
+  page: number,
+  filters?: FilterTypesCompanions,
+): Promise<CompanionFiltered[]> {
+  const lista = await listaFiltradaEmCache(citySlug, page, filters);
+  return lista.map((c) => ({ ...c, images: rodarFotos(c.images, urlDaFoto) }));
+}
 
 /** Mensagens que o registo e a edição do perfil mostram a quem preenche. */
 const MENSAGENS_PERFIL = {

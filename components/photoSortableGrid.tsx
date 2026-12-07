@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { Check, Crop, GripVertical, RefreshCw, Star, X } from 'lucide-react';
+import { Check, Crop, GripVertical, RefreshCw, X } from 'lucide-react';
 import {
   DndContext,
   KeyboardSensor,
@@ -29,14 +29,12 @@ const TEXT = {
   pt: {
     alt: (n: number) => `Foto ${n}`,
     arrastar: (n: number) => `Arrastar foto ${n} para reordenar`,
-    capa: 'Capa',
     enquadrar: (n: number) => `Ajustar enquadramento da foto ${n}`,
     remover: (n: number) => `Remover foto ${n}`,
   },
   en: {
     alt: (n: number) => `Photo ${n}`,
     arrastar: (n: number) => `Drag photo ${n} to reorder`,
-    capa: 'Cover',
     enquadrar: (n: number) => `Adjust framing of photo ${n}`,
     remover: (n: number) => `Remove photo ${n}`,
   },
@@ -141,12 +139,8 @@ function SortableTile({
         {...listeners}
       />
 
-      {index === 0 && (
-        <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground pointer-events-none">
-          <Star className="h-3 w-3 fill-current" />
-          {t.capa}
-        </span>
-      )}
+      {/* Sem selo "Capa": nas listagens, a foto do cartão é sorteada a cada
+          visita (lib/foto-rotativa.ts); no perfil vale esta ordem. */}
 
       <div className="absolute bottom-2 right-2 rounded-full bg-black/60 p-1 text-white pointer-events-none md:opacity-0 md:group-hover:opacity-100 transition-opacity">
         <GripVertical className="h-4 w-4" />

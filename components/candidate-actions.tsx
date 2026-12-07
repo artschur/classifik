@@ -286,7 +286,7 @@ function ProfileForm({
     description: r.description ?? p.description,
     meetsAtHotel: r.meetsAtHotel ?? false,
     meetsAtOwnPlace: r.meetsAtOwnPlace ?? false,
-    // Ordem escolhida: a primeira é a capa. Sem rascunho, todas pela ordem do anúncio.
+    // Ordem escolhida. Sem rascunho, todas pela ordem do anúncio.
     photos: (r.photos?.filter((path) => urlDe.has(path)) ?? todas) as string[],
   });
   const [erro, setErro] = useState<string | null>(null);
@@ -414,7 +414,7 @@ function ProfileForm({
 
           <Campo label={`Fotos no perfil * (${form.photos.length})`} className="sm:col-span-2">
             <p className="text-xs text-muted-foreground">
-              A primeira é a capa. Use as setas para mudar a ordem; toque numa foto para a tirar.
+              Nas listagens, a foto do cartão é sorteada a cada visita; no perfil vale esta ordem. Use as setas para mudar a ordem; toque numa foto para a tirar.
             </p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {form.photos.map((path, i) => (
@@ -428,11 +428,6 @@ function ProfileForm({
                     {/* eslint-disable-next-line @next/next/no-img-element -- endereço assinado temporário */}
                     <img src={urlDe.get(path)} alt="" className="aspect-[3/4] w-full object-cover" />
                   </button>
-                  {i === 0 && (
-                    <span className="absolute left-1 top-1 rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      Capa
-                    </span>
-                  )}
                   <div className="mt-1 flex justify-between">
                     <Button type="button" size="icon" variant="ghost" className="h-6 w-6" disabled={i === 0} onClick={() => mover(i, -1)}>
                       <ArrowLeft className="h-3 w-3" />

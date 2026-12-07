@@ -194,7 +194,7 @@ export default async function AjudaAnunciantesPage() {
             {/* 3. FOTOGRAFIAS */}
             <section>
               <SectionTitle id="fotografias" eyebrow="03" title="Como enviar as fotografias" icon={<Camera className="h-4 w-4" />} />
-              <p className="text-sm text-muted-foreground mb-6">As fotos são enviadas no Passo 3 do formulário, ou na área de edição do perfil a qualquer momento. É precisa pelo menos 1 foto; a primeira é a capa do anúncio.</p>
+              <p className="text-sm text-muted-foreground mb-6">As fotos são enviadas no Passo 3 do formulário, ou na área de edição do perfil a qualquer momento. É precisa pelo menos 1 foto. No perfil, as fotos aparecem pela ordem que escolheres. Nas listagens não há capa fixa: o teu cartão mostra uma foto diferente a cada visita.</p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 {[
