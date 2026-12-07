@@ -28,7 +28,7 @@ import { getLocale } from '@/lib/locale.server';
 import { OG_LOCALE, absoluteUrl, pageAlternates } from '@/lib/i18n';
 import { InicioRegisto } from './inicio-registo';
 import { BarraFixa } from './barra-fixa';
-import { TEXTOS, WHATSAPP_APOIO } from './textos';
+import { TEXTOS } from './textos';
 
 const CAMINHO = '/anunciar';
 
@@ -341,7 +341,7 @@ export default async function AnunciarPage() {
         </ul>
       </div>
 
-      <BarraFixa botao={t.fixo.botao} whatsapp={t.fixo.whatsapp} whatsappUrl={WHATSAPP_APOIO} />
+      <BarraFixa botao={t.fixo.botao} />
     </>
   );
 }

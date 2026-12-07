@@ -21,8 +21,6 @@ export type TextosAnunciar = {
     telefoneAjuda: string;
     marketing: string;
     aceito: string;
-    termos: string;
-    e: string;
     privacidade: string;
     botao: string;
     jaTem: string;
@@ -56,7 +54,7 @@ export type TextosAnunciar = {
   faq: { h2: string; sub: string; itens: { q: string; a: string }[] };
   final: { h2: string; botao: string };
   links: { titulo: string; texto: string; href: string; externo?: boolean }[];
-  fixo: { botao: string; whatsapp: string };
+  fixo: { botao: string };
 };
 
 const WHATSAPP_APOIO = 'https://wa.me/351913895353';
@@ -82,16 +80,14 @@ const pt: TextosAnunciar = {
     telefone: 'Telemóvel profissional',
     telefoneAjuda: 'Aparece no seu perfil. Pode mudar depois.',
     marketing: 'Aceito receber informações sobre o meu registo e promoções.',
-    aceito: 'Tenho 18 anos ou mais e concordo com os',
-    termos: 'Termos de uso',
-    e: 'e a',
+    aceito: 'Li e aceito a',
     privacidade: 'Política de Privacidade',
     botao: 'Criar o meu anúncio grátis',
     jaTem: 'Já tem conta?',
     entrar: 'Entrar',
     semCartao: 'Grátis e sem cartão.',
     erroTelefone: 'Introduza um número de telemóvel válido.',
-    erroAceitar: 'Para continuar, confirme que tem 18 anos ou mais e aceite os Termos e a Política de Privacidade.',
+    erroAceitar: 'Para continuar, aceite a Política de Privacidade.',
   },
   passos: {
     h2: 'Como funciona o registo, passo a passo',
@@ -121,7 +117,10 @@ const pt: TextosAnunciar = {
     sub: 'Na OneSugar gere o seu anúncio com total autonomia, sem intermediários nem comissões. No seu painel já encontra as promoções, a Sugar do Dia, as indicações e dicas para ganhar visibilidade, e estamos a preparar mais campanhas e benefícios exclusivos. Queremos crescer consigo e ouvir as suas sugestões para melhorar a cada dia. Estamos apenas a começar: faça parte desta evolução.',
     itens: [
       { titulo: 'Sem intermediários nem comissões', texto: 'Total autonomia na gestão dos seus contactos.' },
-      { titulo: 'Visibilidade do seu perfil', texto: 'O seu anúncio fica disponível no distrito selecionado após aprovação.' },
+      {
+        titulo: 'Visibilidade do seu perfil',
+        texto: 'Após a aprovação, o seu anúncio aparece na página do seu distrito, onde os clientes chegam a partir do Google.',
+      },
       { titulo: 'Controlo do seu anúncio', texto: 'Edite, pause ou elimine o seu anúncio quando quiser.' },
       { titulo: 'Mulheres, homens e trans', texto: 'Cada perfil é apresentado na sua respetiva categoria.' },
     ],
@@ -175,8 +174,8 @@ const pt: TextosAnunciar = {
         a: 'Não. A OneSugar é uma plataforma de anúncios: não marca encontros nem fica com nenhuma percentagem. Os clientes falam consigo diretamente, pelo número do seu perfil.',
       },
       {
-        q: 'Porque é que pedem documento e vídeo?',
-        a: 'A verificação é opcional e dá ao anúncio o selo de perfil verificado. Serve para confirmar que é uma pessoa real, maior de 18 anos, e que as fotos são suas, e impede que perfis falsos usem as suas fotos.',
+        q: 'A verificação de identidade é obrigatória?',
+        a: 'Não. Obrigatória é só a confirmação de que tem 18 anos ou mais, feita no registo. A verificação de identidade (vídeo e documento) é opcional e dá ao anúncio o selo de perfil verificado: confirma que é uma pessoa real e que as fotos são suas, e impede que perfis falsos usem as suas fotos.',
       },
       {
         q: 'Quem vê o meu documento e o vídeo de verificação?',
@@ -185,6 +184,10 @@ const pt: TextosAnunciar = {
       {
         q: 'Posso deixar a verificação para depois?',
         a: 'Sim. A verificação é opcional: no passo da verificação pode escolher "Verificar mais tarde". O perfil pode ir para o ar sem o selo de verificado e faz a verificação quando quiser, a partir do seu painel.',
+      },
+      {
+        q: 'Posso escolher um plano sem o selo de verificado?',
+        a: 'Sim. Todos os planos (Clássico, Plus e VIP) estão disponíveis com ou sem o selo de verificação. O selo é opcional e pode pedi-lo quando quiser, a partir do painel.',
       },
       {
         q: 'Quanto tempo demora a aprovação do perfil?',
@@ -197,6 +200,14 @@ const pt: TextosAnunciar = {
       {
         q: 'Preciso de fotografias profissionais?',
         a: 'Não. Bastam fotos nítidas, com boa luz e sem marcas de água, texto ou contactos por cima. No perfil gratuito pode ter até 2 fotos; com um plano, até 5 fotos (Clássico), 10 fotos e 1 vídeo (Plus) ou 15 fotos e 3 vídeos (VIP).',
+      },
+      {
+        q: 'O que é a Sugar do Dia?',
+        a: 'É um destaque de 24 horas no topo da página inicial. Compra-se no painel, com pagamento único e sem renovação, e entra numa fila por ordem de pagamento. No painel vê quantos destaques tem na fila e uma estimativa de quando chega a sua vez.',
+      },
+      {
+        q: 'Posso indicar amigas?',
+        a: 'Sim. Todas as anunciantes, incluindo as do perfil gratuito, têm no painel um link de indicação só seu. Quando uma amiga que se registou pelo seu link tem o perfil aprovado e paga um plano, ganha 24 horas de Sugar do Dia.',
       },
       {
         q: 'Posso pausar ou apagar o anúncio?',
@@ -213,7 +224,7 @@ const pt: TextosAnunciar = {
     { titulo: 'Calculadora de ganhos', texto: 'Quanto pode ganhar, conforme o preço e os dias.', href: '/quanto-ganha-acompanhante' },
     { titulo: 'Apoio por WhatsApp', texto: 'Das 8h às 18h, para qualquer dúvida.', href: WHATSAPP_APOIO, externo: true },
   ],
-  fixo: { botao: 'Criar anúncio grátis', whatsapp: 'Falar com o apoio por WhatsApp' },
+  fixo: { botao: 'Criar anúncio grátis' },
 };
 
 const en: TextosAnunciar = {
@@ -237,16 +248,14 @@ const en: TextosAnunciar = {
     telefone: 'Work phone number',
     telefoneAjuda: 'Shown on your profile. You can change it later.',
     marketing: 'I agree to receive updates about my sign up and promotions.',
-    aceito: 'I am 18 or older and I agree to the',
-    termos: 'Terms of Use',
-    e: 'and the',
+    aceito: 'I have read and accept the',
     privacidade: 'Privacy Policy',
     botao: 'Create my free listing',
     jaTem: 'Already have an account?',
     entrar: 'Log in',
     semCartao: 'Free, no card needed.',
     erroTelefone: 'Please enter a valid phone number.',
-    erroAceitar: 'To continue, confirm you are 18 or older and accept the Terms and the Privacy Policy.',
+    erroAceitar: 'To continue, please accept the Privacy Policy.',
   },
   passos: {
     h2: 'How sign up works, step by step',
@@ -276,7 +285,10 @@ const en: TextosAnunciar = {
     sub: 'On OneSugar you manage your listing on your own terms, with no middlemen and no commission. Your dashboard already has promotions, Sugar of the Day, referrals and tips to get more visibility, and we are preparing more campaigns and exclusive perks. We want to grow with you and hear your suggestions so we keep getting better. We are only getting started: be part of it.',
     itens: [
       { titulo: 'No middlemen, no commission', texto: 'You are fully in charge of your contacts.' },
-      { titulo: 'Visibility for your profile', texto: 'Once approved, your listing is available in the district you chose.' },
+      {
+        titulo: 'Visibility for your profile',
+        texto: 'Once approved, your listing shows on your district page, where clients arrive from Google.',
+      },
       { titulo: 'Control of your listing', texto: 'Edit, pause or delete your listing whenever you like.' },
       { titulo: 'Women, men and trans', texto: 'Every profile is shown in its own category.' },
     ],
@@ -330,8 +342,8 @@ const en: TextosAnunciar = {
         a: 'No. OneSugar is a listings platform: we do not arrange bookings or take any percentage. Clients contact you directly on your profile number.',
       },
       {
-        q: 'Why do you ask for ID and a video?',
-        a: 'Verification is optional and gives your listing the verified badge. It confirms you are a real person, over 18, and that the photos are yours, and it protects you from fake profiles using your photos.',
+        q: 'Is identity verification mandatory?',
+        a: 'No. The only mandatory step is confirming you are 18 or older, at sign up. Identity verification (video and ID) is optional and gives your listing the verified badge: it confirms you are a real person and that the photos are yours, and it protects you from fake profiles using your photos.',
       },
       {
         q: 'Who sees my ID and verification video?',
@@ -340,6 +352,10 @@ const en: TextosAnunciar = {
       {
         q: 'Can I verify later?',
         a: 'Yes. Verification is optional: at the verification step you can choose "Verify later". Your profile can go live without the verified badge and you can verify later from your dashboard.',
+      },
+      {
+        q: 'Can I choose a plan without the verified badge?',
+        a: 'Yes. Every plan (Classic, Plus and VIP) is available with or without the verified badge. The badge is optional and you can request it whenever you like, from your dashboard.',
       },
       {
         q: 'How long does profile approval take?',
@@ -352,6 +368,14 @@ const en: TextosAnunciar = {
       {
         q: 'Do I need professional photos?',
         a: 'No. Clear, well lit photos without watermarks, text or contact details on top are enough. The free profile allows up to 2 photos; with a plan, up to 5 photos (Classic), 10 photos and 1 video (Plus) or 15 photos and 3 videos (VIP).',
+      },
+      {
+        q: 'What is Sugar of the Day?',
+        a: 'It is a 24 hour feature at the top of the home page. You buy it in your dashboard, as a one-off payment with no renewal, and it joins a queue in order of payment. Your dashboard shows how many features you have in the queue and an estimate of when your turn comes.',
+      },
+      {
+        q: 'Can I refer friends?',
+        a: 'Yes. Every advertiser, including those on the free profile, has a referral link in her dashboard that is hers alone. When a friend who signed up through your link has her profile approved and pays for a plan, you get 24 hours of Sugar of the Day.',
       },
       {
         q: 'Can I pause or delete my listing?',
@@ -368,7 +392,7 @@ const en: TextosAnunciar = {
     { titulo: 'Earnings calculator', texto: 'How much you could earn, by rate and days.', href: '/quanto-ganha-acompanhante' },
     { titulo: 'WhatsApp support', texto: '8am to 6pm, for any question.', href: WHATSAPP_APOIO, externo: true },
   ],
-  fixo: { botao: 'Create free listing', whatsapp: 'Talk to support on WhatsApp' },
+  fixo: { botao: 'Create free listing' },
 };
 
 export const TEXTOS: Record<Locale, TextosAnunciar> = { pt, en };

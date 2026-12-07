@@ -6,7 +6,7 @@ import { registarCompraSugarDoDia } from '@/db/queries/sugar-do-dia';
 import { confirmarIndicacao } from '@/db/queries/indicacoes';
 import { TIPO_CHECKOUT_SUGAR_DO_DIA } from '@/lib/sugar-do-dia';
 import { stripe } from '@/db/stripe';
-import { medirAssinaturaConcluida, medirCobranca } from '@/lib/ga-assinaturas';
+import { medirAssinaturaConcluida, medirCobranca, medirCompraSugarDoDia } from '@/lib/ga-assinaturas';
 import { clerkClient } from '@clerk/nextjs/server';
 import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -151,11 +151,12 @@ async function processEvent(event: Stripe.Event, clerkId: string) {
       const session = event.data.object as Stripe.Checkout.Session;
       const companionId = Number(session.metadata?.companionId);
       if (session.metadata?.tipo === TIPO_CHECKOUT_SUGAR_DO_DIA && Number.isInteger(companionId) && companionId > 0) {
-        await registarCompraSugarDoDia({
+        const nova = await registarCompraSugarDoDia({
           companionId,
           stripeSessionId: session.id,
           valorCents: session.amount_total ?? 0,
         });
+        if (nova) await medirCompraSugarDoDia(session);
         console.log(`⭐ Sugar do Dia paga (confirmação posterior): perfil ${companionId}, sessão ${session.id}`);
       }
       return;
@@ -170,11 +171,12 @@ async function processEvent(event: Stripe.Event, clerkId: string) {
       if (session.metadata?.tipo === TIPO_CHECKOUT_SUGAR_DO_DIA) {
         const companionId = Number(session.metadata.companionId);
         if (session.payment_status === 'paid' && Number.isInteger(companionId) && companionId > 0) {
-          await registarCompraSugarDoDia({
+          const nova = await registarCompraSugarDoDia({
             companionId,
             stripeSessionId: session.id,
             valorCents: session.amount_total ?? 0,
           });
+          if (nova) await medirCompraSugarDoDia(session);
           console.log(`⭐ Sugar do Dia paga: perfil ${companionId}, sessão ${session.id}`);
         } else {
           console.warn(`Sugar do Dia sem pagamento confirmado: sessão ${session.id} (${session.payment_status})`);

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { Suspense } from 'react';
 import {
   BadgeCheck,
   Calculator,
@@ -23,6 +24,7 @@ import { ScrollToCatalog } from '@/components/home/scroll-to-catalog';
 import { HomeRest } from '@/components/home/home-rest';
 import { HomeRestEn } from '@/components/home/home-rest-en';
 import { LocaleLink } from '@/components/locale-link';
+import { OutrosGenerosNaHome } from '@/components/outros-perfis';
 import { framingStyle } from '@/lib/image-framing';
 import { nomeDistrito } from '@/lib/districts';
 import { kv } from '@/db/index';
@@ -176,7 +178,6 @@ const TEXT = {
     ],
     doDia: 'Sugar do dia',
     anos: 'anos',
-    naoVerificada: 'Não verificada',
     verPerfil: 'Ver perfil',
     altDoDia: (nome: string) => `${nome}, sugar do dia`,
     altSemDoDia: 'OneSugar',
@@ -209,7 +210,6 @@ const TEXT = {
     ],
     doDia: "Today's featured companion",
     anos: 'years old',
-    naoVerificada: 'Not verified',
     verPerfil: 'View profile',
     altDoDia: (nome: string) => `${nome}, featured companion on OneSugar`,
     altSemDoDia: 'OneSugar, verified escorts in Portugal',
@@ -368,13 +368,8 @@ export default async function HomePage({
                   </span>
                   <span className="mt-1 flex items-center gap-2 text-xl font-bold">
                     {doDia.name}
-                    {doDia.identityVerified ? (
-                      <BadgeCheck className="h-5 w-5 text-emerald-400" />
-                    ) : (
-                      <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/80">
-                        {t.naoVerificada}
-                      </span>
-                    )}
+                    {/* Sem o selo "Não verificada" em público (decisão da Katia, 05/12). */}
+                    {doDia.identityVerified && <BadgeCheck className="h-5 w-5 text-emerald-400" />}
                   </span>
                   <span className="flex items-center gap-2 text-sm text-white/80">
                     {doDia.age} {t.anos}
@@ -443,6 +438,15 @@ export default async function HomePage({
 
         {/* Os mesmos filtros da página de distrito (já traduzidos). */}
         <CompanionFilters initialFilters={filtros} />
+
+        {/* O catálogo abre em feminino. Quando há perfis masculinos ou trans,
+            uma ligação mostra-os (components/outros-perfis.tsx), como na
+            página de distrito. */}
+        {filtros.gender === 'feminino' && page === 1 && (
+          <Suspense fallback={null}>
+            <OutrosGenerosNaHome locale={locale} />
+          </Suspense>
+        )}
 
         {catalogo.companions.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">

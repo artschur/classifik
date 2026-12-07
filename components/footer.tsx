@@ -28,7 +28,7 @@ const FOOTER_TEXT = {
       { label: "Política de Cookies", href: "/politica-de-cookies" },
       { label: "Sobre", href: "/sobre" },
     ],
-    about: "Sobre",
+    about: "Sobre a",
     name: "Nome",
     address: "Endereço",
     phone: "Telefone",
@@ -66,18 +66,18 @@ export default async function Footer() {
     <footer className="border-t border-neutral-200 bg-neutral-100 text-neutral-900 py-10 px-6 md:px-12 lg:px-20 dark:border-transparent dark:bg-neutral-900 dark:text-neutral-100">
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {/* Left section - About onesugar */}
+          {/* Left section - About OneSugar */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Image
                 src="/sugar-logo.svg"
                 width={32}
                 height={32}
-                alt="onesugar logo"
+                alt="OneSugar logo"
                 className="dark:invert"
               />
               <h3 className="text-lg font-normal">
-                {t.about} <span className="font-bold">onesugar</span>
+                {t.about} <span className="font-bold">OneSugar</span>
               </h3>
             </div>
             <div className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed space-y-3">

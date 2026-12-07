@@ -28,7 +28,7 @@ export function InicioRegisto({ t, locale }: { t: TextosAnunciar['form']; locale
 
   const [phone, setPhone] = useState('');
   const [aceitaMarketing, setAceitaMarketing] = useState(true);
-  const [aceitaTermos, setAceitaTermos] = useState(false);
+  const [aceitaPrivacidade, setAceitaPrivacidade] = useState(false);
   const [aEnviar, setAEnviar] = useState(false);
   const [erro, setErro] = useState('');
 
@@ -67,7 +67,7 @@ export function InicioRegisto({ t, locale }: { t: TextosAnunciar['form']; locale
       setErro(t.erroTelefone);
       return;
     }
-    if (!aceitaTermos) {
+    if (!aceitaPrivacidade) {
       setErro(t.erroAceitar);
       return;
     }
@@ -117,19 +117,19 @@ export function InicioRegisto({ t, locale }: { t: TextosAnunciar['form']; locale
         </p>
       </div>
 
+      {/* Aqui só se aceita a Política de Privacidade, por causa do telemóvel
+          recolhido nesta página. A maioridade e os Termos continuam
+          obrigatórios no primeiro passo do registo (lib/registo-schema.ts),
+          para não serem pedidos duas vezes (decisão da Katia, 05/12). */}
       <label className="flex cursor-pointer items-start gap-2.5 text-sm text-muted-foreground">
         <input
           type="checkbox"
-          checked={aceitaTermos}
-          onChange={(e) => setAceitaTermos(e.target.checked)}
+          checked={aceitaPrivacidade}
+          onChange={(e) => setAceitaPrivacidade(e.target.checked)}
           className="mt-0.5 h-4 w-4 shrink-0 accent-rose-600"
         />
         <span>
           {t.aceito}{' '}
-          <LocaleLink locale={locale} href="/termos-e-condicoes" className="underline hover:text-foreground">
-            {t.termos}
-          </LocaleLink>{' '}
-          {t.e}{' '}
           <LocaleLink locale={locale} href="/politica-de-privacidade" className="underline hover:text-foreground">
             {t.privacidade}
           </LocaleLink>

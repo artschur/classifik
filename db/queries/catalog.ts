@@ -202,6 +202,33 @@ export const getOutrosGenerosNoDistrito = unstable_cache(
   { revalidate: 1800, tags: ['companions', 'companions-filter'] },
 );
 
+/**
+ * Quantos perfis masculinos e trans estão no ar no país todo. A página
+ * principal abre o catálogo em feminino; com isto mostra que há mais.
+ */
+export const getOutrosGenerosNoPais = unstable_cache(
+  async (): Promise<{ masculino: number; trans: number }> => {
+    const linhas = await db
+      .select({
+        genero: sql<string>`lower(${companionsTable.gender})`,
+        total: sql<number>`count(*)::int`,
+      })
+      .from(companionsTable)
+      .where(
+        and(
+          eq(companionsTable.verified, true),
+          eq(companionsTable.paused, false),
+          inArray(sql`lower(${companionsTable.gender})`, ['masculino', 'trans']),
+        ),
+      )
+      .groupBy(sql`lower(${companionsTable.gender})`);
+    const total = (g: string) => linhas.find((l) => l.genero === g)?.total ?? 0;
+    return { masculino: total('masculino'), trans: total('trans') };
+  },
+  ['outros-generos-pais'],
+  { revalidate: 1800, tags: ['companions', 'companions-filter'] },
+);
+
 export type TotaisDistrito = { todos: number; feminino: number };
 
 /**

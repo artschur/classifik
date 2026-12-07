@@ -152,12 +152,16 @@ async function reserva(): Promise<Destaque | null> {
 }
 
 /** Regista uma compra paga. O aviso repetido da Stripe não cria outra. */
+/**
+ * Devolve true só quando a compra é nova. A Stripe pode repetir o mesmo
+ * evento, e a medição no GA4 não pode contar a receita duas vezes.
+ */
 export async function registarCompraSugarDoDia(params: {
   companionId: number;
   stripeSessionId: string;
   valorCents: number;
-}): Promise<void> {
-  await db
+}): Promise<boolean> {
+  const novas = await db
     .insert(sugarDoDiaComprasTable)
     .values({
       companion_id: params.companionId,
@@ -165,7 +169,9 @@ export async function registarCompraSugarDoDia(params: {
       valor_cents: params.valorCents,
       segundos_restantes: DURACAO_SUGAR_DO_DIA_SEGUNDOS,
     })
-    .onConflictDoNothing({ target: sugarDoDiaComprasTable.stripe_session_id });
+    .onConflictDoNothing({ target: sugarDoDiaComprasTable.stripe_session_id })
+    .returning({ id: sugarDoDiaComprasTable.id });
+  return novas.length > 0;
 }
 
 export type EstadoSugarDoDia = {

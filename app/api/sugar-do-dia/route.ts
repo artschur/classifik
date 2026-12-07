@@ -4,6 +4,8 @@ import { db, kv } from '@/db';
 import { stripe } from '@/db/stripe';
 import { companionsTable } from '@/db/schema';
 import { emEsperaParaComprar } from '@/db/queries/sugar-do-dia';
+import { isAdmin } from '@/components/header';
+import { lerIdsGa } from '@/lib/ga-server';
 import { localizeHref, type Locale } from '@/lib/i18n';
 import { PRECO_SUGAR_DO_DIA_EUROS, TIPO_CHECKOUT_SUGAR_DO_DIA } from '@/lib/sugar-do-dia';
 
@@ -52,10 +54,19 @@ export async function GET(req: Request) {
       await kv.set(`stripe:user:${userId}`, cliente);
     }
 
-    const metadados = {
+    // Os ids do GA4 da visita: o webhook usa-os para medir a compra no GA4
+    // (lib/ga-assinaturas.ts). As compras de teste dos admins ficam de fora.
+    const { clientId, sessionId } = lerIdsGa(req.headers.get('cookie'));
+    const metadados: Record<string, string> = {
       tipo: TIPO_CHECKOUT_SUGAR_DO_DIA,
       userId,
       companionId: String(perfil.id),
+      ...(isAdmin(userId)
+        ? { ga_ignorar: 'sim' }
+        : {
+            ...(clientId ? { ga_client_id: clientId } : {}),
+            ...(sessionId ? { ga_session_id: sessionId } : {}),
+          }),
     };
     const sessao = await stripe.checkout.sessions.create({
       mode: 'payment',

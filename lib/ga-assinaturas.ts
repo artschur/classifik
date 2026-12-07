@@ -110,6 +110,46 @@ export async function medirCobranca(
   }
 }
 
+/**
+ * Compra da Sugar do Dia (pagamento único, sem assinatura). Entra como
+ * purchase, com o id da sessão da Stripe como transaction_id, para a receita
+ * aparecer junto com a dos planos. Os ids do GA4 vêm dos metadados que o
+ * /api/sugar-do-dia grava na sessão.
+ */
+export async function medirCompraSugarDoDia(session: Stripe.Checkout.Session): Promise<void> {
+  try {
+    const meta = session.metadata ?? {};
+    if (meta.ga_ignorar === 'sim') return;
+    if (!session.amount_total || session.amount_total <= 0) return;
+
+    const clientId = idCliente(meta, session.customer as string);
+    const valor = session.amount_total / 100;
+
+    await enviarEventoGa(
+      clientId,
+      'purchase',
+      {
+        transaction_id: session.id,
+        value: valor,
+        currency: (session.currency ?? 'eur').toUpperCase(),
+        tipo_cobranca: 'sugar_do_dia',
+        plano: 'sugar_do_dia',
+        items: [
+          {
+            item_id: 'sugar_do_dia',
+            item_name: 'Sugar do Dia (24 horas)',
+            price: valor,
+            quantity: 1,
+          },
+        ],
+      },
+      { sessionId: meta.ga_session_id }
+    );
+  } catch (error) {
+    console.warn('[GA4 MP] Sugar do Dia não medida', error);
+  }
+}
+
 async function guardarNaAssinatura(
   subscription: string | Stripe.Subscription,
   metadata: Record<string, string>

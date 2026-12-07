@@ -35,7 +35,6 @@ import {
   CheckCircle,
   Info,
   Plane,
-  ShieldAlert,
 } from 'lucide-react';
 import { viagemDeHoje } from '@/db/queries/viagens';
 import { diaMes, textoViagem } from '@/lib/viagens';
@@ -403,14 +402,11 @@ export async function CompanionProfile({
         <h1 className="text-3xl font-bold">{companion.name.trim()}</h1>
         <div className="flex items-center mt-2 space-x-4">
           {/* O selo é da identidade (documento visto), não de estar
-              publicada: há perfis online sem documento, e esses dizem-no. */}
-          {companion.identity_verified ? (
+              publicada. Sem verificação não se mostra nada: o selo "Não
+              verificada" saiu de toda a parte pública (decisão da Katia, 05/12). */}
+          {companion.identity_verified && (
             <Badge variant="secondary" className="bg-green-100 text-green-800">
               <Check className="w-3 h-3 mr-1" /> {seloVerificacao(companion.gender, locale).verificado}
-            </Badge>
-          ) : (
-            <Badge variant="secondary" className="bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-              <ShieldAlert className="w-3 h-3 mr-1" /> {seloVerificacao(companion.gender, locale).naoVerificado}
             </Badge>
           )}
           <div className="flex items-center text-yellow-400">

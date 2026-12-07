@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { IconBrandWhatsapp } from '@tabler/icons-react';
 import { gaEvent } from '@/lib/ga';
 import { CAMPO_TELEFONE } from './inicio-registo';
 
@@ -9,19 +8,10 @@ import { CAMPO_TELEFONE } from './inicio-registo';
  * Barra fixa no fundo do ecrã, só no telemóvel. Aparece quando o formulário
  * do topo sai do ecrã e leva-a de volta a ele, com o foco no telefone.
  *
- * Tem também o WhatsApp do apoio: nesta página o botão verde flutuante do site
- * fica escondido no telemóvel (cobria a barra), por isso o contacto passa
- * para aqui.
+ * Só tem o botão do registo: o WhatsApp do apoio fica no cartão do fim da
+ * página (decisão da Katia, 05/12).
  */
-export function BarraFixa({
-  botao,
-  whatsapp,
-  whatsappUrl,
-}: {
-  botao: string;
-  whatsapp: string;
-  whatsappUrl: string;
-}) {
+export function BarraFixa({ botao }: { botao: string }) {
   const [visivel, setVisivel] = useState(false);
 
   useEffect(() => {
@@ -52,27 +42,14 @@ export function BarraFixa({
       }`}
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          tabIndex={visivel ? 0 : -1}
-          onClick={irParaFormulario}
-          className="flex-1 rounded-xl bg-rose-600 px-4 py-3 text-base font-bold text-white shadow-lg shadow-rose-950/30"
-        >
-          {botao}
-        </button>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          tabIndex={visivel ? 0 : -1}
-          aria-label={whatsapp}
-          onClick={() => gaEvent('contato_suporte', { metodo: 'whatsapp' })}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-500 text-white"
-        >
-          <IconBrandWhatsapp className="h-6 w-6" />
-        </a>
-      </div>
+      <button
+        type="button"
+        tabIndex={visivel ? 0 : -1}
+        onClick={irParaFormulario}
+        className="w-full rounded-xl bg-rose-600 px-4 py-3 text-base font-bold text-white shadow-lg shadow-rose-950/30"
+      >
+        {botao}
+      </button>
     </div>
   );
 }
