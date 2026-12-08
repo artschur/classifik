@@ -20,6 +20,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ShieldCheck,
+  ShieldOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -38,6 +39,7 @@ import {
   rejectCompanion,
   updateCompanionAge,
   verifyIdentityAsAdmin,
+  removeIdentityAsAdmin,
 } from '@/db/queries/companions';
 import Image from 'next/image';
 import { CompanionFiltered, Media } from '@/types/types';
@@ -480,6 +482,29 @@ export default function SingleCompanionVerify({
       });
       if (!isEdit) onActionComplete(companion.id);
     }, 'Falha ao verificar. Por favor, tente novamente.');
+
+  /**
+   * Retira um selo dado por engano. O perfil fica onde estava (no ar ou na
+   * fila); os documentos aprovados com o selo voltam a ficar por rever.
+   */
+  const handleRemoveIdentity = () =>
+    executar(async () => {
+      const result = await removeIdentityAsAdmin(companion.id);
+      if (!result.success) {
+        throw new Error(result.error ?? 'Falha ao retirar o selo.');
+      }
+      setTemSelo(false);
+      if ('verificacao' in result && result.verificacao) {
+        setVerificacao(result.verificacao);
+        setDocsPendentes(result.docsPendentes === true);
+        setCompletaPendente(result.completaPendente === true);
+      }
+      toast({
+        title: 'Selo retirado',
+        description: `${companion.name} deixou de ter o selo "Verificada".`,
+        variant: 'success',
+      });
+    }, 'Falha ao retirar o selo. Por favor, tente novamente.');
 
   const handleSaveAge = () => {
     setError(null);
@@ -1064,6 +1089,40 @@ export default function SingleCompanionVerify({
           <div className="flex flex-col sm:flex-row w-full gap-2 [&>button]:flex-1">
             <AdminEditButtons companionId={companion.id} name={companion.name} />
           </div>
+        )}
+
+        {/* Corrigir um selo dado por engano. Aprovar nunca dá o selo: só o
+            "Aprovar como verificada" e o "Verificar identidade". */}
+        {temSelo && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full border-amber-500 text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
+                disabled={isPending}
+              >
+                <ShieldOff className="w-4 h-4 mr-2" /> Retirar selo "Verificada"
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Retirar o selo de {companion.name}?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  O perfil fica onde está (no ar ou na fila), mas sem o selo
+                  &quot;Verificada&quot;. Se ela enviou vídeo ou documento,
+                  voltam a ficar por rever. O selo pode ser dado outra vez
+                  mais tarde.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleRemoveIdentity}>
+                  Sim, retirar o selo
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         )}
 
         {/* No ar e com vídeo ou documento à espera: decide-se o selo. */}

@@ -2121,6 +2121,74 @@ export async function verifyIdentityAsAdmin(companionId: number) {
 }
 
 /**
+ * Retira o selo "Verificada" dado por engano. Só admin.
+ *
+ * O perfil não muda de estado (no ar continua no ar, na fila continua na
+ * fila): passa só a não ter selo. Os documentos que tinham sido aprovados
+ * com o selo voltam a "pendente", para ficarem outra vez por rever no
+ * cartão; sem isso, o painel dela mostrava "em análise" sem ninguém a rever.
+ * Os vídeos e documentos recusados não mudam.
+ */
+export async function removeIdentityAsAdmin(companionId: number) {
+  const { userId } = await auth();
+  if (!userId || !isAdmin(userId)) {
+    return { success: false, error: "Não autorizado" };
+  }
+
+  const [alvo] = await db
+    .select({ identityVerified: companionsTable.identity_verified })
+    .from(companionsTable)
+    .where(eq(companionsTable.id, companionId))
+    .limit(1);
+  if (!alvo) {
+    return { success: false, error: "Perfil não encontrado." };
+  }
+  if (!alvo.identityVerified) {
+    return { success: true };
+  }
+
+  const agora = new Date();
+  await db.transaction(async (tx) => {
+    await tx
+      .update(companionsTable)
+      .set({
+        identity_verified: false,
+        identity_verified_at: null,
+        identity_verified_by: null,
+        identity_verified_method: null,
+        updated_at: agora,
+      })
+      .where(eq(companionsTable.id, companionId));
+    await tx
+      .update(documentsTable)
+      .set({
+        status: "pendente",
+        verified: false,
+        verification_date: null,
+        reviewed_by: null,
+        updated_at: agora,
+      })
+      .where(
+        and(eq(documentsTable.companionId, companionId), eq(documentsTable.status, "aprovado")),
+      );
+  });
+
+  revalidateTag("companion", "max");
+  revalidateTag("companions", "max");
+  revalidateTag("companions-filter", "max");
+
+  // O estado dos documentos depois de retirar o selo, para o cartão se pôr
+  // em dia sem recarregar a página.
+  const resumo = await resumoDocumentos(companionId);
+  return {
+    success: true,
+    verificacao: estadoVerificacao(false, resumo),
+    docsPendentes: temDocumentosPendentes(resumo),
+    completaPendente: verificacaoCompletaPendente(resumo),
+  };
+}
+
+/**
  * Recusar tem dois significados, consoante o que está em revisão:
  *
  * - Perfil já no ar: o que se recusa é a edição. As alterações propostas e as
