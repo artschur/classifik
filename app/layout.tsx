@@ -11,6 +11,7 @@ import { Analytics } from '@vercel/analytics/react';
 import Script from 'next/script';
 import './globals.css';
 import { ClerkProvider } from '@clerk/nextjs';
+import { clerkPt } from '@/lib/clerk-pt';
 import Footer from '@/components/footer';
 import { Toaster } from '@/components/ui/toaster';
 import Navbar from '@/components/header';
@@ -203,7 +204,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col">
-        <ClerkProvider>
+        {/* As janelas do Clerk (entrar, registar, menu da conta) em português
+            de Portugal; em /en ficam no inglês de origem. */}
+        <ClerkProvider localization={locale === 'en' ? undefined : clerkPt}>
           {/* afterInteractive em vez de lazyOnload: com lazyOnload o GA4 só
               carregava com a página ociosa, e quem saía depressa (comum em
               quem chega da pesquisa) não era contado. */}

@@ -13,8 +13,8 @@ import {
   SignedIn,
   SignedOut,
   SignInButton,
-  UserButton,
 } from '@clerk/nextjs';
+import { MenuConta } from '@/components/menu-conta';
 import {
   Sheet,
   SheetContent,
@@ -104,10 +104,12 @@ interface NavItem {
 // pedaço da página do zoom geral do site a não ser fixando o tamanho aqui
 // em pixels, por isso o menu usa text-[14px] em vez de text-sm: o resto do
 // site cresce com o zoom da raiz (app/globals.css), o menu não.
+// whitespace-nowrap: sem ele, com sessão iniciada (mais itens) os textos
+// partiam em duas ou três linhas e os botões ficavam altos e redondos.
 const desktopNavItemClassPrimary =
-  'text-[14px] font-medium transition-all duration-300 text-white bg-primary/90 hover:bg-primary rounded-full py-2 px-4 hover:shadow-lg hover:scale-105 hover:ring-2 hover:ring-primary';
+  'whitespace-nowrap text-[14px] font-medium transition-all duration-300 text-white bg-primary/90 hover:bg-primary rounded-full py-2 px-4 hover:shadow-lg hover:scale-105 hover:ring-2 hover:ring-primary';
 const desktopNavItemClassOutline =
-  'text-[14px] font-medium transition-all duration-300 text-white hover:bg-neutral-100 hover:text-black bg-primary rounded-full py-2 px-4 hover:shadow-lg hover:scale-105 hover:ring-2 hover:ring-primary';
+  'whitespace-nowrap text-[14px] font-medium transition-all duration-300 text-white hover:bg-neutral-100 hover:text-black bg-primary rounded-full py-2 px-4 hover:shadow-lg hover:scale-105 hover:ring-2 hover:ring-primary';
 const mobileNavItemClass =
   'text-[14px] border border-neutral-200 rounded-xl p-2 font-medium transition-colors hover:text-primary flex items-center gap-4';
 
@@ -218,6 +220,15 @@ export default async function Header() {
     ...(userId && !isClient ? [buildPlansNavItem(locale)] : []),
     ...buildRestNavItems(locale),
   ];
+  // Com sessão há mais itens (Editar perfil, Planos, Verificar): só cabem
+  // numa linha a partir dos 1280px. Abaixo disso fica o menu ☰, como no
+  // telemóvel. Sem sessão são quatro e cabem a partir dos 1024px.
+  const muitosItens = navItems.length + (isUserAdmin ? 1 : 0) > 5;
+  const navDesktop = muitosItens ? 'hidden xl:flex' : 'hidden lg:flex';
+  const botaoMenu = muitosItens ? 'xl:hidden' : 'lg:hidden';
+  const menuConta = (
+    <MenuConta locale={locale} anunciante={Boolean(userId) && !isClient} admin={Boolean(isUserAdmin)} />
+  );
 
   return (
     <header className="sticky top-0 z-50 transition-all duration-200 bg-white/70 backdrop-blur-md dark:bg-gray-950/70">
@@ -242,7 +253,7 @@ export default async function Header() {
           {/* O espaçamento fixo de 4rem entre os itens não cabia abaixo dos
               1366px e empurrava o cabeçalho para fora do ecrã, criando scroll
               horizontal no site inteiro. Agora só é usado quando há espaço. */}
-          <nav className="hidden lg:flex gap-x-4 xl:gap-x-10">
+          <nav className={`${navDesktop} gap-x-4 2xl:gap-x-10`}>
             {navItems.map(({ label, href, prefetch, className, isExternal }) => (
               <LocaleLink
                 locale={locale}
@@ -265,16 +276,8 @@ export default async function Header() {
                 {t.verify}
               </Link>
             )}
-            {userId && (
-              <LocaleLink
-                locale={locale}
-                href="/profile"
-                className={desktopNavItemClassPrimary}
-                prefetch={false}
-              >
-                {t.profile}
-              </LocaleLink>
-            )}
+            {/* "Perfil" saiu daqui: está no menu da conta (avatar), como
+                "O meu painel". */}
           </nav>
           {/* No telemóvel o espaço entre os itens encolhe, para o PT | EN
               caber ao lado do botão do menu sem empurrar o logótipo. */}
@@ -283,11 +286,12 @@ export default async function Header() {
                 do menu, e quem chegava de fora não sabia que havia inglês. */}
             <LanguageSwitcher locale={locale} initialPath={currentPath} />
             <SignedIn>
-              <UserButton />
+              {menuConta}
               <ModeToggle />
             </SignedIn>
             <SignedOut>
-              <SignInButton signUpForceRedirectUrl={localizeHref("/onboarding", locale)}>
+              {/* modal: a página alojada do Clerk ignora a tradução do site */}
+              <SignInButton mode="modal" signUpForceRedirectUrl={localizeHref("/onboarding", locale)}>
                 <Button variant="ghost" className="rounded-full" size="sm">
                   {t.login}
                 </Button>
@@ -305,7 +309,7 @@ export default async function Header() {
             {/* Mobile Sheet */}
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden">
+                <Button variant="ghost" size="icon" className={botaoMenu}>
                   <Menu className="h-5 w-5" />
                   <span className="sr-only">{t.openMenu}</span>
                 </Button>
@@ -352,12 +356,12 @@ export default async function Header() {
                 <div className="mt-4">
                   <SignedIn>
                     <div className="flex items-center space-x-2 text-black">
-                      <UserButton />
+                      {menuConta}
                     </div>
                   </SignedIn>
                   <SignedOut>
                     <div className="space-y-2">
-                      <SignInButton>
+                      <SignInButton mode="modal" signUpForceRedirectUrl={localizeHref("/onboarding", locale)}>
                         <Button
                           variant="ghost"
                           className="rounded-full"
