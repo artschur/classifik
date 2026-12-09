@@ -14,6 +14,8 @@ const TEXT = {
     ],
     proibidas: "Não são permitidas fotografias vulgares, explícitas ou de baixa qualidade.",
     recusa: "As fotografias que não cumpram estes requisitos não serão aprovadas.",
+    autenticidade:
+      "Autenticidade das fotografias: a utilização de fotografias roubadas, identidades falsas ou a tentativa de se fazer passar por outra pessoa resulta no banimento definitivo da plataforma.",
   },
   en: {
     titulo: "Photo quality",
@@ -25,6 +27,8 @@ const TEXT = {
     ],
     proibidas: "Vulgar, explicit or low-quality photos are not allowed.",
     recusa: "Photos that do not meet these requirements will not be approved.",
+    autenticidade:
+      "Authentic photos: using stolen photos, a fake identity or trying to pass yourself off as someone else results in a permanent ban from the platform.",
   },
 } as const;
 
@@ -46,6 +50,7 @@ export function AvisoQualidadeFotos() {
         </div>
         <p className="font-semibold text-rose-600">{t.proibidas}</p>
         <p className="text-muted-foreground">{t.recusa}</p>
+        <p className="font-semibold text-rose-600">{t.autenticidade}</p>
       </div>
     </div>
   );

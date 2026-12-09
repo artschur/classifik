@@ -57,6 +57,8 @@ const TEXT = {
     opcional: "Opcional",
     subtitulo:
       "O selo de perfil verificado é opcional e transmite mais confiança aos seus visitantes. A confirmação da maioridade e a aprovação do perfil continuam obrigatórias.",
+    regraIdade:
+      "Se optar por não enviar um documento de identificação, a nossa equipa poderá pedi-lo para comprovar a sua maioridade. Se não for possível comprovar a idade, o anúncio não será aprovado ou poderá ser suspenso.",
     blocos: [
       {
         titulo: "O que se pede?",
@@ -116,6 +118,8 @@ const TEXT = {
     opcional: "Optional",
     subtitulo:
       "The verified badge is optional and gives your visitors more trust. Confirming you are an adult and the approval of your profile remain mandatory.",
+    regraIdade:
+      "If you choose not to send an identity document, our team may ask for one to confirm you are an adult. If your age cannot be confirmed, the listing will not be approved or may be suspended.",
     blocos: [
       {
         titulo: "What do we ask for?",
@@ -237,6 +241,7 @@ export function VerificacaoPasso({
           </span>
         </div>
         <p className="text-sm text-muted-foreground">{t.subtitulo}</p>
+        <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">{t.regraIdade}</p>
       </div>
 
       <div className="space-y-6 px-6 pb-6">

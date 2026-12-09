@@ -201,6 +201,11 @@ const TEXT = {
     idadePlaceholder: "Selecione sua idade",
     genero: "Gênero",
     generoPlaceholder: "Selecione seu gênero",
+    regrasTitulo: "Regras importantes",
+    regras: [
+      "Maioridade: se optar por não enviar um documento de identificação, a nossa equipa poderá pedi-lo para comprovar a sua maioridade. Se não for possível comprovar a idade, o anúncio não será aprovado ou poderá ser suspenso.",
+      "Autenticidade das fotografias: a utilização de fotografias roubadas, identidades falsas ou a tentativa de se fazer passar por outra pessoa resulta no banimento definitivo da plataforma.",
+    ],
     declaro: "Declaro que tenho 18 anos ou mais e aceito os",
     termos: "Termos e Condições",
     eA: "e a",
@@ -307,6 +312,11 @@ const TEXT = {
     idadePlaceholder: "Select your age",
     genero: "Gender",
     generoPlaceholder: "Select your gender",
+    regrasTitulo: "Important rules",
+    regras: [
+      "Age: if you choose not to send an identity document, our team may ask for one to confirm you are an adult. If your age cannot be confirmed, the listing will not be approved or may be suspended.",
+      "Authentic photos: using stolen photos, a fake identity or trying to pass yourself off as someone else results in a permanent ban from the platform.",
+    ],
     declaro: "I confirm that I am 18 or over and I accept the",
     termos: "Terms and Conditions",
     eA: "and the",
@@ -1176,6 +1186,20 @@ export function RegisterCompanionForm({
                       </FormItem>
                     )}
                   />
+
+                  {/* As duas regras pedidas pela OneSugar (09/12), logo antes
+                      da declaração de maioridade e dos Termos: quem regista
+                      lê-as antes de aceitar. */}
+                  {!emEdicao && (
+                    <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+                      <p className="font-semibold">{t.regrasTitulo}</p>
+                      <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                        {t.regras.map((regra) => (
+                          <li key={regra}>{regra}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                   {!emEdicao && (
                     <FormField

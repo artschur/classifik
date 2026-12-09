@@ -175,7 +175,7 @@ const pt: TextosAnunciar = {
       },
       {
         q: 'A verificação de identidade é obrigatória?',
-        a: 'Não. Obrigatória é só a confirmação de que tem 18 anos ou mais, feita no registo. A verificação de identidade (vídeo e documento) é opcional e dá ao anúncio o selo de perfil verificado: confirma que é uma pessoa real e que as fotos são suas, e impede que perfis falsos usem as suas fotos.',
+        a: 'Não. Obrigatória é só a confirmação de que tem 18 anos ou mais, feita no registo. A verificação de identidade (vídeo e documento) é opcional e dá ao anúncio o selo de perfil verificado: confirma que é uma pessoa real e que as fotos são suas, e impede que perfis falsos usem as suas fotos. Se não enviar documento, a equipa pode pedi-lo para comprovar a maioridade; sem essa prova, o anúncio não é aprovado ou pode ser suspenso.',
       },
       {
         q: 'Quem vê o meu documento e o vídeo de verificação?',
@@ -343,7 +343,7 @@ const en: TextosAnunciar = {
       },
       {
         q: 'Is identity verification mandatory?',
-        a: 'No. The only mandatory step is confirming you are 18 or older, at sign up. Identity verification (video and ID) is optional and gives your listing the verified badge: it confirms you are a real person and that the photos are yours, and it protects you from fake profiles using your photos.',
+        a: 'No. The only mandatory step is confirming you are 18 or older, at sign up. Identity verification (video and ID) is optional and gives your listing the verified badge: it confirms you are a real person and that the photos are yours, and it protects you from fake profiles using your photos. If you do not send an ID, our team may ask for one to confirm you are an adult; without that proof, the listing is not approved or may be suspended.',
       },
       {
         q: 'Who sees my ID and verification video?',
