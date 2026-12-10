@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { EVENTO_REGISTAR } from '@/components/registar-button';
 import { useFocusedFlow } from '@/hooks/use-focused-flow';
 import { useLocale } from '@/components/locale-provider';
+import { confirmarMaioridade } from '@/app/actions/maioridade';
 
 const TEXT = {
   pt: {
@@ -55,7 +56,15 @@ const TEXT = {
   },
 } as const;
 
-export function TwoStepModal() {
+/**
+ * A idade conta como confirmada se o cookie do servidor ou o localStorage o
+ * dizem. Quem só tem um dos dois (visitantes de antes do cookie, ou quem perdeu
+ * o localStorage) é completado em silêncio, sem voltar a perguntar.
+ */
+const idadeJaConfirmada = (cookie: boolean) =>
+  cookie || localStorage.getItem('age-verified') === 'true';
+
+export function TwoStepModal({ idadeConfirmada = false }: { idadeConfirmada?: boolean }) {
   const locale = useLocale();
   const t = TEXT[locale];
   const { isSignedIn, isLoaded } = useAuth();
@@ -71,7 +80,7 @@ export function TwoStepModal() {
   const [pedidoRegisto, setPedidoRegisto] = React.useState(false);
   React.useEffect(() => {
     const aoPedir = () => {
-      if (localStorage.getItem('age-verified') === 'true') {
+      if (idadeJaConfirmada(idadeConfirmada)) {
         setStep(2);
         setOpen(true);
       } else {
@@ -80,7 +89,7 @@ export function TwoStepModal() {
     };
     window.addEventListener(EVENTO_REGISTAR, aoPedir);
     return () => window.removeEventListener(EVENTO_REGISTAR, aoPedir);
-  }, []);
+  }, [idadeConfirmada]);
 
   React.useEffect(() => {
     if (!isLoaded || isSignedIn || convite) {
@@ -91,7 +100,13 @@ export function TwoStepModal() {
       return;
     }
 
-    const ageVerified = localStorage.getItem('age-verified') === "true";
+    const ageVerified = idadeJaConfirmada(idadeConfirmada);
+    if (ageVerified) {
+      // Completa o que falta: o localStorage a quem só tem o cookie, e o
+      // cookie a quem só tem o localStorage.
+      localStorage.setItem('age-verified', 'true');
+      if (!idadeConfirmada) void confirmarMaioridade().catch(() => {});
+    }
 
     // A verificação de idade continua a aparecer até ser confirmada: é o
     // passo que não pode ser saltado.
@@ -101,13 +116,14 @@ export function TwoStepModal() {
       return;
     }
 
-  }, [isSignedIn, isLoaded, convite]);
+  }, [isSignedIn, isLoaded, convite, idadeConfirmada]);
 
   if (isSignedIn) {
     return null;
   }
   const handleAgeConfirm = () => {
     localStorage.setItem('age-verified', 'true');
+    void confirmarMaioridade().catch(() => {});
 
     // Se a idade foi pedida por quem queria registar-se, segue para a escolha.
     if (pedidoRegisto) {

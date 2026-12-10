@@ -21,6 +21,8 @@ import { TwoStepModal } from '@/components/two-step-modal';
 import { CtaClickTracker } from '@/components/cta-click-tracker';
 import { LocaleProvider } from '@/components/locale-provider';
 import { getLocale } from '@/lib/locale.server';
+import { cookies } from 'next/headers';
+import { COOKIE_MAIORIDADE } from '@/lib/maioridade';
 import { HTML_LANG, OG_LOCALE } from '@/lib/i18n';
 
 const GA_MEASUREMENT_ID =
@@ -148,6 +150,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  // A confirmação de maioridade lê-se aqui, no servidor, para o aviso nem
+  // chegar a ser desenhado a quem já a deu (ver app/actions/maioridade.ts).
+  const idadeConfirmada = (await cookies()).get(COOKIE_MAIORIDADE)?.value === '1';
   return (
     <html
       lang={HTML_LANG[locale]}
@@ -243,7 +248,7 @@ export default async function RootLayout({
             <main className="flex-grow">{children}</main>
             <Footer />
             <Toaster />
-            <TwoStepModal />
+            <TwoStepModal idadeConfirmada={idadeConfirmada} />
           </ThemeProvider>
           </LocaleProvider>
 
