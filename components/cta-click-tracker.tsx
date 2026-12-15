@@ -19,6 +19,9 @@ const DESTINOS_ANUNCIO = [
 ];
 
 /**
+ * Também mede os cliques no Dicas OneSugar do painel (evento `dica_clique`),
+ * pelos atributos data-dica-tema e data-dica-tipo do link.
+ *
  * Um único ouvinte no documento, em vez de mexer em cada botão: os CTAs estão
  * espalhados por muitos componentes e novos CTAs passam a contar sozinhos.
  * Não desenha nada.
@@ -29,6 +32,20 @@ export function CtaClickTracker() {
       const target = event.target as Element | null;
       const link = target?.closest?.('a[href]') as HTMLAnchorElement | null;
       if (!link) return;
+
+      // Dicas OneSugar (painel da anunciante): qualquer link com
+      // data-dica-tema conta como dica_clique, com o tema e o tipo (blog,
+      // site ou exclusivo). Os cartões de app/profile/dicas levam os dois
+      // atributos (components/painel/dicas.tsx).
+      const tema = link.dataset.dicaTema;
+      if (tema) {
+        gaEvent('dica_clique', {
+          tema,
+          tipo: link.dataset.dicaTipo ?? 'blog',
+          destino: link.getAttribute('href') ?? '',
+          origem: window.location.pathname,
+        });
+      }
 
       let url: URL;
       try {

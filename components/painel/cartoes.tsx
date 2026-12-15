@@ -56,7 +56,7 @@ const TEXT = {
       viagens: ['Viagens', 'Diga onde vai estar e quando.', 'Configurar'],
       calculadora: ['Calculadora', 'Calcule quanto pode ganhar.', 'Abrir'],
       indicacoes: ['Indicações', 'Indique amigas e ganhe Sugar do Dia.', 'Ver'],
-      conteudos: ['Conteúdos exclusivos', 'Materiais e dicas só para anunciantes.', 'Em breve'],
+      conteudos: ['Conteúdos exclusivos', 'Materiais e dicas só para anunciantes.', 'Ver'],
     },
     promocoesTitulo: 'Promoções OneSugar',
     promocoesTexto: 'Campanhas ativas, descontos e vantagens exclusivas.',
@@ -104,7 +104,7 @@ const TEXT = {
       viagens: ['Travel', 'Tell clients where you will be and when.', 'Set up'],
       calculadora: ['Calculator', 'Work out how much you could earn.', 'Open'],
       indicacoes: ['Referrals', 'Refer friends and earn Sugar of the Day.', 'View'],
-      conteudos: ['Exclusive content', 'Materials and tips just for advertisers.', 'Coming soon'],
+      conteudos: ['Exclusive content', 'Materials and tips just for advertisers.', 'See'],
     },
     promocoesTitulo: 'OneSugar promotions',
     promocoesTexto: 'Active campaigns, discounts and exclusive perks.',
@@ -305,7 +305,7 @@ export function Atalhos({ resumo, locale }: { resumo: ResumoPainel; locale: Loca
     { icone: Plane, textos: a.viagens, href: '/profile/viagens', bloqueado },
     { icone: Calculator, textos: a.calculadora, href: '/quanto-ganha-acompanhante' },
     { icone: Gift, textos: a.indicacoes, href: '/profile/indicacoes' },
-    { icone: Gem, textos: a.conteudos, href: null, bloqueado },
+    { icone: Gem, textos: a.conteudos, href: '/profile/dicas#exclusivos', bloqueado },
   ];
   return (
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -400,6 +400,7 @@ export function CartaoComunidade({ acesso, locale }: { acesso: boolean; locale: 
   );
 }
 
+/** Leva à página Dicas OneSugar (app/profile/dicas), com as dicas por tema. */
 export function CartaoDicas({ locale }: { locale: Locale }) {
   const t = TEXT[locale];
   return (
@@ -409,7 +410,7 @@ export function CartaoDicas({ locale }: { locale: Locale }) {
         {t.dicasTitulo}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">{t.dicasTexto}</p>
-      <LocaleLink locale={locale} href="/blog" className={`${BOTAO} mt-3`}>
+      <LocaleLink locale={locale} href="/profile/dicas" className={`${BOTAO} mt-3`}>
         {t.verDicas}
       </LocaleLink>
     </section>
