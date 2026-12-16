@@ -9,7 +9,6 @@ import { localizeHref } from '@/lib/i18n';
 import { getLocale } from '@/lib/locale.server';
 import { LocaleLink } from '@/components/locale-link';
 
-export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Dicas OneSugar', robots: { index: false, follow: false } };
 
 const TEXT = {
@@ -20,16 +19,20 @@ const TEXT = {
 /**
  * Dica exclusiva (artigo privado do blog), só para os planos Plus e VIP.
  * Quem não tem o plano volta para a secção dos exclusivos, que explica como
- * ter acesso.
+ * ter acesso. Não usa force-dynamic: o auth() já torna a página dinâmica.
  */
 export default async function DicaExclusivaPage({ params }: { params: Promise<{ slug: string }> }) {
   const locale = await getLocale();
   const t = TEXT[locale];
-  const { userId, redirectToSignIn } = await auth();
+  const { userId, sessionClaims, redirectToSignIn } = await auth();
   if (!userId) return redirectToSignIn();
 
+  // Clientes e planos sem exclusivos voltam à página das dicas, que explica
+  // o que fazer em cada caso.
   const plano = await getUserPlan(userId);
-  if (!temExtrasDoPlano(plano)) redirect(`${localizeHref('/profile/dicas', locale)}#exclusivos`);
+  if (sessionClaims?.metadata?.isCompanion === false || !temExtrasDoPlano(plano)) {
+    redirect(`${localizeHref('/profile/dicas', locale)}#exclusivos`);
+  }
 
   const { slug } = await params;
   const dica = await dicaExclusiva(slug);

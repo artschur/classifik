@@ -154,9 +154,10 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
 
               // Imagens: self (OG, favicons, logo), Supabase storage (perfis),
-              // Contentful (imagens do CMS), Clerk (avatares), YouTube thumbnails
+              // Contentful (imagens do CMS), Clerk (avatares), YouTube thumbnails,
+              // blog (imagens das dicas exclusivas em /profile/dicas)
               // GA4: o Google usa pixels de imagem como alternativa ao envio normal.
-              "img-src 'self' blob: data: https://vacjsnuttfzgcdaaqjxd.supabase.co https://images.ctfassets.net https://img.clerk.com https://i.ytimg.com https://*.google-analytics.com https://*.googletagmanager.com",
+              "img-src 'self' blob: data: https://vacjsnuttfzgcdaaqjxd.supabase.co https://images.ctfassets.net https://img.clerk.com https://i.ytimg.com https://blog.onesugar.pt https://*.google-analytics.com https://*.googletagmanager.com",
 
               // Fontes: Geist é servida de /_next/static/media/ (self)
               "font-src 'self'",
@@ -174,7 +175,9 @@ const nextConfig: NextConfig = {
               // Iframes: YouTube embeds + Clerk OAuth (popups de login social
               // podem abrir iframes de clerk.onesugar.pt) + o CAPTCHA Turnstile,
               // que o Clerk mostra dentro de um iframe de challenges.cloudflare.com.
-              `frame-src https://www.youtube-nocookie.com https://challenges.cloudflare.com ${clerkOrigins}`,
+              // YouTube e Vimeo: vídeos das dicas exclusivas (lib/dicas.ts), que o
+              // WordPress incorpora com www.youtube.com/embed.
+              `frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://challenges.cloudflare.com ${clerkOrigins}`,
 
               // Media: self + Supabase storage (vídeos de verificação das companions)
               // blob: para ouvir o áudio acabado de gravar, antes de ser enviado.

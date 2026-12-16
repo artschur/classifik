@@ -14,9 +14,13 @@
  *   WP_DICAS_APP_PASSWORD. Sem elas, a secção dos exclusivos mostra
  *   "Em breve" e o resto da página funciona na mesma.
  *
- * Tirar uma etiqueta no WordPress tira a dica do painel (as públicas
- * aparecem ou saem em até 1 hora, por causa da cache).
+ * Tirar uma etiqueta no WordPress tira a dica do painel. As públicas ficam
+ * em cache por 1 hora (por isso as páginas não usam force-dynamic: com ele,
+ * o Next ignora o revalidate e pedia o WordPress em todas as visitas). Os
+ * exclusivos são pedidos a cada visita, porque levam credenciais.
+ * Um artigo com etiquetas de mais de um tema aparece em todos eles.
  */
+import sanitizeHtml from 'sanitize-html';
 import type { Locale } from '@/lib/i18n';
 
 export const BLOG_URL = 'https://blog.onesugar.pt';
@@ -231,12 +235,10 @@ function resumoDoPost(post: PostWp): string {
   return resumoCurto(textoSimples(texto));
 }
 
-function temaDoPost(post: PostWp, etiquetas: Map<number, TemaDica>): TemaDica | null {
-  for (const id of post.tags) {
-    const tema = etiquetas.get(id);
-    if (tema) return tema;
-  }
-  return null;
+/** Temas das etiquetas do artigo, na ordem da página. */
+function temasDoPost(post: PostWp, etiquetas: Map<number, TemaDica>): TemaDica[] {
+  const doPost = new Set(post.tags.map((id) => etiquetas.get(id)).filter((t): t is TemaDica => !!t));
+  return TEMAS.filter((t) => doPost.has(t));
 }
 
 /**
@@ -252,15 +254,15 @@ export async function dicasPublicas(locale: Locale): Promise<Dica[]> {
       { next: { revalidate: 3600 } },
     );
     for (const post of posts ?? []) {
-      const tema = temaDoPost(post, etiquetas);
-      if (!tema) continue;
-      doBlog.push({
-        tema,
-        tipo: 'blog',
-        titulo: textoSimples(post.title.rendered),
-        resumo: resumoDoPost(post),
-        href: post.link,
-      });
+      for (const tema of temasDoPost(post, etiquetas)) {
+        doBlog.push({
+          tema,
+          tipo: 'blog',
+          titulo: textoSimples(post.title.rendered),
+          resumo: resumoDoPost(post),
+          href: post.link,
+        });
+      }
     }
   }
   return [...DICAS_DO_SITE[locale], ...doBlog];
@@ -278,7 +280,9 @@ export async function dicasExclusivas(): Promise<Dica[]> {
   );
   const dicas: Dica[] = [];
   for (const post of posts ?? []) {
-    const tema = temaDoPost(post, etiquetas);
+    // Na lista dos exclusivos (sem abas por tema), cada artigo aparece uma
+    // vez, com o primeiro tema.
+    const [tema] = temasDoPost(post, etiquetas);
     if (!tema) continue;
     dicas.push({
       tema,
@@ -306,7 +310,7 @@ export async function dicaExclusiva(slug: string): Promise<DicaExclusiva | null>
   ]);
   const post = posts?.[0];
   if (!post) return null;
-  const tema = temaDoPost(post, etiquetas);
+  const [tema] = temasDoPost(post, etiquetas);
   if (!tema) return null;
   return {
     tema,
@@ -316,23 +320,49 @@ export async function dicaExclusiva(slug: string): Promise<DicaExclusiva | null>
   };
 }
 
-/** Vídeos que podem aparecer numa dica exclusiva. */
-const IFRAMES_PERMITIDOS = /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)\//;
+/** Vídeos que podem aparecer numa dica exclusiva (têm de estar também no frame-src da CSP). */
+const IFRAMES_PERMITIDOS = ['www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com'];
+
+/**
+ * Lista do que o HTML de uma dica exclusiva pode ter. Tudo o resto sai:
+ * scripts, estilos, formulários, atributos de evento, javascript: e iframes
+ * que não sejam de vídeo.
+ */
+const OPCOES_HTML: sanitizeHtml.IOptions = {
+  allowedTags: [
+    'p', 'br', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'blockquote',
+    'ul', 'ol', 'li', 'a', 'img', 'figure', 'figcaption', 'hr', 'div', 'span',
+    'table', 'thead', 'tbody', 'tr', 'th', 'td', 'iframe',
+  ],
+  allowedAttributes: {
+    a: ['href', 'title', 'target', 'rel'],
+    img: ['src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading'],
+    iframe: ['src', 'title', 'width', 'height', 'allow', 'allowfullscreen', 'referrerpolicy'],
+    th: ['colspan', 'rowspan'],
+    td: ['colspan', 'rowspan'],
+  },
+  allowedSchemes: ['https', 'mailto', 'tel'],
+  allowProtocolRelative: false,
+  allowedIframeHostnames: IFRAMES_PERMITIDOS,
+  allowIframeRelativeUrls: false,
+  // Um iframe recusado perde o src; sem esta regra ficava uma caixa vazia.
+  exclusiveFilter: (frame) => frame.tag === 'iframe' && !frame.attribs.src,
+  transformTags: {
+    // Links para fora do site abrem em nova aba, sem dar acesso à janela.
+    a: (tagName, attribs) => {
+      const externo = /^https?:\/\//i.test(attribs.href ?? '') && !/^https:\/\/(www\.)?onesugar\.pt(\/|$)/i.test(attribs.href ?? '');
+      return {
+        tagName,
+        attribs: externo ? { ...attribs, target: '_blank', rel: 'noopener noreferrer' } : attribs,
+      };
+    },
+  },
+};
 
 /**
  * O HTML vem do nosso WordPress, escrito pela equipa, mas é mostrado dentro
- * de uma área com sessão: tiramos scripts, estilos, formulários, atributos
- * de evento e iframes que não sejam de vídeo (YouTube ou Vimeo).
+ * de uma área com sessão: passa pelo sanitize-html com a lista acima.
  */
 export function htmlSeguro(html: string): string {
-  return html
-    .replace(/<(script|style|form|object|embed)\b[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<(script|style|form|object|embed|input|button|textarea|select)\b[^>]*\/?>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '$1="#"')
-    .replace(/<iframe\b[^>]*>/gi, (iframe) => {
-      // Só a etiqueta de abertura decide: sem ela, um </iframe> solto não faz nada.
-      const src = iframe.match(/\ssrc\s*=\s*("|')([^"']+)\1/i)?.[2] ?? '';
-      return IFRAMES_PERMITIDOS.test(src) ? iframe : '';
-    });
+  return sanitizeHtml(html, OPCOES_HTML);
 }

@@ -45,6 +45,9 @@ export function CtaClickTracker() {
           destino: link.getAttribute('href') ?? '',
           origem: window.location.pathname,
         });
+        // Quem clica numa dica já é anunciante: não conta como clique para
+        // anunciar (a calculadora está em DESTINOS_ANUNCIO).
+        return;
       }
 
       let url: URL;

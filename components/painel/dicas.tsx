@@ -124,7 +124,7 @@ function GrelhaDicas({ dicas, locale }: { dicas: Dica[]; locale: Locale }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {dicas.map((dica) => (
-        <li key={dica.href}>
+        <li key={`${dica.tema}:${dica.href}`}>
           <CartaoDica dica={dica} locale={locale} />
         </li>
       ))}
