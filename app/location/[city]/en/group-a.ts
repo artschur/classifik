@@ -25,6 +25,13 @@ export const districtsEnA: Record<string, CityData> = {
           ],
         },
         {
+          heading: 'New Year\'s Eve, the June festivals and other busy dates',
+          paragraphs: [
+            'Lisbon\'s biggest night of the year is New Year\'s Eve, when the city puts on free concerts at Terreiro do Paço and fireworks over the Tagus at midnight. Hotels in Baixa, Chiado and along the river fill up early, and the streets around the square close to traffic during the party, so it helps to know in advance where you will spend the night. In June, the Santos Populares turn Alfama, Graça and Bica into one long street party, with the night of 12 to 13 June, for Saint Anthony, as the high point.',
+            'On dates like these it pays to get in touch early. Send your first message a few days ahead with your dates and the area you are staying in, and check on the profile whether the companion does hotel visits, since getting across the centre on New Year\'s Eve takes longer than on a normal night.',
+          ],
+        },
+        {
           heading: 'Privacy and how contact works',
           paragraphs: [
             'OneSugar is a classifieds portal. Companions publish their own listings, and you contact them directly, usually by WhatsApp, using the details on their profile. OneSugar does not take bookings or sit between you and the companion.',
@@ -36,6 +43,12 @@ export const districtsEnA: Record<string, CityData> = {
         { city: 'Setúbal', slug: 'setubal' },
         { city: 'Coimbra', slug: 'coimbra' },
         { city: 'Porto', slug: 'porto' },
+      ],
+      guides: [
+        { title: 'New Year\'s Eve in Lisbon', href: 'https://blog.onesugar.pt/en/lisbon-new-years-eve/' },
+        { title: 'Escorts in Lisbon: the complete guide', href: 'https://blog.onesugar.pt/en/escorts-in-lisbon-complete-guide/' },
+        { title: 'Motels in Lisbon', href: 'https://blog.onesugar.pt/en/motels-in-lisbon/' },
+        { title: 'BDSM in Lisbon', href: 'https://blog.onesugar.pt/en/bdsm-lisbon-guide/' },
       ],
     },
     faq: [
@@ -54,6 +67,10 @@ export const districtsEnA: Record<string, CityData> = {
       {
         q: 'Are the Lisbon escort profiles verified?',
         a: 'Every profile is reviewed by the OneSugar team before it goes live, and the Verified badge shows which companions have confirmed their identity with a document. If identity confirmation matters to you, look for the badge on the profile.',
+      },
+      {
+        q: 'Can I meet a companion on New Year\'s Eve in Lisbon?',
+        a: 'Yes, if she is available: each companion sets her own availability. New Year\'s Eve is one of the busiest nights in Lisbon, so get in touch a few days ahead, tell her where you are staying and allow extra time, since the streets around Terreiro do Paço close to traffic during the party.',
       },
       {
         q: 'Is using OneSugar in Lisbon discreet?',
@@ -90,6 +107,13 @@ export const districtsEnA: Record<string, CityData> = {
           ],
         },
         {
+          heading: 'New Year\'s Eve and São João',
+          paragraphs: [
+            'Porto celebrates New Year\'s Eve on Avenida dos Aliados, with free concerts, a multimedia show and fireworks at midnight. The other big night is São João, from 23 to 24 June, when the whole city stays out on the streets until morning. Central hotels book up for both, and the streets around Aliados close to traffic during the party, so plan how you will get around.',
+            'If you are visiting on one of these dates, contact the companion a few days ahead with your dates and where you are staying, whether that is Ribeira, Boavista or Gaia, and check on her profile whether she does hotel visits.',
+          ],
+        },
+        {
           heading: 'Languages and discretion',
           paragraphs: [
             'English is common in Porto\'s hotels and restaurants, and you will hear plenty of French and Spanish too. It is not a given for every companion, though. Each profile lists the languages she speaks, and it is worth reading that before you send a message. If you are in town for a week or more, a short first message with your dates and the area you are staying in usually gets a clearer reply.',
@@ -101,6 +125,12 @@ export const districtsEnA: Record<string, CityData> = {
         { city: 'Braga', slug: 'braga' },
         { city: 'Aveiro', slug: 'aveiro' },
         { city: 'Vila Real', slug: 'vila-real' },
+      ],
+      guides: [
+        { title: 'New Year\'s Eve in Porto', href: 'https://blog.onesugar.pt/en/porto-new-years-eve/' },
+        { title: 'Escort service in Porto: the guide', href: 'https://blog.onesugar.pt/en/escort-service-porto-guide/' },
+        { title: 'Swingers clubs in Porto', href: 'https://blog.onesugar.pt/en/swingers-clubs-porto/' },
+        { title: 'BDSM in Porto', href: 'https://blog.onesugar.pt/en/bdsm-porto-guide/' },
       ],
     },
     faq: [
@@ -123,6 +153,10 @@ export const districtsEnA: Record<string, CityData> = {
       {
         q: 'Are Porto escort profiles verified?',
         a: 'Every profile is reviewed by the OneSugar team before it goes live, and the Verified badge shows which companions have confirmed their identity with a document.',
+      },
+      {
+        q: 'Can I meet a companion on New Year\'s Eve in Porto?',
+        a: 'Yes, if she is available: each companion sets her own availability. New Year\'s Eve is one of the busiest nights in Porto, so get in touch a few days ahead and tell her where you are staying, since the streets around Aliados close to traffic during the party.',
       },
       {
         q: 'Do any companions in Porto offer sensual massage?',
@@ -155,6 +189,13 @@ export const districtsEnA: Record<string, CityData> = {
           ],
         },
         {
+          heading: 'New Year\'s Eve and the busy weeks',
+          paragraphs: [
+            'The Algarve\'s biggest winter night is New Year\'s Eve in Albufeira, where Praia dos Pescadores hosts a free beach party with concerts, drones and fireworks that draws huge crowds. Faro, Lagos, Portimão and Tavira hold their own celebrations, and hotels and villas around Albufeira and Vilamoura are often full that week, as they are in July and August.',
+            'If you are visiting in one of these busy weeks, contact the companion a few days ahead with your dates and the town you are staying in, and check on her profile whether she travels, since a trip from Faro to Albufeira or Lagos is longer than it looks.',
+          ],
+        },
+        {
           heading: 'English, the seasons and privacy',
           paragraphs: [
             'The Algarve has had a large British and Irish community for decades, and English is spoken in most hotels, bars and restaurants. Companions are a different matter: each profile lists the languages she speaks, so check before you get in touch. Availability is set by each companion and can change with the season, so look at the current listings rather than relying on an old bookmark.',
@@ -166,6 +207,9 @@ export const districtsEnA: Record<string, CityData> = {
         { city: 'Beja', slug: 'beja' },
         { city: 'Setúbal', slug: 'setubal' },
         { city: 'Évora', slug: 'evora' },
+      ],
+      guides: [
+        { title: 'Albufeira Strip: nightlife, bars and gentlemen\'s clubs', href: 'https://blog.onesugar.pt/en/albufeira-strip-nightlife/' },
       ],
     },
     faq: [
@@ -253,6 +297,10 @@ export const districtsEnA: Record<string, CityData> = {
       {
         q: 'Are the escort profiles in Madeira real?',
         a: 'Every profile is reviewed by the OneSugar team before it goes live, and the Verified badge shows which companions have confirmed their identity with a document. Look for the badge if identity confirmation matters to you.',
+      },
+      {
+        q: 'Should I contact a companion early for New Year\'s Eve in Funchal?',
+        a: 'Yes. The New Year fireworks make the last days of December one of the busiest weeks of the year in Funchal, with hotels booked well in advance and cruise ships in the bay. Each companion sets her own availability, so get in touch early with your dates and the part of Funchal you are staying in.',
       },
       {
         q: 'Is it discreet to use OneSugar in Madeira?',

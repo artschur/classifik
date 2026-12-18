@@ -1467,6 +1467,19 @@ function CityEditorialAndFAQ({ citySlug, locale }: { citySlug: string; locale: L
               ))}
             </p>
           )}
+          {data.editorial.guides && data.editorial.guides.length > 0 && (
+            <p className="text-sm text-muted-foreground leading-relaxed mt-3">
+              {en ? 'From the OneSugar blog: ' : 'No blog da OneSugar: '}
+              {data.editorial.guides.map((guia, idx) => (
+                <span key={guia.href}>
+                  {idx > 0 && <span className="text-muted-foreground/50"> · </span>}
+                  <a href={guia.href} className="text-rose-500 hover:underline">
+                    {guia.title}
+                  </a>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       )}
       {data.faq && data.faq.length > 0 && (
