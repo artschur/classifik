@@ -12,6 +12,12 @@ export interface NearbyLink {
   slug: string;
 }
 
+/** Artigo do blog ligado à página do distrito (só a versão inglesa usa, por agora). */
+export interface BlogGuide {
+  title: string;
+  href: string;
+}
+
 export interface CityFAQItem {
   q: string;
   a: string;
@@ -26,6 +32,8 @@ export interface CityData {
     mainHeading: string;
     sections: EditorialSection[];
     nearbyLinks: NearbyLink[];
+    /** Guias do blog sobre o distrito, mostrados depois dos distritos vizinhos. */
+    guides?: BlogGuide[];
   };
   faq?: CityFAQItem[];
 }
